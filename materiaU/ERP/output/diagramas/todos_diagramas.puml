@@ -1,0 +1,1359 @@
+' ============================================================================
+' DIAGRAMAS UML - Módulo de Gestión Financiera y Contable (ERP)
+' Generado para uso en PlantUML Online Server (https://www.plantuml.com/plantuml/uml/)
+' Curso: Taller de Procesos ERP – UNAJ
+' Docente: M.Sc. Juan Carlos Pinto Larico
+' ============================================================================
+' NOTA: Copia cada diagrama individualmente en https://www.plantuml.com/plantuml/uml/
+' o instala PlantUML localmente para generar los PNG.
+' ============================================================================
+
+
+' ============================================================================
+' 1. DIAGRAMA DE CASOS DE USO – MÓDULO ERP (GENERAL)
+' ============================================================================
+@startuml general_casos_uso
+title Diagrama de Casos de Uso - Módulo ERP Financiero
+
+left to right direction
+
+' --- Actores ---
+actor "Administrador\nRRHH" as admin_rrhh
+actor "Contador" as contador
+actor "Gerente\nFinanciero" as gerente
+actor "Administrador\ndel Sistema" as admin_sistema
+actor "SUNAT" as sunat
+
+' --- Casos de Uso del Módulo de Planillas ---
+rectangle "Módulo de Planillas" {
+  usecase (Gestionar Empleados\nCRUD) as UC_EMP
+  usecase (Calcular Planilla\nMensual) as UC_PLAN
+  usecase (Generar Boletas\nPago PDF) as UC_BOL
+  usecase (Calcular CTS) as UC_CTS
+  usecase (Calcular\nGratificaciones) as UC_GRAT
+}
+
+' --- Casos de Uso del Módulo Contable SUNAT ---
+rectangle "Módulo Contable SUNAT" {
+  usecase (Registrar\nComprobantes) as UC_COMP
+  usecase (Generar Libro\nde Compras) as UC_LCOMP
+  usecase (Generar Libro\nde Ventas) as UC_LVENT
+  usecase (Calcular IGV) as UC_IGV
+}
+
+' --- Casos de Uso del Dashboard ---
+rectangle "Dashboard Reportes" {
+  usecase (Ver Balance\nGeneral) as UC_BAL
+  usecase (Ver Estado\nde Resultados) as UC_ER
+  usecase (Ver Reporte\nPlanilla Consolidada) as UC_REP
+  usecase (Exportar a PDF\n/ Excel) as UC_EXP
+}
+
+' --- Casos de Uso de Administración ---
+rectangle "Administración" {
+  usecase (Iniciar Sesión\nJWT) as UC_LOGIN
+  usecase (Gestionar\nUsuarios y Roles) as UC_USER
+}
+
+' --- Relaciones Actor → Caso de Uso ---
+admin_rrhh --> UC_EMP
+admin_rrhh --> UC_PLAN
+admin_rrhh --> UC_BOL
+admin_rrhh --> UC_CTS
+admin_rrhh --> UC_GRAT
+
+contador --> UC_COMP
+contador --> UC_LCOMP
+contador --> UC_LVENT
+contador --> UC_IGV
+
+gerente --> UC_BAL
+gerente --> UC_ER
+gerente --> UC_REP
+gerente --> UC_EXP
+
+admin_sistema --> UC_LOGIN
+admin_sistema --> UC_USER
+
+' --- Include / Extend ---
+UC_PLAN .> UC_EMP : includes
+UC_PLAN .> UC_CTS : includes
+UC_PLAN .> UC_GRAT : includes
+UC_COMP .> UC_IGV : includes
+UC_LCOMP .> UC_COMP : uses
+UC_LVENT .> UC_COMP : uses
+UC_REP .> UC_PLAN : uses
+UC_REP .> UC_LCOMP : uses
+UC_REP .> UC_LVENT : uses
+UC_EXP .> UC_BAL : extends
+UC_EXP .> UC_ER : extends
+
+@enduml
+
+
+' ============================================================================
+' 2. DIAGRAMA DE CLASES – MÓDULO ERP (GENERAL)
+' ============================================================================
+@startuml general_clases
+title Diagrama de Clases - Modelo de Dominio ERP
+
+class Empleado {
+  - id_empleado: int
+  - nombre: String
+  - cargo: String
+  - salario_base: decimal
+  - tipo_descuento: String
+  - fecha_ingreso: Date
+  - activo: bool
+  + CalcularDescuento(): decimal
+  + Validar(): bool
+}
+
+class Planilla {
+  - id_planilla: int
+  - periodo: String
+  - total_bruto: decimal
+  - total_descuentos: decimal
+  - total_neto: decimal
+  - fecha_generacion: DateTime
+  + GenerarDetalle(): DetallePlanilla
+}
+
+class DetallePlanilla {
+  - id_detalle: int
+  - afp: decimal
+  - onp: decimal
+  - cts: decimal
+  - gratificacion: decimal
+  - descuentos_adicionales: decimal
+}
+
+class Comprobante {
+  - id_comprobante: int
+  - tipo: String
+  - serie: String
+  - numero: String
+  - fecha_emision: Date
+  - ruc: String
+  - razon_social: String
+  - base_imponible: decimal
+  - igv: decimal
+  - total: decimal
+  - estado: String
+  + CalcularIGV(): decimal
+  + ValidarRUC(): bool
+}
+
+class TipoComprobante {
+  - id_tipo: int
+  - nombre: String
+  - codigo_sunat: String
+  - afecto_igv: bool
+}
+
+class LibroContable {
+  - id_libro: int
+  - tipo_libro: String
+  - periodo: String
+  - fecha_generacion: Date
+  - estado: String
+  - total_base_imponible: decimal
+  - total_igv: decimal
+  - total_general: decimal
+}
+
+class Usuario {
+  - id_usuario: int
+  - username: String
+  - password_hash: String
+  - nombre_completo: String
+  - activo: bool
+  + Autenticar(): String
+}
+
+class Rol {
+  - id_rol: int
+  - nombre: String
+  - nivel_acceso: int
+  + TienePermiso(modulo): bool
+}
+
+Empleado "1" --> "N" Planilla
+Planilla "1" --> "N" DetallePlanilla
+Comprobante "N" --> "1" TipoComprobante
+Comprobante "N" --> "1" LibroContable
+Usuario "N" --> "1" Rol
+Usuario "1" --> "0..1" Empleado
+
+@enduml
+
+
+' ============================================================================
+' 3. DIAGRAMA DE SECUENCIA – CÁLCULO DE PLANILLA MENSUAL (GENERAL)
+' ============================================================================
+@startuml general_secuencia_planilla
+title Diagrama de Secuencia - Cálculo de Planilla Mensual
+
+actor "Administrador RRHH" as admin
+participant "WinForms\nFrontend" as ui
+participant "PlanillaController\nAPI" as ctrl
+participant "PlanillaService" as svc
+participant "PlanillaRepository" as repo
+database "PostgreSQL\n16" as db
+
+admin -> ui: 1. Clic "Calcular Planilla"\n(período: Mayo 2026)
+ui -> ctrl: 2. POST /api/planilla/calcular\n{periodo: "2026-05"}
+
+ctrl -> svc: 3. Calcular(periodo)
+svc -> repo: 4. ExecuteSp("2026-05")
+repo -> db: 5. EXEC sp_calcular_planilla('2026-05')
+
+db -> db: 6. Iniciar transacción\nConsultar empleados activos\nCalcular AFP/ONP, CTS, Gratif.\nInsertar en PLANILLA\nInsertar en DETALLE_PLANILLA
+db --> repo: 7. Resultados OK
+repo --> svc: 8. List<PlanillaDTO>
+svc --> ctrl: 9. Resultados JSON
+ctrl --> ui: 10. HTTP 200 + JSON
+
+ui -> ui: 11. Renderizar tabla\nde resultados
+ui --> admin: 12. Mostrar totales\n(Bruto, Descuentos, Neto)
+
+@enduml
+
+
+' ============================================================================
+' 4. DIAGRAMA ENTIDAD-RELACIÓN – BASE DE DATOS (GENERAL)
+' ============================================================================
+@startuml general_entidad_relacion
+title Diagrama Entidad-Relación - Esquema BCNF
+
+!define table(x) class x << (T,#FFAAAA) >>
+
+table(TIPO_DESCUENTO) {
+  + id_tipo: INT [PK]
+  nombre: VARCHAR(20)
+  porcentaje: DECIMAL(5,2)
+  activo: BOOLEAN
+}
+
+table(EMPLEADO) {
+  + id_empleado: INT [PK]
+  # id_tipo_descuento: INT [FK]
+  nombre: VARCHAR(100)
+  cargo: VARCHAR(80)
+  salario_base: DECIMAL(10,2)
+  fecha_ingreso: DATE
+  activo: BOOLEAN
+}
+
+table(PLANILLA) {
+  + id_planilla: INT [PK]
+  # id_empleado: INT [FK]
+  periodo: VARCHAR(10)
+  total_bruto: DECIMAL(10,2)
+  total_descuentos: DECIMAL(10,2)
+  total_neto: DECIMAL(10,2)
+}
+
+table(DETALLE_PLANILLA) {
+  + id_detalle: INT [PK]
+  # id_planilla: INT [FK]
+  afp: DECIMAL(10,2)
+  onp: DECIMAL(10,2)
+  cts: DECIMAL(10,2)
+  gratificacion: DECIMAL(10,2)
+}
+
+table(TIPO_COMPROBANTE) {
+  + id_tipo_comp: INT [PK]
+  nombre: VARCHAR(20)
+  codigo_sunat: CHAR(2)
+  afecto_igv: BOOLEAN
+}
+
+table(COMPROBANTE) {
+  + id_comprobante: INT [PK]
+  # id_tipo_comp: INT [FK]
+  serie: VARCHAR(10)
+  numero: VARCHAR(20)
+  fecha_emision: DATE
+  ruc: VARCHAR(11)
+  base_imponible: DECIMAL(10,2)
+  igv: DECIMAL(10,2)
+  total: DECIMAL(10,2)
+  estado: VARCHAR(20)
+}
+
+table(USUARIO) {
+  + id_usuario: INT [PK]
+  # id_rol: INT [FK]
+  username: VARCHAR(50)
+  password_hash: VARCHAR(256)
+  nombre_completo: VARCHAR(200)
+  activo: BOOLEAN
+}
+
+table(ROL) {
+  + id_rol: INT [PK]
+  nombre: VARCHAR(30)
+  nivel_acceso: INT
+}
+
+TIPO_DESCUENTO ||--o{ EMPLEADO : tiene
+EMPLEADO ||--o{ PLANILLA : genera
+PLANILLA ||--o{ DETALLE_PLANILLA : contiene
+TIPO_COMPROBANTE ||--o{ COMPROBANTE : clasifica
+ROL ||--o{ USUARIO : asigna
+
+@enduml
+
+
+' ============================================================================
+' 5. DIAGRAMA DE OBJETOS – INSTANCIAS DEL MÓDULO (GENERAL)
+' ============================================================================
+@startuml general_objetos
+title Diagrama de Objetos - Instancias del Sistema
+
+object "María López: Empleado" as emp1 {
+  id_empleado = 1
+  nombre = "María López Quispe"
+  cargo = "Contadora"
+  salario_base = 2800.00
+  tipo_descuento = "AFP"
+}
+
+object "Carlos: Empleado" as emp2 {
+  id_empleado = 2
+  nombre = "Carlos Paredes"
+  cargo = "Asistente RRHH"
+  salario_base = 1800.00
+  tipo_descuento = "ONP"
+}
+
+object "planMayo2026: Planilla" as plan1 {
+  id_planilla = 1
+  periodo = "2026-05"
+  total_bruto = 2800.00
+  total_descuentos = 280.00
+  total_neto = 2520.00
+}
+
+object "detalle1: DetallePlanilla" as det1 {
+  afp = 280.00
+  onp = 0.00
+  cts = 56.00
+  gratificacion = 28.00
+}
+
+object "factura001: Comprobante" as comp1 {
+  tipo = "Factura"
+  serie = "F001"
+  numero = "00001234"
+  ruc = "20123456789"
+  base_imponible = 1000.00
+  igv = 180.00
+  total = 1180.00
+}
+
+object "mlopez: Usuario" as user1 {
+  username = "mlopez"
+  rol = "Contador"
+}
+
+emp1 --> plan1 : tiene
+plan1 --> det1 : contiene
+emp1 .. user1 : corresponde a
+
+@enduml
+
+
+' ============================================================================
+' 6. ALVIS – DIAGRAMA DE CASOS DE USO (ANALISTA DE REQUISITOS)
+' ============================================================================
+@startuml alvis_casos_uso
+title Alvis - Diagrama de Casos de Uso\nProceso de Análisis de Requisitos
+
+left to right direction
+
+actor "Analista de\nRequisitos" as analista
+actor "Product Owner" as po
+actor "Equipo de\nDesarrollo" as equipo
+
+usecase (Levantar requisitos\nde negocio) as UC1
+usecase (Redactar historias\nde usuario) as UC2
+usecase (Definir criterios\nde aceptación) as UC3
+usecase (Gestionar backlog\ndel producto) as UC4
+usecase (Planificar\nSprint 0) as UC5
+usecase (Revisar y validar\nrequisitos) as UC6
+usecase (Priorizar\nhistorias) as UC7
+
+analista --> UC1
+analista --> UC2
+analista --> UC3
+analista --> UC4
+analista --> UC5
+analista --> UC6
+
+po --> UC5
+po --> UC7
+
+equipo --> UC6
+
+UC2 .> UC3 : includes
+UC1 .> UC2 : <<include>>
+
+@enduml
+
+
+' ============================================================================
+' 7. ALVIS – DIAGRAMA DE CLASES (ARTEFACTOS DEL SPRINT)
+' ============================================================================
+@startuml alvis_clases
+title Alvis - Diagrama de Clases\nArtefactos del Sprint
+
+class Historia {
+  - id: String
+  - titulo: String
+  - descripcion: String
+  - prioridad: int
+  - puntos_esfuerzo: int
+  - estado: String
+  + estimar(): void
+  + aceptar(): void
+  + rechazar(): void
+}
+
+class Backlog {
+  - id: String
+  - sprint: int
+  - items: List<Historia>
+  + agregar(h: Historia): void
+  + priorizar(): void
+  + filtrarPorSprint(): List<Historia>
+  + obtenerTotalPuntos(): int
+}
+
+class Sprint {
+  - numero: int
+  - fechaInicio: Date
+  - fechaFin: Date
+  - objetivo: String
+  - estado: String
+  + planificar(): void
+  + iniciar(): void
+  + revisar(): void
+  + cerrar(): void
+}
+
+class CriterioAceptacion {
+  - id: String
+  - descripcion: String
+  - aprobado: bool
+  + validar(): bool
+  + aprobar(): void
+  + rechazar(): void
+}
+
+class Entrevista {
+  - fecha: Date
+  - entrevistado: String
+  - cargo: String
+  - notas: String
+  + registrar(): void
+  + exportar(): String
+  + generarActa(): String
+}
+
+class Requisito {
+  - id: String
+  - tipo: String
+  - descripcion: String
+  - fuente: String
+  + redactar(): void
+  + validar(): bool
+}
+
+class Actor {
+  - nombre: String
+  - rol: String
+  + getHistorias(): List<Historia>
+}
+
+Backlog "1" --> "*" Historia : contiene
+Sprint "1" --> "*" Historia : agrupa
+Historia "1" --> "*" CriterioAceptacion : tiene
+Entrevista "*" --> "*" Historia : origina
+Requisito "1" --> "1" Historia : define
+Actor "1" --> "*" Historia : asociado a
+
+@enduml
+
+
+' ============================================================================
+' 8. ALVIS – DIAGRAMA DE SECUENCIA (LEVANTAMIENTO DE REQUISITOS)
+' ============================================================================
+@startuml alvis_secuencia
+title Alvis - Diagrama de Secuencia\nProceso de Levantamiento de Requisitos
+
+actor "Analista" as analista
+participant "Stakeholder" as sh
+participant "Backlog\nManager" as bm
+participant "Equipo de\nDesarrollo" as equipo
+participant "Product\nOwner" as po
+
+analista -> sh: 1. Solicitar entrevista
+sh --> analista: 2. Confirmar fecha
+
+analista -> sh: 3. Realizar entrevista\n(preguntas proceso negocio)
+sh --> analista: 4. Responder preguntas
+
+analista -> analista: 5. Redactar historia\nde usuario
+
+analista -> bm: 6. Crear historia (borrador)
+bm --> analista: 7. Confirmar creación
+
+analista -> equipo: 8. Enviar para estimación
+equipo --> analista: 9. Asignar story points
+
+analista -> po: 10. Enviar para validación
+po --> analista: 11. Aprobar / Rechazar
+
+analista -> bm: 12. Agregar al backlog\n(estado: pendiente)
+bm --> analista: 13. Confirmar registro
+
+@enduml
+
+
+' ============================================================================
+' 9. ALVIS – DIAGRAMA DE OBJETOS (INSTANCIAS SPRINT 0)
+' ============================================================================
+@startuml alvis_objetos
+title Alvis - Diagrama de Objetos\nInstancias del Sprint 0
+
+object "sprint0: Sprint" as sp {
+  numero = 0
+  fechaInicio = "2026-05-01"
+  objetivo = "Análisis inicial de requisitos"
+  estado = "En curso"
+}
+
+object "backlog01: Backlog" as bl {
+  id = "BL-001"
+  sprint = 0
+  totalItems = 12
+}
+
+object "h01: Historia" as h1 {
+  id = "HU-001"
+  titulo = "Calcular planilla mensual"
+  prioridad = 1
+  estado = "Aprobada"
+  puntos_esfuerzo = 8
+}
+
+object "h02: Historia" as h2 {
+  id = "HU-002"
+  titulo = "Registrar empleado"
+  prioridad = 1
+  estado = "Aprobada"
+  puntos_esfuerzo = 3
+}
+
+object "ca01: CriterioAceptacion" as ca {
+  descripcion = "Cálculo AFP exacto tolerancia S/ 0.01"
+  aprobado = True
+}
+
+object "entrev01: Entrevista" as ent {
+  fecha = "2026-05-10"
+  entrevistado = "Jefe de RRHH"
+  notas = "14 ítems funcionales identificados"
+}
+
+object "req01: Requisito" as rq {
+  id = "RF-002"
+  tipo = "Funcional"
+  descripcion = "Calcular AFP, ONP, CTS automáticamente"
+}
+
+sp --> bl : contiene
+bl --> h1 : contiene
+bl --> h2 : contiene
+h1 --> ca : tiene
+ent --> h1 : origina
+ent --> h2 : origina
+rq --> h1 : define
+
+@enduml
+
+
+' ============================================================================
+' 10. ALVIS – DIAGRAMA DE ACTIVIDAD (PROCESO SPRINT 0)
+' ============================================================================
+@startuml alvis_actividad
+title Proceso Sprint 0
+
+start
+:Identificar Stakeholders;
+:Realizar Entrevistas;
+:Analizar Procesos;
+:Redactar Historias;
+repeat
+  :Revisar con Equipo;
+backward
+  :Completos?;
+repeat while (No)
+
+:Agregar al Backlog;
+:Priorizar Backlog;
+:Planificar Sprint 0;
+stop
+
+@enduml
+
+
+' ============================================================================
+' 11. ELIAS – DIAGRAMA DE CASOS DE USO (BACKEND)
+' ============================================================================
+@startuml elias_casos_uso
+title Elias - Diagrama de Casos de Uso\nCapa Backend y Lógica de Negocio
+
+left to right direction
+
+actor "Desarrollador\nBackend" as dev
+actor "API\nCliente" as api
+actor "PostgreSQL\nServidor" as db
+
+usecase (Implementar\nautenticación JWT) as UC1
+usecase (Gestionar endpoints\nRESTful CRUD) as UC2
+usecase (Implementar lógica\nde planillas) as UC3
+usecase (Implementar módulo\ncontable SUNAT) as UC4
+usecase (Generar reportes\nPDF/Excel) as UC5
+usecase (Ejecutar stored\nprocedures) as UC6
+usecase (Gestionar\ntransacciones BD) as UC7
+
+dev --> UC1
+dev --> UC2
+dev --> UC3
+dev --> UC4
+dev --> UC5
+
+api --> UC2
+api --> UC6
+
+db --> UC6
+db --> UC7
+
+UC3 .> UC6 : <<uses>>
+UC4 .> UC6 : <<uses>>
+UC2 .> UC7 : <<uses>>
+
+@enduml
+
+
+' ============================================================================
+' 12. ELIAS – DIAGRAMA DE CLASES (ARQUITECTURA BACKEND)
+' ============================================================================
+@startuml elias_clases
+title Elias - Diagrama de Clases\nArquitectura Backend ASP.NET Core
+
+package "Presentación (API)" {
+  class PlanillaController {
+    - _service: IPlanillaService
+    - _logger: ILogger
+    + CalcularPlanilla(req)
+    + GetPlanilla(id)
+    + ListarPlanillas(periodo)
+  }
+
+  class AuthController {
+    - _authService: IAuthService
+    + Login(req)
+    + Refresh(token)
+    + Logout()
+  }
+}
+
+package "Lógica de Negocio" {
+  class PlanillaService {
+    - _repo: IPlanillaRepository
+    - _empRepo: IEmpleadoRepository
+    + Calcular(periodo)
+    + GenerarPDF(id)
+    + ExportarExcel(id)
+  }
+
+  class AuthService {
+    - _jwtHelper: JwtHelper
+    - _userRepo: IUserRepository
+    + Authenticate(user, pass)
+    + GenerateJWT(claims)
+    + ValidateToken(token)
+  }
+}
+
+package "Infraestructura" {
+  class JwtHelper {
+    - _secretKey: string
+    - _expiryMinutes: int
+    + GenerateToken(claims)
+    + ValidateToken(token)
+    + RefreshToken(token)
+  }
+}
+
+package "Acceso a Datos" {
+  class PlanillaRepository {
+    - _context: ErpDbContext
+    + GetByPeriodo(p)
+    + Save(planilla)
+    + ExecuteSp(periodo)
+  }
+
+  class ErpDbContext {
+    + Planillas: DbSet<Planilla>
+    + Empleados: DbSet<Empleado>
+    + Comprobantes: DbSet<Comprobante>
+    + Usuarios: DbSet<Usuario>
+    + SaveChangesAsync()
+    + BeginTransaction()
+  }
+}
+
+PlanillaController --> PlanillaService
+PlanillaService --> PlanillaRepository
+PlanillaRepository --> ErpDbContext
+AuthController --> AuthService
+AuthService --> JwtHelper
+AuthService --> ErpDbContext
+
+@enduml
+
+
+' ============================================================================
+' 13. ELIAS – DIAGRAMA DE SECUENCIA (AUTENTICACIÓN JWT + CÁLCULO PLANILLA)
+' ============================================================================
+@startuml elias_secuencia
+title Elias - Diagrama de Secuencia\nAutenticación JWT y Cálculo de Planilla
+
+actor "Cliente\nWinForms" as client
+participant "AuthController" as auth_ctrl
+participant "AuthService" as auth_svc
+participant "PlanillaController" as plan_ctrl
+participant "PlanillaService" as plan_svc
+participant "PlanillaRepository" as plan_repo
+database "PostgreSQL" as db
+
+== Autenticación ==
+client -> auth_ctrl: 1. POST /api/auth/login\n{username, password}
+auth_ctrl -> auth_svc: 2. Authenticate()
+
+auth_svc -> db: 3. Consultar USUARIO
+db --> auth_svc: 4. {hash, rol, id}
+
+auth_svc -> auth_svc: 5. Verificar BCrypt\nGenerar JWT
+auth_svc --> auth_ctrl: 6. Token JWT
+auth_ctrl --> client: 7. HTTP 200 + JWT
+
+== Cálculo de Planilla ==
+client -> plan_ctrl: 8. GET /api/planilla/calcular?periodo=2026-05\nAuthorization: Bearer <JWT>
+plan_ctrl -> plan_ctrl: 9. Validar JWT
+plan_ctrl -> plan_svc: 10. Calcular("2026-05")
+plan_svc -> plan_repo: 11. ExecuteSp("2026-05")
+plan_repo -> db: 12. EXEC sp_calcular_planilla
+
+db -> db: 13. Transacción:\nConsultar empleados\nCalcular descuentos\nInsertar registros
+db --> plan_repo: 14. Resultados
+plan_repo --> plan_svc: 15. List<PlanillaDTO>
+plan_svc --> plan_ctrl: 16. JSON Result
+plan_ctrl --> client: 17. HTTP 200 + Resultados
+
+@enduml
+
+
+' ============================================================================
+' 14. ELIAS – DIAGRAMA DE OBJETOS (BACKEND EN EJECUCIÓN)
+' ============================================================================
+@startuml elias_objetos
+title Elias - Diagrama de Objetos\nInstancias del Backend en Ejecución
+
+object "planCtrl: PlanillaController" as pc {
+  _service = planSvc01
+}
+
+object "planSvc01: PlanillaService" as ps {
+  _repo = planRepo01
+  _empRepo = empRepo01
+}
+
+object "planRepo01: PlanillaRepository" as pr {
+  _context = dbCtx01
+  sql = "sp_calcular_planilla"
+}
+
+object "authCtrl: AuthController" as ac {
+  _service = authSvc01
+}
+
+object "authSvc01: AuthService" as as {
+  _jwtHelper = jwtHlp01
+  _userRepo = userRepo01
+}
+
+object "jwtHlp01: JwtHelper" as jh {
+  _expiryMinutes = 60
+  _issuer = "ERP-Financiero"
+}
+
+object "dbCtx01: ErpDbContext" as db {
+  connStr = "Server=localhost;Database=erp_financiero;Port=5432"
+  schema = "public"
+}
+
+pc --> ps : usa
+ps --> pr : usa
+pr --> db : conecta
+ac --> as : usa
+as --> jh : usa
+as --> db : verifica
+
+@enduml
+
+
+' ============================================================================
+' 15. ELIAS – DIAGRAMA DE COMPONENTES (ARQUITECTURA BACKEND)
+' ============================================================================
+@startuml elias_componentes
+title Elias - Diagrama de Componentes\nArquitectura Backend ERP
+
+package "Capa de Presentación" {
+  [WinForms Client]
+  [API Gateway]
+}
+
+package "Capa de Lógica de Negocio" {
+  [AuthModule] as auth
+  [PlanillaModule] as plan
+  [ContableModule] as cont
+  [ReporteModule] as rep
+  [NotifService] as notif
+}
+
+package "Capa de Infraestructura" {
+  [EF Core ORM] as orm
+  [Redis Cache] as redis
+}
+
+package "Capa de Datos" {
+  database "PostgreSQL 16" as pg
+}
+
+[WinForms Client] --> [API Gateway] : HTTPS / REST
+[API Gateway] --> auth : JWT Validation
+[API Gateway] --> plan : /api/planilla/*
+[API Gateway] --> cont : /api/contable/*
+[API Gateway] --> rep : /api/reportes/*
+
+plan --> orm
+cont --> orm
+rep --> orm
+auth --> orm
+
+auth --> redis : Sesiones / Tokens
+
+orm --> pg : PL/pgSQL Stored Procedures
+
+[API Gateway] --> notif : Logs + Alertas
+
+@enduml
+
+
+' ============================================================================
+' 16. LUIS – DIAGRAMA DE CASOS DE USO (INTERFAZ WINFORMS)
+' ============================================================================
+@startuml luis_casos_uso
+title Luis - Diagrama de Casos de Uso\nInterfaz de Usuario (WinForms)
+
+left to right direction
+
+actor "Usuario\nFinal" as user
+actor "Administrador\ndel Sistema" as admin
+actor "Backend\nAPI" as api
+
+usecase (Navegar entre\nmódulos) as UC1
+usecase (Completar formularios\nde datos) as UC2
+usecase (Visualizar reportes\ny dashboards) as UC3
+usecase (Exportar a PDF\ny Excel) as UC4
+usecase (Gestionar perfiles\nde usuario) as UC5
+usecase (Consumir API\nRESTful) as UC6
+usecase (Sincronizar datos\nen tiempo real) as UC7
+
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+
+admin --> UC5
+
+api --> UC6
+api --> UC7
+
+UC1 .> UC6 : <<uses>>
+UC2 .> UC6 : <<uses>>
+UC3 .> UC7 : <<uses>>
+UC4 .> UC6 : <<uses>>
+
+@enduml
+
+
+' ============================================================================
+' 17. LUIS – DIAGRAMA DE CLASES (PATRÓN MVVM EN WINFORMS)
+' ============================================================================
+@startuml luis_clases
+title Luis - Diagrama de Clases\nPatrón MVVM en WinForms
+
+package "View" {
+  class MainWindow {
+    - ViewModel: MainViewModel
+    - NavFrame: Frame
+    - CurrentUser: User
+    + InitializeComponent()
+    + Navigate(page)
+  }
+
+  class PlanillaView {
+    - ViewModel: PlanillaViewModel
+    - DataGrid: DataGrid
+    + OnCalcular_Click()
+    + OnExport_Click()
+  }
+}
+
+package "ViewModel" {
+  class MainViewModel {
+    + CurrentPage: string
+    + Pages: ObservableCollection
+    + IsAuthenticated: bool
+    + NavigateCommand(page)
+    + LogoutCommand()
+  }
+
+  class PlanillaViewModel {
+    + Empleados: ObservableCollection
+    + TotalNeto: decimal
+    + LoadEmpleados()
+    + CalcularPlanilla()
+    + ExportarPDF()
+    + ExportarExcel()
+  }
+}
+
+package "Services" {
+  class NavigationService {
+    - _history: Stack<Page>
+    + Navigate(page)
+    + GoBack()
+  }
+
+  class ApiClient {
+    - _baseUrl: string
+    - _token: string
+    + GetAsync<T>(endpoint)
+    + PostAsync<T>(endpoint, data)
+    + SetAuthHeader(token)
+  }
+
+  class DialogService {
+    + ShowMessage(msg)
+    + ShowError(err)
+    + Confirm(msg): bool
+  }
+}
+
+MainWindow --> MainViewModel
+MainWindow --> NavigationService
+PlanillaView --> PlanillaViewModel
+PlanillaViewModel --> ApiClient
+PlanillaViewModel --> DialogService
+
+@enduml
+
+
+' ============================================================================
+' 18. LUIS – DIAGRAMA DE SECUENCIA (FLUJO DE PANTALLAS: CÁLCULO PLANILLA)
+' ============================================================================
+@startuml luis_secuencia
+title Luis - Diagrama de Secuencia\nFlujo de Pantallas: Cálculo de Planilla
+
+actor "Usuario" as user
+participant "MainWindow\n(Dashboard)" as mw
+participant "NavigationService" as nav
+participant "PlanillaView" as pv
+participant "Planilla\nViewModel" as vm
+participant "ApiClient" as api
+participant "Backend\nAPI" as be
+
+user -> mw: 1. Clic "Módulo Planillas"
+mw -> nav: 2. Navigate(PlanillaPage)
+nav -> pv: 3. Cargar vista
+pv -> vm: 4. LoadEmpleados()
+vm -> api: 5. GET /api/empleados/activos
+api -> be: 6. HTTP GET + JWT
+be --> api: 7. List<Empleado> JSON
+api --> vm: 8. Deserializar
+vm --> pv: 9. Bind DataGrid
+pv --> user: 10. Mostrar empleados
+
+user -> pv: 11. Seleccionar período\nClic "Calcular"
+pv -> vm: 12. CalcularPlanillaCommand
+vm -> api: 13. POST /api/planilla/calcular
+api -> be: 14. HTTP POST + JWT
+be --> api: 15. Resultados JSON
+api --> vm: 16. Resultados
+vm --> pv: 17. Actualizar tabla\ny totales
+
+@enduml
+
+
+' ============================================================================
+' 19. LUIS – DIAGRAMA DE OBJETOS (INSTANCIAS WINFORMS)
+' ============================================================================
+@startuml luis_objetos
+title Luis - Diagrama de Objetos\nInstancias WinForms en Tiempo de Ejecución
+
+object "mainWin: MainWindow" as mw {
+  Title = "ERP - Gestión Financiera y Contable"
+  Width = 1280
+  Height = 720
+  WindowState = Maximized
+}
+
+object "planVM: PlanillaViewModel" as vm {
+  Periodo = "2026-05"
+  TotalBruto = 84250.00
+  TotalDescuentos = 10890.50
+  TotalNeto = 73359.50
+  IsLoading = False
+}
+
+object "planView: PlanillaView" as pv {
+  DataContext = planVM
+  RowCount = 25
+  SelectedPeriod = "Mayo 2026"
+}
+
+object "navSvc: NavigationService" as ns {
+  CurrentPage = "PlanillaView"
+  HistoryDepth = 3
+  CanGoBack = True
+}
+
+object "apiClient: ApiClient" as ac {
+  BaseUrl = "https://api.erp.company.com"
+  Timeout = 30s
+}
+
+object "dlgSvc: DialogService" as ds {
+  Owner = mainWin
+}
+
+mw --> vm : tiene
+vm --> pv : enlaza
+mw --> ns : usa
+vm --> ac : consume
+pv --> ds : notifica
+
+@enduml
+
+
+' ============================================================================
+' 20. LUIS – DIAGRAMA DE ESTADOS (NAVEGACIÓN DE PANTALLAS)
+' ============================================================================
+@startuml luis_estados
+title Luis - Diagrama de Estados\nNavegación de Pantallas WinForms
+
+state "Login" as login
+state "Dashboard" as dash
+state "Módulo\nEmpleados" as emp
+state "Formulario\nEmpleado" as frm_emp
+state "Módulo\nPlanillas" as plan
+state "Cálculo\nPlanilla" as calc
+state "Módulo\nContable" as cont
+state "Registro\nComprobante" as comp
+state "Vista Libro\nSUNAT" as libro
+state "Vista Reporte\nPlanilla" as report
+
+[*] --> login : Iniciar app
+
+login --> dash : Credenciales OK
+login --> login : Error
+
+dash --> emp : Menú Empleados
+dash --> plan : Menú Planillas
+dash --> cont : Menú Contable
+dash --> login : Cerrar sesión
+
+emp --> frm_emp : Nuevo / Editar
+frm_emp --> emp : Guardar / Cancelar
+
+plan --> calc : Calcular
+calc --> report : Generar reporte
+report --> dash : Volver
+calc --> plan : Volver
+
+cont --> comp : Nuevo Comprobante
+cont --> libro : Ver Libro SUNAT
+comp --> cont : Guardar / Cancelar
+libro --> cont : Volver
+
+@enduml
+
+
+' ============================================================================
+' 21. EDISON – DIAGRAMA DE CASOS DE USO (BASE DE DATOS)
+' ============================================================================
+@startuml edison_casos_uso
+title Edison - Diagrama de Casos de Uso\nBase de Datos PostgreSQL
+
+left to right direction
+
+actor "Arquitecto\nBase de Datos" as arq
+actor "DBA\nOperacional" as dba
+actor "PostgreSQL\nServidor" as pg
+
+usecase (Diseñar esquema\nnormalizado 3NF) as UC1
+usecase (Crear stored\nprocedures) as UC2
+usecase (Definir índices\ny constraints) as UC3
+usecase (Gestionar backups\ny restauraciones) as UC4
+usecase (Monitorear\nrendimiento) as UC5
+usecase (Ejecutar migraciones\nEF Core) as UC6
+usecase (Optimizar planes\nde ejecución) as UC7
+
+arq --> UC1
+arq --> UC2
+arq --> UC3
+arq --> UC6
+
+dba --> UC4
+dba --> UC5
+dba --> UC7
+
+pg --> UC2
+pg --> UC3
+pg --> UC5
+
+@enduml
+
+
+' ============================================================================
+' 22. EDISON – DIAGRAMA DE CLASES (ESQUEMA DE BASE DE DATOS 3NF)
+' ============================================================================
+@startuml edison_clases
+title Edison - Diagrama de Clases\nEsquema de Base de Datos (3NF)
+
+class EMPLEADO {
+  + id_empleado: INT [PK]
+  nombre: VARCHAR(100)
+  cargo: VARCHAR(80)
+  salario_base: DECIMAL(10,2)
+  fecha_ingreso: DATE
+  activo: BOOLEAN
+}
+
+class TIPO_DESCUENTO {
+  + id_tipo: INT [PK]
+  nombre: VARCHAR(20)
+  porcentaje: DECIMAL(5,2)
+  activo: BOOLEAN
+}
+
+class PLANILLA {
+  + id_planilla: INT [PK]
+  periodo: VARCHAR(10)
+  total_bruto: DECIMAL(10,2)
+  total_descuentos: DECIMAL(10,2)
+  total_neto: DECIMAL(10,2)
+}
+
+class DETALLE_PLANILLA {
+  + id_detalle: INT [PK]
+  afp: DECIMAL(10,2)
+  onp: DECIMAL(10,2)
+  cts: DECIMAL(10,2)
+  gratificacion: DECIMAL(10,2)
+}
+
+class COMPROBANTE {
+  + id_comprobante: INT [PK]
+  serie: VARCHAR(10)
+  numero: VARCHAR(20)
+  fecha_emision: DATE
+  ruc: VARCHAR(11)
+  razon_social: VARCHAR(200)
+  base_imponible: DECIMAL(10,2)
+  igv: DECIMAL(10,2)
+  total: DECIMAL(10,2)
+  estado: VARCHAR(20)
+}
+
+class TIPO_COMPROBANTE {
+  + id_tipo_comp: INT [PK]
+  nombre: VARCHAR(20)
+  codigo_sunat: CHAR(2)
+  afecto_igv: BOOLEAN
+}
+
+class LIBRO_CONTABLE {
+  + id_libro: INT [PK]
+  periodo: VARCHAR(10)
+  fecha_generacion: DATE
+  estado: VARCHAR(20)
+  total_base_imponible: DECIMAL(12,2)
+  total_igv: DECIMAL(12,2)
+  total_general: DECIMAL(12,2)
+}
+
+class USUARIO {
+  + id_usuario: INT [PK]
+  username: VARCHAR(50)
+  password_hash: VARCHAR(256)
+  nombre_completo: VARCHAR(200)
+  activo: BOOLEAN
+}
+
+class ROL {
+  + id_rol: INT [PK]
+  nombre: VARCHAR(30)
+  nivel_acceso: INT
+}
+
+EMPLEADO "N" --> "1" TIPO_DESCUENTO : tiene
+EMPLEADO "1" --> "N" PLANILLA : genera
+PLANILLA "1" --> "N" DETALLE_PLANILLA : contiene
+COMPROBANTE "N" --> "1" TIPO_COMPROBANTE : clasifica
+COMPROBANTE "N" --> "1" LIBRO_CONTABLE : pertenece
+USUARIO "N" --> "1" ROL : asignado
+
+@enduml
+
+
+' ============================================================================
+' 23. EDISON – DIAGRAMA DE SECUENCIA (MIGRACIÓN Y STORED PROCEDURES)
+' ============================================================================
+@startuml edison_secuencia
+title Edison - Diagrama de Secuencia\nMigración y Ejecución de Stored Procedures
+
+actor "Arquitecto BD" as arq
+participant "EF Core" as ef
+participant "PostgreSQL\nServidor" as pg
+participant "Procedimiento\nsp_calcular_planilla" as sp
+
+== Migración ==
+arq -> ef: 1. dotnet ef migrations add\nInitialCreate
+ef -> ef: 2. Generar archivo\nde migración
+arq -> ef: 3. dotnet ef database\nupdate
+ef -> pg: 4. CREATE TABLE EMPLEADO\n(cols, constraints)
+pg --> ef: 5. OK
+ef -> pg: 6. CREATE TABLE PLANILLA\n(cols, FK a EMPLEADO)
+pg --> ef: 7. OK
+ef -> pg: 8. CREATE TABLE\nrestantes...
+pg --> ef: 9. OK - Todas las tablas\ncreadas
+
+== Stored Procedure ==
+arq -> pg: 10. CREATE FUNCTION\nsp_calcular_planilla
+pg --> arq: 11. Function creada
+
+== Ejecución ==
+arq -> sp: 12. EXEC sp_calcular_planilla('2026-05')
+sp -> sp: 13. BEGIN TRANSACTION\nConsultar empleados\nCalcular AFP/ONP\nCalcular CTS y Gratif.\nINSERT PLANILLA\nINSERT DETALLE_PLANILLA
+sp -> sp: 14. COMMIT
+sp --> arq: 15. Resultados
+
+@enduml
+
+
+' ============================================================================
+' 24. EDISON – DIAGRAMA DE OBJETOS (INSTANCIAS DE LA BD)
+' ============================================================================
+@startuml edison_objetos
+title Edison - Diagrama de Objetos\nInstancias de la Base de Datos
+
+object "emp001: EMPLEADO" as emp1 {
+  id = 1
+  nombre = "María López Quispe"
+  cargo = "Contadora"
+  salario_base = 2800.00
+  tipo_descuento = "AFP"
+  activo = true
+}
+
+object "emp002: EMPLEADO" as emp2 {
+  id = 2
+  nombre = "Carlos Paredes"
+  cargo = "Asistente RRHH"
+  salario_base = 1800.00
+  tipo_descuento = "ONP"
+  activo = true
+}
+
+object "desc01: TIPO_DESCUENTO" as td1 {
+  nombre = "AFP"
+  porcentaje = 10.00
+  descripcion = "Sistema Privado de Pensiones"
+}
+
+object "desc02: TIPO_DESCUENTO" as td2 {
+  nombre = "ONP"
+  porcentaje = 13.00
+  descripcion = "Sistema Nacional de Pensiones"
+}
+
+object "plan001: PLANILLA" as pl1 {
+  periodo = "2026-05"
+  total_bruto = 2800.00
+  total_descuentos = 280.00
+  total_neto = 2520.00
+}
+
+object "det001: DETALLE_PLANILLA" as dt1 {
+  afp = 280.00
+  cts = 56.00
+  gratificacion = 28.00
+}
+
+object "comp001: COMPROBANTE" as cp1 {
+  tipo = "Factura"
+  serie = "F001"
+  numero = "00001234"
+  ruc = "20123456789"
+  base_imponible = 1000.00
+  igv = 180.00
+  total = 1180.00
+}
+
+object "user01: USUARIO" as u1 {
+  username = "mlopez"
+  nombre = "María López Quispe"
+  rol = "Contador"
+}
+
+object "rol01: ROL" as r1 {
+  nombre = "Contador"
+  nivel_acceso = 3
+}
+
+emp1 --> td1
+emp1 --> pl1
+pl1 --> dt1
+user01 --> r1
+user01 ..> emp1 : corresponde a
+
+@enduml
+
+
+' ============================================================================
+' NOTA: Para usar estos diagramas:
+' 1. Copia cada bloque @startuml ... @enduml individualmente
+' 2. Pégalo en https://www.plantuml.com/plantuml/uml/
+' 3. Descarga el PNG generado
+' 4. Renómbralo según el nombre del archivo (ej: elias_1_casos_uso.png)
+' ============================================================================

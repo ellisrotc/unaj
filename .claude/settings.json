@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(pdfinfo defensa_delitos_informaticos_v1.0.pdf)",
+      "Bash(pdfinfo /home/elias/unaj/calidad/apaquarto/materiaU/calidad/materiaSeguridad/defensa_delitos_informaticos_v1.0.pdf)",
+      "Bash(sed -n '284,310p' defensa_delitos_informaticos_v1.0.qmd)",
+      "Bash(sed -n '284,310p' defensa_delitos_informaticos_v1.0.tex)",
+      "Bash(python3 -c \"from docx import Document; print\\('python-docx OK'\\)\")",
+      "Bash(pip3 install *)",
+      "Bash(python3 -c \"from docx import Document; print\\('OK'\\)\")",
+      "Bash(python3 -c \"import weasyprint; print\\('weasyprint OK'\\)\")",
+      "Bash(python3 generar_entregable.py)"
+    ]
+  }
+}

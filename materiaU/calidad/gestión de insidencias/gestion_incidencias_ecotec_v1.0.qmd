@@ -1,0 +1,905 @@
+---
+title: "Plan de Gestión de Incidencias — Sistema ECOTEC"
+author: "Elias Ronal Ticona Callata"
+date: "2026-06-12"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    classoption: [10pt, a4paper]
+    geometry: "top=2cm, bottom=2cm, left=2.2cm, right=2.2cm"
+    fontfamily: times
+    linestretch: 1.1
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{titling}
+        \usepackage{titlesec}
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{longtable}
+        \usepackage{enumitem}
+        \usepackage{fancyhdr}
+        \usepackage{microtype}
+        \usepackage{parskip}
+        \usepackage{xcolor}
+        \usepackage{colortbl}
+        \usepackage{tabularx}
+        \usepackage{multirow}
+        \usepackage{hyperref}
+
+        \hypersetup{
+          colorlinks=true,
+          linkcolor=blue!60!black,
+          citecolor=green!40!black,
+          urlcolor=blue!70!black
+        }
+
+        \pretitle{\begin{center}\large\bfseries}
+        \posttitle{\end{center}}
+        \preauthor{\begin{center}\normalsize}
+        \postauthor{\end{center}}
+        \predate{\begin{center}\small}
+        \postdate{\end{center}\vspace{-6pt}}
+
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyhead[L]{\small\textit{GESTIÓN DE INCIDENCIAS -- SISTEMA ECOTEC}}
+        \fancyhead[R]{\small\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+
+        \titleformat{\section}{\normalsize\bfseries\centering}{}{0em}{}
+        \titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+        \titleformat{\subsubsection}{\normalsize\bfseries\itshape}{}{0em}{}
+        \titlespacing{\section}{0pt}{8pt}{3pt}
+        \titlespacing{\subsection}{0pt}{5pt}{2pt}
+
+        \definecolor{hdrbg}{RGB}{31,78,121}
+        \definecolor{passbg}{RGB}{198,239,206}
+        \definecolor{failbg}{RGB}{255,199,206}
+        \definecolor{warnbg}{RGB}{255,235,156}
+        \definecolor{altrow}{RGB}{235,243,251}
+        \definecolor{criticobg}{RGB}{255,180,180}
+        \definecolor{altobg}{RGB}{255,210,160}
+        \definecolor{mediobg}{RGB}{255,240,180}
+        \definecolor{bajobg}{RGB}{220,240,255}
+
+        \newcommand{\severidadcritica}[1]{\cellcolor{criticobg}\textbf{#1}}
+        \newcommand{\severidadalta}[1]{\cellcolor{altobg}\textbf{#1}}
+        \newcommand{\severidadmedia}[1]{\cellcolor{mediobg}\textbf{#1}}
+        \newcommand{\severidadbaja}[1]{\cellcolor{bajobg}\textbf{#1}}
+
+        \newenvironment{apaabstract}{%
+          \begin{center}\textbf{Resumen}\end{center}%
+          \small\setlength{\parindent}{0pt}%
+        }{\vspace{6pt}}
+---
+
+\begin{center}
+{\large\bfseries Plan de Gestión de Incidencias:\\
+Sistema ECOTEC --- Gestión de Residuos Sólidos}\\[4pt]
+{\normalsize Elias Ronal Ticona Callata}\\
+{\small Universidad Nacional de Juliaca\\
+Escuela Profesional de Ingeniería de Software y Sistemas\\
+12 de junio de 2026}
+\end{center}
+
+\begin{apaabstract}
+El presente documento define el marco de trabajo para la gestión de incidencias del
+Sistema ECOTEC, plataforma web desarrollada para la gestión y monitoreo de la segregación
+de residuos sólidos en la Universidad Nacional de Juliaca. Se establecen los procedimientos
+para la identificación, registro, clasificación, priorización, escalamiento, resolución y
+cierre de incidencias, así como los roles y responsabilidades del equipo de soporte.
+El plan está alineado con las mejores prácticas de ITIL v4 e ISO/IEC 20000, adaptado al
+contexto del stack tecnológico del proyecto (NestJS/TypeScript + Angular 18 + PostgreSQL).
+Adicionalmente, se incluye una matriz de severidad basada en los defectos detectados
+durante la fase de pruebas (BUG-001 a BUG-007) y un procedimiento de escalamiento
+para incidentes críticos en producción.
+
+\textit{Palabras clave}: gestión de incidencias, ECOTEC, ITIL, soporte técnico, calidad de software
+\end{apaabstract}
+
+\newpage
+
+# Introducción
+
+## Propósito
+
+El propósito del presente Plan de Gestión de Incidencias es establecer un proceso
+formal, repetible y medible para el manejo de todas las incidencias reportadas durante
+la operación del Sistema ECOTEC. Este plan busca minimizar el impacto de las
+incidencias en la continuidad del servicio, garantizar tiempos de respuesta adecuados
+y mantener un registro histórico que permita la mejora continua del sistema.
+
+## Alcance
+
+Este plan aplica a:
+
+- **Incidencias funcionales**: errores en la lógica de negocio del sistema
+  (registros, consultas, reportes).
+- **Incidencias técnicas**: fallos de infraestructura, rendimiento, disponibilidad
+  o seguridad.
+- **Incidencias de datos**: inconsistencias, pérdida o corrupción de información
+  en la base de datos PostgreSQL.
+- **Incidencias de interfaz**: errores de UX/UI en el frontend Angular 18.
+- **Solicitudes de servicio**: cambios menores, consultas de funcionalidad o
+  asistencia a usuarios.
+
+Quedan fuera del alcance:
+
+- Requerimientos de nuevas funcionalidades (gestionados por el proceso de
+  gestión de cambios).
+- Problemas de hardware de los equipos cliente.
+- Soporte de red corporativa no relacionada con el sistema ECOTEC.
+
+## Definiciones
+
+| Término | Definición |
+|:---|---|
+| **Incidencia** | Cualquier evento que interrumpe o reduce la calidad del servicio ECOTEC |
+| **Incidente** | Incidencia de alta severidad que afecta significativamente la operación |
+| **Solicitud de servicio** | Petición de un usuario que no constituye una falla del sistema |
+| **SLA** | Acuerdo de Nivel de Servicio -- tiempos máximos comprometidos |
+| **Workaround** | Solución temporal que restaura el servicio sin resolver la causa raíz |
+| **RFC** | Solicitud de Cambio -- requerimiento formal para modificar el sistema |
+| **CAB** | Change Advisory Board -- comité de revisión de cambios |
+
+: Glosario de términos {#tbl-glosario}
+
+## Referencias
+
+- **IEEE 829-2008**: Standard for Software and System Test Documentation
+- **ISO/IEC 20000-1:2018**: Service Management System Requirements
+- **ITIL Foundation v4**: IT Service Management Best Practices
+- **Reporte de Pruebas ECOTEC v1.0**: Documento de pruebas funcionales del sistema
+  (27/05/2026)
+- **Manual Técnico ECOTEC v1.0**: Documentación técnica del backend y frontend
+
+\newpage
+
+# Roles y Responsabilidades
+
+## Estructura del Equipo de Soporte
+
+| Rol | Responsable | Responsabilidades |
+|:---|:---|---|
+| **Gestor de Incidencias** | Líder de Calidad / DevOps | Supervisar el proceso integral de gestión de incidencias, asegurar el cumplimiento de SLAs, reportar métricas a la dirección |
+| **Soporte Nivel 1** | Técnico de soporte / Help Desk | Recepción y registro de incidencias, clasificación inicial, resolución de incidencias simples (contraseñas, consultas), escalamiento a N2 |
+| **Soporte Nivel 2** | Desarrollador Backend (NestJS) | Diagnóstico técnico profundo, revisión de logs, depuración de código backend, solución de bugs de servicios y APIs REST |
+| **Soporte Nivel 2** | Desarrollador Frontend (Angular) | Diagnóstico de incidencias de interfaz, revisión de componentes PrimeNG, corrección de errores UX/UI |
+| **Soporte Nivel 3** | Arquitecto / Líder Técnico | Resolución de incidencias complejas que requieren cambios arquitectónicos, rendimiento, seguridad o base de datos |
+| **Administrador de BD** | DBA (Backend equipo) | Corrección de inconsistencias en PostgreSQL, optimización de consultas, restauración de respaldos |
+| **Gestor de Cambios** | Líder de Proyecto | Aprobación de RFCs generados a partir de incidencias, coordinación con CAB |
+| **Comité CAB** | Equipo completo (semanal) | Revisión y aprobación de cambios mayores derivados de incidencias |
+
+: Roles y responsables del proceso de gestión de incidencias {#tbl-roles}
+
+## Matriz de Asignación por Tipo de Incidencia
+
+| Tipo de Incidencia | N1 | N2 Backend | N2 Frontend | N3 | DBA |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Error de autenticación (login) | ✓ | ✓ | | | |
+| Error de autorización (roles/permisos) | | ✓ | | ✓ | |
+| Error en registro de segregación | | ✓ | | | |
+| Error en reportes/estadísticas | | ✓ | | ✓ | ✓ |
+| Error de interfaz (UI/UX) | | | ✓ | | |
+| Error de rendimiento (lentitud) | | | | ✓ | ✓ |
+| Error de base de datos | | | | ✓ | ✓ |
+| Error de seguridad (vulnerabilidad) | | | | ✓ | |
+| Error de importación/exportación | | ✓ | ✓ | | |
+| Solicitud de consulta / ayuda | ✓ | | | | |
+
+: Matriz de asignación por tipo de incidencia {#tbl-asignacion}
+
+\newpage
+
+# Clasificación de Incidencias
+
+## Categorías
+
+Cada incidencia se clasifica en una de las siguientes categorías:
+
+\begin{longtable}{@{}p{2.5cm}p{3cm}p{8cm}@{}}
+\toprule
+\textbf{Categoría} & \textbf{Código} & \textbf{Descripción} \\
+\midrule
+\endhead
+\textbf{Software} & SW & Errores en el código fuente del backend (NestJS/TypeScript) o frontend (Angular 18) \\
+\midrule
+\textbf{Base de Datos} & BD & Inconsistencias, pérdida de datos, errores de migración, lentitud en consultas PostgreSQL \\
+\midrule
+\textbf{Infraestructura} & INF & Fallos de servidor, red, almacenamiento, contenedores Docker, certificados SSL \\
+\midrule
+\textbf{Seguridad} & SEC & Vulnerabilidades detectadas, intentos de acceso no autorizado, fugas de información \\
+\midrule
+\textbf{Integración} & INT & Errores en la comunicación entre frontend y backend, APIs de terceros \\
+\midrule
+\textbf{Datos} & DAT & Inconsistencias en datos ingresados por usuarios, duplicados, valores incorrectos \\
+\midrule
+\textbf{Interfaz / UX} & UX & Problemas de usabilidad, visualización incorrecta, mensajes de error poco claros \\
+\midrule
+\textbf{Solicitud} & SOL & Consultas de funcionalidad, solicitudes de reportes, asistencia a usuarios \\
+\bottomrule
+\end{longtable}
+
+: Categorías de incidencias {#tbl-categorias}
+
+## Severidad (Impacto + Urgencia)
+
+La severidad se determina combinando el **impacto** (alcance del daño) y la **urgencia**
+(qué tan rápido necesita resolución).
+
+### Matriz de Impacto
+
+| Nivel | Criterio |
+|:---:|---|
+| **Alto** | Afecta a todos los usuarios del sistema. Bloquea funcionalidades críticas (login, registro de segregación). Pérdida de datos. Vulnerabilidad de seguridad explotable. |
+| **Medio** | Afecta a un grupo de usuarios o una funcionalidad no crítica. Error visible pero con workaround disponible. |
+| **Bajo** | Afecta a un solo usuario. Error cosmético o funcionalidad de baja prioridad. |
+
+: Niveles de impacto {#tbl-impacto}
+
+### Matriz de Urgencia
+
+| Nivel | Criterio |
+|:---:|---|
+| **Alta** | El servicio está completamente detenido o la funcionalidad crítica no está disponible. No existe workaround. |
+| **Media** | El servicio funciona con limitaciones. Existe un workaround que permite continuar operando. |
+| **Baja** | El servicio funciona normalmente. La incidencia es molesta pero no impide la operación. |
+
+: Niveles de urgencia {#tbl-urgencia}
+
+### Niveles de Severidad
+
+| Severidad | Impacto | Urgencia | Ejemplos (basados en el proyecto ECOTEC) |
+|:---:|:---:|:---:|:---|
+| **Crítica (S1)** | Alto | Alta | Sistema caído, login inaccesible, pérdida masiva de datos, vulnerabilidad crítica explotada |
+| **Alta (S2)** | Alto | Media | Error de backend sin workaround (Ej: BUG-001 -- DELETE edificio retorna 500; BUG-003 -- código de pila duplicado; BUG-004 -- registro con pila eliminada) |
+| **Media (S3)** | Medio | Media | Error con workaround parcial (Ej: BUG-002 -- GET edificio inexistente retorna 500; BUG-005 -- filtro endDate truncado; BUG-006 -- sin spinner de carga) |
+| **Baja (S4)** | Bajo | Baja | Error cosmético sin impacto funcional (Ej: BUG-007 -- sesión expirada sin redirección elegante) |
+
+: Niveles de severidad con ejemplos del proyecto {#tbl-severidad}
+
+\newpage
+
+# Proceso de Gestión de Incidencias
+
+El proceso sigue el ciclo PHVA (Planificar-Hacer-Verificar-Actuar) y consta de
+**8 etapas** secuenciales.
+
+## Diagrama del Flujo de Procesamiento
+
+```
+1. DETECCIÓN / REPORTE
+       │
+       ▼
+2. REGISTRO Y CLASIFICACIÓN (Nivel 1)
+       │
+       ▼
+┌──────────────────────────────────────┐
+│ 3. PRIORIZACIÓN (Matriz Impacto × Urgencia) │
+└──────────────────────────────────────┘
+       │
+       ▼
+4. ASIGNACIÓN (N1 resuelve o escala a N2/N3)
+       │
+       ├───────────────┐
+       ▼               ▼
+   ¿Resuelve N1?   Escala a N2
+       │               │
+       │         ┌─────┴─────┐
+       │         ▼           ▼
+       │     ¿Resuelve?   Escala a N3
+       │         │           │
+       └────┬────┘           │
+            ▼                ▼
+      5. DIAGNÓSTICO Y WORKAROUND
+            │
+            ▼
+      6. RESOLUCIÓN DEFINITIVA
+            │
+            ▼
+      7. CIERRE Y VERIFICACIÓN (usuario confirma)
+            │
+            ▼
+      8. REGISTRO HISTÓRICO Y LECCIONES APRENDIDAS
+```
+
+: Flujo de procesamiento de incidencias
+
+## Etapa 1: Detección / Reporte
+
+Las incidencias pueden ser detectadas por:
+
+- **Usuario final**: a través del formulario de reporte en la aplicación o correo electrónico
+- **Monitoreo automático**: logs de errores del servidor (Winston/Sentry), health checks,
+  alertas de uptime, umbrales de rendimiento
+- **Equipo de calidad**: durante ejecución de pruebas funcionales o de regresión
+- **Auditorías de seguridad**: escaneo de vulnerabilidades, revisión de dependencias (npm audit)
+
+**Canales de reporte habilitados:**
+
+| Canal | Descripción | Disponibilidad |
+|:---|---|:---:|
+| Formulario web ECOTEC | Módulo de soporte dentro del sistema | 7×24 |
+| Correo electrónico | soporte@ecotec.unaj.edu.pe | Horario laboral |
+| Sistema de tickets interno | Redmine / Jira (integración propuesta) | 7×24 |
+| WhatsApp / Telegram | Grupo de soporte técnico | Horario laboral |
+| Reporte telefónico | Central UNAJ anexo 1234 | Horario laboral |
+
+: Canales de reporte de incidencias {#tbl-canales}
+
+## Etapa 2: Registro y Clasificación (Nivel 1)
+
+El Soporte Nivel 1 registra la incidencia en el sistema de tickets con los siguientes
+campos obligatorios:
+
+| Campo | Formato / Valores | Ejemplo |
+|:---|---|:---|
+| ID Incidencia | `INC-{YYYY}-{NNNN}` | INC-2026-0001 |
+| Fecha y hora reporte | `YYYY-MM-DD HH:MM` (UTC-5) | 2026-06-12 14:30 |
+| Reportado por | Nombre + correo institucional | Juan Pérez -- j.perez@unaj.edu.pe |
+| Rol del usuario | admin / personal / estudiante / gestor-ubicaciones | personal |
+| Categoría | SW / BD / INF / SEC / INT / DAT / UX / SOL | SW |
+| Módulo afectado | Auth / Users / Edificios / Pilas / Registros / Reportes / Frontend / Otro | Edificios |
+| Descripción breve | Texto libre (máx 200 caracteres) | DELETE edificio con pilas activas retorna error 500 |
+| Descripción detallada | Texto libre con pasos para reproducir | 1. Crear edificio con pilas. 2. DELETE /api/edificios/:id |
+| Severidad inicial | S1-Crítica / S2-Alta / S3-Media / S4-Baja | S2-Alta |
+| Canal de reporte | formulario / correo / ticket / whatsapp / teléfono | correo |
+
+: Campos del registro de incidencia {#tbl-campos-registro}
+
+### Plantilla de reporte para usuarios
+
+Se proporciona la siguiente plantilla a los usuarios para estandarizar los reportes:
+
+```
+--- REPORTE DE INCIDENCIA ECOTEC ---
+Fecha: ________________
+Hora: ________________
+Nombre del usuario: ________________
+Rol en el sistema: [admin / personal / estudiante / gestor-ubicaciones]
+Correo: ________________
+
+Módulo afectado:
+[ ] Auth / Login
+[ ] Edificios
+[ ] Pilas
+[ ] Registro de segregación (estudiante)
+[ ] Registro de recolección (personal)
+[ ] Reportes y estadísticas
+[ ] Interfaz / Visualización
+[ ] Otro: ______________
+
+Descripción del problema:
+_______________________________________________
+_______________________________________________
+
+Pasos para reproducir (si aplica):
+1. _______________________________________________
+2. _______________________________________________
+3. _______________________________________________
+
+Captura de pantalla: [ ] Adjunta   [ ] No adjunta
+```
+
+## Etapa 3: Priorización
+
+Se asigna una prioridad según la matriz combinada de impacto × urgencia:
+
+|  | Urgencia Alta | Urgencia Media | Urgencia Baja |
+|:---|:---:|:---:|:---:|
+| **Impacto Alto** | **Crítica** | **Alta** | **Media** |
+| **Impacto Medio** | **Alta** | **Media** | **Baja** |
+| **Impacto Bajo** | **Media** | **Baja** | **Baja** |
+
+: Matriz de priorización impacto × urgencia {#tbl-priorizacion}
+
+## Etapa 4: Asignación
+
+Según la categoría y severidad, la incidencia se asigna al nivel correspondiente:
+
+| Situación | Acción |
+|:---|---|
+| Incidencia conocida con solución documentada (FAQ/KB) | N1 resuelve directamente |
+| Incidencia simple (cambio de contraseña, consulta de datos) | N1 resuelve directamente |
+| Error de código backend sin resolver | N1 escala a N2 Backend |
+| Error de interfaz Angular | N1 escala a N2 Frontend |
+| Error complejo (arquitectura, seguridad, BD) | N2 escala a N3 |
+| Incidencia crítica (S1) | Notificación inmediata a N3 y Gestor de Incidencias |
+| Solicitud de cambio mayor | Escalar a Gestor de Cambios para RFC |
+
+: Criterios de asignación {#tbl-asignacion-criterios}
+
+## Etapa 5: Diagnóstico y Workaround
+
+El equipo asignado realiza las siguientes actividades:
+
+1. **Reproducir la incidencia** en el entorno de staging o desarrollo
+2. **Revisar logs del servidor**: NestJS logs (Winston), solicitudes HTTP, stack traces
+3. **Revisar logs del frontend**: console.log, errores de red, estado del interceptor HTTP
+4. **Identificar causa raíz**: análisis de código, revisión de consultas SQL, validaciones
+5. **Proponer workaround temporal**: si la solución definitiva requiere más tiempo,
+   se documenta un workaround que permita al usuario continuar operando
+
+**Ejemplo de workaround documentado:**
+
+| Incidencia | Workaround | Tiempo estimado |
+|:---|---|:---:|
+| BUG-001: DELETE edificio con pilas retorna 500 | Eliminar primero las pilas asociadas antes de eliminar el edificio | 30s |
+| BUG-004: Registro con pila eliminada | Verificar manualmente que la pila esté activa antes de registrar | 10s |
+| BUG-006: Sin spinner en login | Esperar sin recargar la página; el login tarda ~180ms en condiciones normales | N/A |
+
+: Workarounds documentados para defectos conocidos {#tbl-workarounds}
+
+## Etapa 6: Resolución Definitiva
+
+La resolución definitiva implica:
+
+1. **Desarrollo de la corrección** en una rama separada (`fix/INC-YYYY-NNNN-descripcion`)
+2. **Pruebas unitarias** que validen la corrección (Jest para backend, Karma para frontend)
+3. **Pruebas de regresión** para verificar que no se introdujeron nuevos errores
+4. **Code review** por al menos un miembro del equipo diferente al desarrollador
+5. **Despliegue en staging** y validación funcional
+6. **Aprobación del Gestor de Cambios** para pase a producción
+7. **Despliegue en producción** en ventana de mantenimiento programada
+
+### Convención de nombres para ramas de corrección
+
+| Tipo | Formato | Ejemplo |
+|:---|---|:---|
+| Bugfix backend | `fix/INC-{año}-{nro}-{modulo}-{desc}` | `fix/INC-2026-0001-edificios-delete-500` |
+| Bugfix frontend | `fix/INC-{año}-{nro}-{modulo}-{desc}` | `fix/INC-2026-0006-frontend-spinner-login` |
+| Hotfix (producción urgente) | `hotfix/INC-{año}-{nro}-{desc}` | `hotfix/INC-2026-0001-edificios-500` |
+
+: Convención de nombres de ramas {#tbl-ramas}
+
+## Etapa 7: Cierre y Verificación
+
+La incidencia se cierra cuando:
+
+1. El usuario reportante **confirma** que la solución resuelve el problema
+2. Las pruebas de regresión **pasan exitosamente**
+3. La documentación de la solución ha sido **actualizada** en la base de conocimiento
+4. El registro de la incidencia está **completo** con toda la información del ciclo de vida
+
+## Etapa 8: Registro Histórico y Lecciones Aprendidas
+
+Mensualmente, el Gestor de Incidencias:
+
+1. Prepara un informe de métricas de incidencias (ver sección \ref{sec-metricas})
+2. Identifica incidencias recurrentes que podrían requerir una mejora del sistema
+3. Propone planes de acción para reducir la recurrencia
+4. Actualiza la base de conocimiento con las lecciones aprendidas
+
+\newpage
+
+# SLAs (Acuerdos de Nivel de Servicio)
+
+## Tiempos Máximos Comprometidos
+
+| Severidad | Tiempo de Respuesta | Tiempo de Diagnóstico | Tiempo de Resolución |
+|:---:|:---:|:---:|:---:|
+| **S1 - Crítica** | 15 minutos | 1 hora | 4 horas |
+| **S2 - Alta** | 30 minutos | 4 horas | 24 horas |
+| **S3 - Media** | 2 horas | 24 horas | 72 horas (3 días) |
+| **S4 - Baja** | 8 horas | 48 horas | 120 horas (5 días) |
+
+: Acuerdos de nivel de servicio por severidad {#tbl-slas}
+
+## Horarios de Cobertura
+
+| Día | Horario | Nivel de Soporte |
+|:---|---|:---:|
+| Lunes -- Viernes | 08:00 -- 18:00 | N1, N2, N3 disponibles |
+| Sábados | 09:00 -- 13:00 | N1 disponible (N2/N3 en guardia pasiva) |
+| Domingos y feriados | Solo incidencias S1 | N1 en guardia activa, N2/N3 en guardia pasiva |
+
+: Horarios de cobertura de soporte {#tbl-horarios}
+
+## Penalizaciones por Incumplimiento
+
+El incumplimiento de SLAs será registrado y reportado en el informe mensual.
+Tres incumplimientos del mismo tipo en un trimestre activarán una revisión del
+proceso y una reunión extraordinaria del equipo de soporte.
+
+\newpage
+
+# Escalamiento
+
+## Niveles de Escalamiento
+
+| Nivel | Responsable | Alcance |
+|:---:|---|:---|
+| **Funcional (N1 → N2)** | Soporte N1 → Desarrollador | Incidencia que requiere modificación de código, consulta de logs del servidor o análisis técnico |
+| **Jerárquico (N2 → Gestor)** | Desarrollador → Gestor de Incidencias | Incidencia que requiere aprobación de recursos, autorización especial o coordinación interdepartamental |
+| **Técnico (N2 → N3)** | Desarrollador → Arquitecto | Incidencia que afecta la arquitectura del sistema, rendimiento global o seguridad |
+| **Crítico (directo a N3)** | Cualquier nivel → Arquitecto + Gestor | Incidencia S1 que pone en riesgo la continuidad del servicio |
+
+: Niveles de escalamiento {#tbl-escalamiento}
+
+## Criterios de Escalamiento Automático
+
+| Condición | Acción |
+|:---|---|
+| Sin respuesta en 30 min (S1) | Escalar automáticamente a Gestor de Incidencias |
+| Sin diagnóstico en 1 hora (S1) | Notificar a N3 y al Gestor de Incidencias |
+| Sin resolución en 50% del SLA | Escalar al nivel superior automáticamente |
+| Reapertura de la misma incidencia en 7 días | Escalar a N3 para análisis de causa raíz |
+| Más de 3 incidencias del mismo módulo en una semana | Reunión extraordinaria del equipo técnico |
+
+: Criterios de escalamiento automático {#tbl-escalamiento-auto}
+
+\newpage
+
+# Gestión de Incidencias de Seguridad
+
+## Procedimiento Especial para Incidentes de Seguridad
+
+Las incidencias clasificadas como **SEC** (seguridad) siguen un procedimiento
+especial adicional:
+
+1. **Contención inmediata**: el equipo N3 evalúa si es necesario deshabilitar
+   temporalmente la funcionalidad afectada o bloquear IPs
+2. **Notificación al Oficial de Seguridad** (si aplica según normativa UNAJ)
+3. **Análisis forense**: revisión de logs de acceso, auditoría de acciones realizadas,
+   identificación del vector de ataque
+4. **Parche de seguridad**: desarrollo prioritario con despliegue en ventana de
+   mantenimiento inmediata
+5. **Post-mortem**: informe detallado con lecciones aprendidas dentro de las
+   48 horas posteriores a la resolución
+
+## Vulnerabilidades Conocidas (del Reporte de Pruebas)
+
+Según el reporte de pruebas v1.0, se identificaron las siguientes vulnerabilidades
+moderadas que deben ser gestionadas como incidencias de seguridad:
+
+| ID | Descripción | Severidad | Estado |
+|:---|---|:---:|:---:|
+| VULN-001 | Dependencia con vulnerabilidad moderada (npm audit) | Media | Abierta |
+| VULN-002 | Dependencia con vulnerabilidad moderada (npm audit) | Media | Abierta |
+
+: Vulnerabilidades conocidas pendientes de remediación {#tbl-vulnerabilidades}
+
+## Plan de Acción para Vulnerabilidades
+
+1. **Semanal**: ejecutar `npm audit` en los repositorios backend y frontend
+2. **Quincenal**: revisar y actualizar dependencias con vulnerabilidades conocidas
+3. **Mensual**: escaneo de seguridad con OWASP ZAP en entorno de staging
+4. **Por release**: auditoría completa de seguridad antes del pase a producción
+
+\newpage
+
+# Registro y Seguimiento
+
+## Sistema de Tickets
+
+Se propone la implementación de un sistema de tickets (Redmine o Jira) para el
+registro y seguimiento de todas las incidencias. Cada ticket debe contener:
+
+```
+┌────────────────────────────────────────────────────┐
+│ INC-2026-0001                  Estado: ABIERTO      │
+│────────────────────────────────────────────────────│
+│ Fecha: 2026-06-12 14:30       Reportado por: J.Pérez│
+│ Categoría: SW    Módulo: Edificios                 │
+│ Severidad: S2-Alta    Prioridad: Alta              │
+│────────────────────────────────────────────────────│
+│ Descripción:                                       │
+│ DELETE /api/edificios/:id retorna HTTP 500 cuando  │
+│ el edificio tiene pilas activas.                   │
+│                                                    │
+│ Pasos para reproducir:                             │
+│ 1. Crear edificio con pilas                        │
+│ 2. DELETE /api/edificios/:id                       │
+│                                                    │
+│ Resultado actual: HTTP 500 Internal Server Error    │
+│ Resultado esperado: HTTP 409 Conflict              │
+│                                                    │
+│────────────────────────────────────────────────────│
+│ Asignado a: [N2 Backend]          Fecha asig: 12/06│
+│────────────────────────────────────────────────────│
+│ Bitácora:                                          │
+│ [12/06 14:35] N1: Registrada y clasificada        │
+│ [12/06 14:40] N1: Escalada a N2 Backend           │
+│ [12/06 15:10] N2: Reproducida en staging.         │
+│   Causa raíz: SequelizeForeignKeyConstraintError   │
+│   no capturado. Workaround: eliminar pilas antes. │
+│ [13/06 09:00] N2: Corrección implementada en       │
+│   rama fix/INC-2026-0001-edificios-delete-500     │
+│ [13/06 10:30] Code review: aprobado.              │
+│ [13/06 11:00] Desplegado en staging.              │
+│ [13/06 11:30] Pruebas de regresión: OK            │
+│ [14/06 08:00] Aprobado por Gestor de Cambios      │
+│ [14/06 09:00] Desplegado en producción.           │
+│────────────────────────────────────────────────────│
+│ Solución: Capturar SequelizeForeignKeyConstraint   │
+│ Error y lanzar ConflictException con mensaje       │
+│ "El edificio tiene pilas activas"                  │
+│                                                    │
+│ Fecha de cierre: 14/06/2026 09:30                  │
+│ Cierre confirmado por: Juan Pérez                  │
+└────────────────────────────────────────────────────┘
+```
+
+: Ejemplo de ticket de incidencia {#fig-ticket}
+
+## Campos de Seguimiento
+
+Además de los campos de registro, durante el seguimiento se actualizan:
+
+- **Bitácora de acciones**: cada intervención queda registrada con fecha, hora,
+  responsable y descripción de la acción
+- **Tiempo invertido**: horas hombre dedicadas a diagnóstico, desarrollo y pruebas
+- **Workaround**: si aplica, documentación del workaround
+- **Solución definitiva**: descripción técnica de la corrección implementada
+- **Archivos modificados**: lista de archivos del repositorio afectados por la corrección
+
+\newpage
+
+# Matriz de Incidencias del Proyecto ECOTEC (Basada en Reporte de Pruebas)
+
+La siguiente tabla mapea los defectos encontrados durante la fase de pruebas a
+incidencias formales dentro del sistema de gestión:
+
+\begin{longtable}{@{}p{1.2cm}p{1.5cm}p{1.2cm}p{2cm}p{6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Módulo} & \textbf{Sev.} & \textbf{Estado} & \textbf{Plan de Acción} \\
+\midrule
+\endhead
+\texttt{BUG-001} & Edificios & \severidadalta{S2-Alta} & \textcolor{orange!80!black}{EN PROGRESO} & Capturar \texttt{SequelizeForeignKeyConstraintError} → \texttt{ConflictException} en controlador de edificios \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 24h \hfill \textit{Estado:} Desarrollo} \\\midrule
+\texttt{BUG-002} & Edificios & \severidadmedia{S3-Media} & \textcolor{blue!70!black}{PENDIENTE} & Agregar validación \texttt{if (!edificio) throw new NotFoundException()} \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 72h \hfill \textit{Estado:} Pendiente de asignación} \\\midrule
+\texttt{BUG-003} & Pilas & \severidadalta{S2-Alta} & \textcolor{orange!80!black}{EN PROGRESO} & Verificar duplicado antes de insertar o capturar \texttt{UniqueConstraintError} \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 24h \hfill \textit{Estado:} En análisis} \\\midrule
+\texttt{BUG-004} & Reg. Estudiante & \severidadalta{S2-Alta} & \textcolor{orange!80!black}{EN PROGRESO} & Validar \texttt{deletedAt:null} en \texttt{EstudianteService.create()} \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 24h \hfill \textit{Estado:} En análisis} \\\midrule
+\texttt{BUG-005} & Reg. Personal & \severidadmedia{S3-Media} & \textcolor{blue!70!black}{PENDIENTE} & Normalizar \texttt{endDate.setHours(23,59,59,999)} en filtros \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 72h \hfill \textit{Estado:} Pendiente de asignación} \\\midrule
+\texttt{BUG-006} & Frontend & \severidadmedia{S3-Media} & \textcolor{blue!70!black}{PENDIENTE} & Agregar estado \texttt{isLoading} en login + spinner PrimeNG \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Frontend \hfill \textit{SLA:} 72h \hfill \textit{Estado:} Pendiente de asignación} \\\midrule
+\texttt{BUG-007} & Frontend & \severidadbaja{S4-Baja} & \textcolor{blue!70!black}{PENDIENTE} & Interceptor HTTP Angular: 401 → redirección a /login \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Frontend \hfill \textit{SLA:} 120h \hfill \textit{Estado:} Pendiente de asignación} \\\midrule
+\multicolumn{5}{p{14.5cm}}{\textbf{VULN-001}} & Dependencias & \severidadmedia{S3-Media} & \textcolor{blue!70!black}{PENDIENTE} & Ejecutar \texttt{npm audit fix} y verificar compatibilidad \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 72h \hfill \textit{Estado:} Pendiente de asignación} \\\midrule
+\textbf{VULN-002} & Dependencias & \severidadmedia{S3-Media} & \textcolor{blue!70!black}{PENDIENTE} & Ejecutar \texttt{npm audit fix} y verificar compatibilidad \\
+\multicolumn{5}{p{14.5cm}}{\hspace{4pt}\small\textit{Asignado:} N2 Backend \hfill \textit{SLA:} 72h \hfill \textit{Estado:} Pendiente de asignación} \\
+\bottomrule
+\end{longtable}
+
+: Mapeo de defectos a incidencias formales {#tbl-defectos-incidencias}
+
+\newpage
+
+# Métricas e Indicadores {#sec-metricas}
+
+## Indicadores Clave de Proceso (KPIs)
+
+| Indicador | Fórmula | Meta | Frecuencia |
+|:---|---|:---:|:---:|
+| **Tasa de resolución dentro del SLA** | (Incidencias resueltas dentro del SLA / Total incidencias) × 100 | ≥ 95% | Mensual |
+| **Tiempo promedio de resolución (MTTR)** | Suma de tiempos de resolución / Número de incidencias resueltas | S1 ≤ 4h, S2 ≤ 24h, S3 ≤ 72h, S4 ≤ 120h | Mensual |
+| **Tasa de reapertura** | (Incidencias reabiertas en 7 días / Total incidencias cerradas) × 100 | ≤ 5% | Mensual |
+| **Tasa de backlog** | (Incidencias abiertas al final del período / Total incidencias reportadas) × 100 | ≤ 10% | Mensual |
+| **Tasa de incidencias recurrentes** | (Incidencias del mismo tipo repetidas / Total incidencias) × 100 | ≤ 15% | Trimestral |
+| **Tasa de resolución en N1** | (Incidencias resueltas por N1 / Total incidencias) × 100 | ≥ 40% | Mensual |
+| **Tiempo promedio de primera respuesta** | Suma de tiempos de primera respuesta / Número de incidencias | S1 ≤ 15min, S2 ≤ 30min | Mensual |
+| **Incidencias por módulo** | Conteo de incidencias agrupadas por módulo del sistema | Identificar top 3 | Mensual |
+| **Incidencias por severidad** | Conteo por nivel S1-S4 | S1 y S2 deben reducirse | Mensual |
+
+: KPIs del proceso de gestión de incidencias {#tbl-kpis}
+
+## Reporte Mensual de Incidencias
+
+El Gestor de Incidencias elabora un reporte mensual que incluye:
+
+1. **Resumen ejecutivo**: total de incidencias, distribución por severidad, tasa de cumplimiento de SLA
+2. **Top 5 módulos con más incidencias** (requieren acciones de mejora)
+3. **Tendencias**: comparativa con meses anteriores, detección de patrones
+4. **Incidencias críticas (S1)**: detalle de cada incidente, impacto, tiempo de resolución, lecciones aprendidas
+5. **Estado de las vulnerabilidades** de seguridad
+6. **Cumplimiento de SLAs** por severidad y por nivel de soporte
+7. **Recomendaciones**: propuestas de mejora para reducir la recurrencia
+
+\newpage
+
+# Plan de Contingencia para Incidentes Críticos (S1)
+
+## Activación
+
+El plan de contingencia se activa cuando ocurre cualquiera de las siguientes condiciones:
+
+1. El sistema ECOTEC está completamente **inaccesible** para todos los usuarios
+2. Se detecta una **vulnerabilidad crítica** explotable activamente
+3. Hay **pérdida significativa de datos** (más de 100 registros afectados)
+4. El **rendimiento** del sistema degrada por debajo del umbral aceptable
+   (tiempo de respuesta > 5 segundos para cualquier endpoint crítico)
+5. **Incidente de seguridad** confirmado (acceso no autorizado, fuga de datos)
+
+## Equipo de Respuesta a Incidentes Críticos
+
+| Rol | Persona | Contacto |
+|:---|:---|:---|
+| Líder de Incidente | Gestor de Incidencias | gestor@ecotec.unaj.edu.pe |
+| Comunicaciones | Soporte N1 | soporte@ecotec.unaj.edu.pe |
+| Técnico Backend | N2/N3 Backend | backend@ecotec.unaj.edu.pe |
+| Técnico Frontend | N2 Frontend | frontend@ecotec.unaj.edu.pe |
+| Administrador BD | DBA | dba@ecotec.unaj.edu.pe |
+| Infraestructura | DevOps (si aplica) | devops@ecotec.unaj.edu.pe |
+
+: Equipo de respuesta a incidentes críticos {#tbl-equipo-critico}
+
+## Procedimiento de Respuesta
+
+### Fase 1: Contención (0 -- 30 minutos)
+
+1. **Confirmar el incidente**: verificar que no es un falso positivo
+2. **Notificar al equipo** a través del canal de emergencia (grupo de WhatsApp/Telegram)
+3. **Evaluar impacto**: determinar si es necesario detener el servicio o si se puede
+   operar con restricciones
+4. **Aplicar contención**: si es posible, deshabilitar la funcionalidad afectada o
+   bloquear el vector de ataque
+5. **Comunicar a los usuarios**: publicar aviso en el sistema y enviar comunicación
+   oficial a través de los canales habilitados
+
+### Fase 2: Diagnóstico (30 -- 60 minutos)
+
+1. **Revisar logs** del servidor y del balanceador de carga
+2. **Verificar estado de la base de datos** (conexión, tamaño, consultas lentas)
+3. **Revisar monitoreo** (CPU, memoria, disco, red)
+4. **Analizar código** si se identifica el punto de falla
+5. **Documentar hallazgos** preliminares
+
+### Fase 3: Resolución (1 -- 4 horas)
+
+1. **Implementar parche** en entorno de staging
+2. **Ejecutar pruebas mínimas** de verificación (no se requiere suite completa)
+3. **Obtener aprobación** del Gestor de Cambios para despliegue urgente
+4. **Desplegar en producción** (ventana de mantenimiento inmediata si es necesario)
+5. **Verificar la solución** en producción
+
+### Fase 4: Post-Mortem (48 horas posteriores)
+
+1. **Elaborar informe post-mortem** con:
+   - Línea de tiempo detallada del incidente
+   - Causa raíz identificada
+   - Impacto real (usuarios afectados, tiempo de inactividad, datos perdidos)
+   - Acciones tomadas para la resolución
+   - Lecciones aprendidas
+   - Plan de acción para prevenir recurrencia
+2. **Reunión post-mortem** con todo el equipo
+3. **Actualizar base de conocimiento** con la experiencia
+
+\newpage
+
+# Base de Conocimiento
+
+## Incidencias Conocidas y Soluciones Documentadas
+
+La base de conocimiento se mantiene actualizada como un recurso de consulta para
+el equipo de soporte N1 y N2. Las incidencias que se resuelven se documentan con
+el siguiente formato:
+
+```
+┌────────────────────────────────────────────────────────┐
+│ KB-001: Error 500 al eliminar edificio con pilas       │
+│                                                        │
+│ Síntomas:                                              │
+│ - DELETE /api/edificios/:id retorna HTTP 500           │
+│ - Stack trace con SequelizeForeignKeyConstraintError   │
+│                                                        │
+│ Causa raíz:                                            │
+│ No se captura la excepción de clave foránea cuando     │
+│ hay pilas asociadas al edificio.                       │
+│                                                        │
+│ Workaround:                                            │
+│ Eliminar todas las pilas asociadas al edificio antes   │
+│ de eliminar el edificio.                               │
+│                                                        │
+│ Solución definitiva:                                   │
+│ Capturar SequelizeForeignKeyConstraintError y lanzar   │
+│ ConflictException con mensaje "El edificio tiene pilas │
+│ activas. Elimínelas antes de eliminar el edificio."    │
+│                                                        │
+│ Archivos modificados:                                  │
+│ src/edificios/edificios.service.ts                     │
+│ src/edificios/edificios.controller.ts                  │
+└────────────────────────────────────────────────────────┘
+```
+
+: Ejemplo de entrada en la base de conocimiento {#fig-kb}
+
+## Plantilla para Documentar Soluciones
+
+```
+┌────────────────────────────────────────────────────────┐
+│ KB-NNN: [Título descriptivo de la incidencia]          │
+│                                                        │
+│ Síntomas:                                              │
+│ - [Síntoma 1]                                          │
+│ - [Síntoma 2]                                          │
+│                                                        │
+│ Causa raíz:                                            │
+│ [Descripción de la causa raíz]                         │
+│                                                        │
+│ Módulo afectado: [Módulo]                              │
+│                                                        │
+│ Workaround:                                            │
+│ [Pasos para aplicar workaround temporal]               │
+│                                                        │
+│ Solución definitiva:                                   │
+│ [Descripción de la corrección implementada]            │
+│                                                        │
+│ Archivos modificados:                                  │
+│ [Ruta de archivo 1]                                    │
+│ [Ruta de archivo 2]                                    │
+│                                                        │
+│ Fecha de resolución: [YYYY-MM-DD]                      │
+│ Resuelto por: [Nombre del responsable]                 │
+└────────────────────────────────────────────────────────┘
+```
+
+: Plantilla de base de conocimiento {#fig-kb-template}
+
+\newpage
+
+# Mejora Continua
+
+## Ciclo de Retroalimentación
+
+La gestión de incidencias no solo busca resolver problemas, sino también prevenir
+su recurrencia mediante un ciclo de mejora continua:
+
+1. **Identificar**: las incidencias recurrentes se identifican en los reportes mensuales
+2. **Analizar**: el equipo técnico analiza la causa raíz y propone mejoras estructurales
+3. **Planificar**: se incorporan las mejoras en el roadmap del proyecto
+4. **Implementar**: las mejoras se desarrollan e integran en el sistema
+5. **Evaluar**: se mide el impacto de las mejoras en la reducción de incidencias
+
+## Acciones de Mejora Propuestas
+
+Basado en el reporte de pruebas y los defectos identificados:
+
+| Área | Problema Identificado | Acción de Mejora Propuesta | Prioridad | Responsable |
+|:---|---|:---|:---:|:---:|
+| Manejo de errores | Respuestas HTTP 500 en lugar de 4xx | Implementar filter global de excepciones en NestJS | Alta | N2 Backend |
+| Validaciones negocio | Registro con pila eliminada (soft delete) | Agregar middleware de validación de entidad activa | Alta | N2 Backend |
+| UX | Sin feedback visual en operaciones asíncronas | Estandarizar spinners y estados de carga en Angular | Media | N2 Frontend |
+| Seguridad | Vulnerabilidades en dependencias | Integrar `npm audit` en pipeline CI/CD | Media | N2 Backend |
+| Documentación | Workarounds no documentados | Crear base de conocimiento en el sistema de tickets | Media | Todo el equipo |
+| Pruebas | UAT y frontend sin ejecutar | Programar sesiones de pruebas con usuarios reales | Alta | Gestor de Calidad |
+
+: Acciones de mejora propuestas {#tbl-mejoras}
+
+\newpage
+
+# Conclusiones
+
+1. **Proceso formalizado**: el presente plan establece un proceso claro y estructurado
+   para la gestión de incidencias del Sistema ECOTEC, desde la detección hasta el cierre
+   y la mejora continua.
+
+2. **Roles definidos**: se han asignado roles y responsabilidades específicas dentro del
+   equipo de soporte, asegurando que cada incidencia tenga un responsable claro en cada
+   etapa del proceso.
+
+3. **SLAs medibles**: los acuerdos de nivel de servicio por severidad (S1 a S4) permiten
+   establecer expectativas claras con los usuarios y medir objetivamente el desempeño
+   del equipo de soporte.
+
+4. **Incidencias existentes gestionadas**: los 7 defectos identificados en el reporte de
+   pruebas (BUG-001 a BUG-007) han sido mapeados a incidencias formales con planes de
+   acción, prioridades y responsables asignados.
+
+5. **Enfoque en mejora continua**: el plan incluye métricas, indicadores y un ciclo de
+   retroalimentación que permiten evolucionar el proceso y reducir progresivamente la
+   recurrencia de incidencias.
+
+6. **Preparación para incidentes críticos**: el plan de contingencia para incidentes S1
+   garantiza una respuesta rápida y coordinada ante eventos que puedan comprometer la
+   continuidad del servicio.
+
+7. **Alineación a estándares**: el plan se alinea con ITIL v4 para gestión de servicios
+   de TI y con ISO/IEC 20000 para sistemas de gestión de servicios, adaptado al contexto
+   específico del Sistema ECOTEC y la Universidad Nacional de Juliaca.

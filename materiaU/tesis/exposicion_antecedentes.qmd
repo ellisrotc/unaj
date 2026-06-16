@@ -1,0 +1,212 @@
+---
+title: "Matriz de Antecedentes Bibliográficos"
+subtitle: "Modelo predictivo basado en deep learning para anticipar la saturación de camas UCI en el Perú"
+author: "[Tu nombre]"
+date: "Mayo 2026"
+lang: es
+format:
+  pptx:
+    slide-level: 2
+  beamer:
+    theme: Madrid
+    colortheme: seahorse
+    fontsize: 9pt
+    aspectratio: 169
+    lang: es
+---
+
+## ¿Por qué revisamos antecedentes?
+
+La revisión bibliográfica nos permite:
+
+- Identificar **qué ya se ha hecho** en predicción de camas UCI / hospitalarias
+- Detectar la **brecha** que justifica nuestra propuesta
+- Demostrar que la investigación es **original y necesaria**
+
+**Criterio de búsqueda:**
+Bases: IEEE Xplore · PubMed · CONCYTEC/ALICIA · Repositorios universitarios
+Términos: *ICU prediction, hospital bed forecasting, LSTM healthcare, deep learning salud Perú*
+
+---
+
+## Mapa de antecedentes encontrados
+
+| Tipo | Cantidad | Fuente principal |
+|------|:--------:|------------------|
+| Internacionales | 5 | IEEE, JMIR Medical Informatics |
+| Nacionales (Perú) | 3 | Revistas UNT, UNAMAD, UNJBG |
+| Local (Puno) | 1 | Repositorio UNAP |
+| **Total** | **9** | |
+
+---
+
+## Antecedente Internacional 1
+
+**Houfani et al. (2022)** — Algeria
+*TabNet Based Prediction Model for ICU Admission in Covid-19 Patients*
+IEEE — ISNIB 2022
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | TabNet (híbrido ML/DL) vs SVM, RF, XGBoost |
+| **Dataset** | Datos clínicos COVID-19 — Algeria |
+| **Performance** | TabNet supera a todos los modelos clásicos |
+| **ML vs DL** | ✓ Comparativo |
+
+**Aporte a nuestra tesis:** Demuestra que los modelos ML/DL pueden clasificar riesgo UCI con datos tabulares clínicos.
+
+---
+
+## Antecedente Internacional 2
+
+**Paduri et al. (2021)** — India
+*Predicting Hospital Beds Utilization for COVID-19 in Telangana*
+IEEE — IEMTRONICS 2021
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | Epidemic modeling + ARIMA + series de tiempo |
+| **Dataset** | Datos COVID-19 gobierno de Telangana |
+| **Performance** | RMSE reportado por tipo de cama (UCI, O₂) |
+| **ML vs DL** | ✗ Solo modelos clásicos |
+
+**Aporte a nuestra tesis:** Primera estimación cuantitativa de demanda de camas UCI durante pandemia; valida el enfoque de series de tiempo.
+
+---
+
+## Antecedente Internacional 3
+
+**Shwetha AN et al. (2025)** — India
+*AI-Based Smart Healthcare System for Optimized Ambulance Routing and Predictive ICU Bed Availability*
+IEEE — CSITSS 2025
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | Redes neuronales + algoritmos metaheurísticos |
+| **Dataset** | Datos hospitalarios de Bengaluru |
+| **Performance** | Mejora en routing y predicción de disponibilidad UCI |
+| **ML vs DL** | ✗ DL aplicado sin comparativo ML |
+
+**Aporte a nuestra tesis:** Framework IA integrado para gestión hospitalaria en tiempo real; referente de aplicación práctica.
+
+---
+
+## Antecedente Internacional 4
+
+**Gao et al. (2022)** — Singapur
+*Inpatient Discharges Forecasting for Singapore Hospitals by Machine Learning*
+IEEE Journal of Biomedical and Health Informatics
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | Ensemble DL (RVFL) vs ML clásico (ARIMA, Prophet) |
+| **Dataset** | Altas hospitalarias históricas — Singapur |
+| **Performance** | Ranking 1.875 — superior a todos los benchmarks |
+| **ML vs DL** | ✓ Comparativo directo |
+
+**Aporte a nuestra tesis:** Metodología de comparación ML vs DL en pronóstico hospitalario; referente directo para nuestra evaluación.
+
+---
+
+## Antecedente Internacional 5
+
+**Seo et al. (2024)** — Corea del Sur
+*Forecasting Hospital Room and Ward Occupancy Using BiLSTM*
+JMIR Medical Informatics
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | BiLSTM y LSTM + attention; ventanas 3, 7 y 30 días |
+| **Dataset** | 54.6 M registros horarios — Asan Medical Center |
+| **Performance** | BiLSTM: MAE=0.067, RMSE=0.094, R²=0.544 (7 días) |
+| **ML vs DL** | ✓ LSTM vs BiLSTM |
+
+**Aporte a nuestra tesis:** Referencia directa de BiLSTM para predicción de camas; valida el horizonte de 7 días como factible.
+
+---
+
+## Antecedentes Nacionales (Perú)
+
+**¿Por qué son importantes?**
+Demuestran que **en el Perú ya se aplica DL sobre datos MINSA** — pero ninguno sobre camas UCI ni datos SUSALUD.
+
+| N° | Autores | Año | Universidad | Metodología |
+|:--:|---------|:---:|-------------|-------------|
+| 6 | Aguilar et al. | 2021 | UNT — Trujillo | TCN + Bayesian opt. (MINSA, 25 regiones) |
+| 7 | Navarro-Vega et al. | 2022 | UNAMAD | LSTM — COVID-19 Madre de Dios |
+| 8 | Mayta Avalos et al. | 2021 | UNJBG — Tacna | ANN — mortalidad COVID-19 Perú |
+
+Todos usan datos abiertos del MINSA → **metodología compatible** con nuestro enfoque SUSALUD.
+
+---
+
+## Antecedente Local (Puno)
+
+**Ccopa Mamani y Chavez Viza (2015)** — Universidad Nacional del Altiplano, Puno
+*Modelo predictivo basado en minería de datos — Hospital Regional Manuel Núñez Butrón*
+
+| Elemento | Detalle |
+|----------|---------|
+| **Metodología** | Minería de datos — Regresión lineal, CRISP-DM, Weka |
+| **Dataset** | Registros del Hospital Regional M. Núñez Butrón, Puno |
+| **Performance** | Mejora del 91.97 % en indicadores del área de Cirugía |
+| **ML vs DL** | ✗ Solo minería clásica |
+
+**Aporte a nuestra tesis:** Único antecedente con datos hospitalarios de la región de Puno; **establece la línea base** para modelos más avanzados en el contexto local.
+
+---
+
+## Matriz comparativa completa
+
+| N° | Autor (año) | ML vs DL | Dataset definido | Contexto real | Reporta performance | Nivel |
+|:--:|-------------|:--------:|:----------------:|:-------------:|:-------------------:|-------|
+| 1 | Houfani (2022) | ✓ | ✓ | ✓ | ✓ | Internacional |
+| 2 | Paduri (2021) | ✗ | ✓ | ✓ | ✓ | Internacional |
+| 3 | Shwetha (2025) | ✗ | ✓ | ✓ | ✓ | Internacional |
+| 4 | Gao (2022) | ✓ | ✓ | ✓ | ✓ | Internacional |
+| 5 | Seo (2024) | ✓ | ✓ | ✓ | ✓ | Internacional |
+| 6 | Aguilar (2021) | ✗ | ✓ | ✓ | ✓ | Nacional |
+| 7 | Navarro-Vega (2022) | ✗ | ✓ | ✓ | ✓ | Nacional |
+| 8 | Mayta Avalos (2021) | ✗ | ✓ | ✓ | ✓ | Nacional |
+| 9 | Ccopa Mamani (2015) | ✗ | ✓ | ✓ | ✓ | Local |
+| **10** | **Propuesta (2026)** | **✓** | **✓** | **✓** | **✓** | **Nacional** |
+
+---
+
+## Brecha identificada
+
+De la revisión bibliográfica se concluye que:
+
+1. **Ningún estudio** aplica LSTM/BiLSTM/Transformer sobre datos de camas UCI en el **Perú**
+2. **Ningún estudio** utiliza el registro **F500.2 de SUSALUD** como fuente de datos
+3. Los estudios nacionales usan DL pero **no en gestión hospitalaria crítica**
+4. El antecedente local es de **2015** y usa técnicas básicas (regresión lineal)
+
+**→ Existe una brecha clara que justifica la propuesta**
+
+---
+
+## Propuesta: ¿Qué aportamos?
+
+**Modelo predictivo basado en deep learning para anticipar la saturación de camas UCI en el Perú**
+
+| Elemento | Nuestra propuesta |
+|----------|-------------------|
+| **Dataset** | F500.2 SUSALUD — 329 660 registros · 25 regiones · 582 días |
+| **Modelos** | LSTM · BiLSTM · Transformer vs ARIMA · Prophet |
+| **Horizonte** | 7 y 14 días por región |
+| **Métricas** | RMSE, MAE, MAPE |
+| **Producto** | Dashboard para gestores del sistema de salud |
+
+**Novedad:** Primera comparación completa ML vs DL para saturación UCI con datos abiertos SUSALUD en contexto peruano.
+
+---
+
+## Conclusiones de la revisión
+
+- Se revisaron **9 antecedentes** (5 internacionales · 3 nacionales · 1 local)
+- Los estudios existentes **validan la metodología** pero no cubren el caso peruano con datos UCI
+- La brecha identificada es **justificada, específica y abordable**
+- Nuestra propuesta **agrega valor real** al sistema de salud peruano
+
+> *"Existe poca producción nacional que aplique deep learning sobre datos abiertos del sector salud peruano. Esta tesis aporta evidencia empírica y una metodología replicable."*

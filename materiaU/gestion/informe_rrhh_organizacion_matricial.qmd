@@ -1,0 +1,711 @@
+---
+title: "Gestión de Recursos Humanos y Organización Matricial"
+subtitle: "Informe de Estructura Organizacional Empresarial"
+author: "Elias Ronald Ticona Callata"
+date: "Junio 2026"
+institution: "Universidad Nacional de Juliaca"
+department: "Escuela Profesional de Ingeniería de Software y Sistemas"
+course: "Gestión de Proyectos"
+instructor: "Mg. Jayme Chambillan Baylon"
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=2.5cm
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    colorlinks: true
+    fontsize: 11pt
+lang: es
+---
+
+\newpage
+
+# Introducción
+
+El presente informe corresponde a la asignatura de **Gestión de Proyectos**, dictada por el Mg. Jayme Chambillan Baylon en la Escuela Profesional de Ingeniería de Software y Sistemas de la Universidad Nacional de Juliaca (UNAJ). El documento aborda de manera integral la estructura de **Recursos Humanos** de una empresa de desarrollo de software, aplicando los principios de la **organización matricial** como modelo de gestión de equipos de trabajo en entornos de proyectos tecnológicos.
+
+La empresa considerada para este análisis es **CodeCraft Solutions S.A.C.**, una organización peruana dedicada al desarrollo de software a medida para clientes corporativos de diversos sectores (banca, retail, salud, logística y gobierno). La empresa cuenta con una planilla de 52 colaboradores distribuidos en distintas áreas funcionales y equipos de proyecto, operando bajo una estructura matricial que permite optimizar el uso de talento especializado en múltiples proyectos simultáneos.
+
+Este informe desarrolla los siguientes aspectos fundamentales de la gestión de recursos humanos:
+
+- Estructura organizacional y organigrama de la empresa.
+- Definición de perfiles y roles del personal.
+- Modelo de organización matricial y su aplicación práctica.
+- Procesos de reclutamiento, selección y contratación de personal.
+- Plan de desarrollo profesional y retención de talento.
+
+La organización matricial se presenta como el modelo idóneo para empresas de software, ya que combina la especialización funcional con la flexibilidad requerida para atender múltiples proyectos con recursos compartidos, maximizando la eficiencia operativa y la calidad de los entregables.
+
+# Descripción de la Empresa
+
+## Información General
+
+**Razón Social:** CodeCraft Solutions S.A.C.
+
+**RUC:** 20601234567
+
+**Rubro:** Desarrollo de Software a Medida y Consultoría Tecnológica
+
+**Ubicación:** Av. La Marina 1245, Oficina 801, San Miguel, Lima, Perú
+
+**Año de Fundación:** 2018
+
+**Cantidad de Colaboradores:** 52
+
+**Misión:** Brindar soluciones de software personalizadas que impulsen la transformación digital de nuestros clientes, garantizando calidad, innovación y cumplimiento de plazos mediante equipos altamente calificados y metodologías ágiles.
+
+**Visión:** Ser reconocidos como la empresa líder en desarrollo de software a medida en el mercado peruano para el año 2028, expandiendo nuestras operaciones a nivel latinoamericano.
+
+**Valores Organizacionales:**
+
+- Innovación continua
+- Compromiso con la calidad
+- Trabajo en equipo
+- Transparencia y ética profesional
+- Orientación al cliente
+
+## Servicios Principales
+
+- Desarrollo de sistemas web y móviles a medida.
+- Consultoría en arquitectura de software.
+- Integración de sistemas empresariales (ERP, CRM, SCM).
+- Desarrollo de APIs y microservicios.
+- Implementación de soluciones en la nube (AWS, Azure, GCP).
+- Mantenimiento y soporte de aplicaciones (fábrica de software).
+- Auditoría de código y aseguramiento de calidad (QA).
+- Capacitación corporativa en tecnologías de desarrollo.
+
+## Sectores Atendidos
+
+- **Banca y Finanzas:** Core bancario, pasarelas de pago, reportes regulatorios.
+- **Retail y E-commerce:** Plataformas de venta online, gestión de inventarios.
+- **Salud:** Historias clínicas electrónicas, telemedicina.
+- **Logística:** Tracking de flotas, gestión de almacenes.
+- **Gobierno:** Sistemas de trámite documentario, portales de transparencia.
+
+# Estructura Organizacional
+
+## Organigrama de la Empresa
+
+La estructura organizacional de CodeCraft Solutions S.A.C. se representa en el siguiente organigrama, que ilustra las relaciones jerárquicas y funcionales de la organización.
+
+```
+                           ┌───────────────────────────┐
+                           │    JUNTA DE ACCIONISTAS    │
+                           └─────────────┬─────────────┘
+                                         │
+                           ┌─────────────┴─────────────┐
+                           │     GERENCIA GENERAL       │
+                           │    (CEO - Chief Executive   │
+                           │         Officer)           │
+                           └─────────────┬─────────────┘
+                                         │
+        ┌────────────┬──────────┬────────┴────────┬──────────┬────────────┐
+        │            │          │                  │          │            │
+   ┌────┴────┐  ┌────┴────┐ ┌───┴───┐       ┌─────┴─────┐ ┌──┴──┐  ┌──────┴──────┐
+   │GERENCIA │  │GERENCIA │ │GERENCIA│       │  GERENCIA  │ │ RR. │  │  GERENCIA   │
+   │  DE     │  │   DE    │ │   DE   │       │    DE      │ │ HH. │  │    DE       │
+   │PROYECTOS│  │TECNOLOGÍA│ │CALIDAD │       │OPERACIONES │ │     │  │  COMERCIAL  │
+   └────┬────┘  └────┬────┘ └───┬───┘       └─────┬─────┘ └──┬──┘  └──────┬──────┘
+        │            │          │                  │          │            │
+   ┌────┴────┐  ┌────┴────┐ ┌───┴───┐       ┌─────┴─────┐ ┌──┴──┐  ┌──────┴──────┐
+   │Líderes  │  │Arquitecto│ │Líder  │       │   Soporte  │ │Reclu│  │Ejecutivos   │
+   │  de     │  │   de     │ │  de   │       │ Técnico y  │ │tam. │  │de Ventas y  │
+   │Proyecto │  │Software  │ │Calidad│       │   Cloud    │ │     │  │Marketing    │
+   │  (PM)   │  │          │ │ (QA)  │       │            │ │     │  │             │
+   └────┬────┘  └────┬────┘ └───┬───┘       └────────────┘ └─────┘  └─────────────┘
+        │            │          │
+   ┌────┴────┐  ┌────┴────┐ ┌───┴───────┐
+   │Analistas│  │Devs.    │ │Analistas  │
+   │Funcion. │  │Senior,  │ │y Testers  │
+   │y Scrum  │  │Semi-Sr, │ │QA Manual  │
+   │Masters  │  │Junior   │ │y Autom.   │
+   └─────────┘  └─────────┘ └───────────┘
+```
+
+## Descripción de Áreas Funcionales
+
+### Gerencia General (CEO)
+
+Responsable de la dirección estratégica de la empresa, toma de decisiones de alto nivel, representación legal y relaciones con inversionistas y stakeholders clave. Define la visión, misión y objetivos estratégicos de largo plazo.
+
+### Gerencia de Proyectos (PMO - Project Management Office)
+
+Encargada de la gestión integral de la cartera de proyectos de la empresa. Sus funciones incluyen:
+
+- Planificación, ejecución, monitoreo y cierre de proyectos.
+- Asignación de recursos humanos a proyectos según la matriz de disponibilidad.
+- Gestión de riesgos, cronogramas y presupuestos.
+- Relación directa con los clientes para el seguimiento de avances.
+- Implementación de metodologías ágiles (Scrum, Kanban) e híbridas.
+
+**Personal Asignado:**
+
+- 1 Gerente de Proyectos (Head of PMO)
+- 4 Líderes de Proyecto (Project Managers)
+- 3 Scrum Masters / Agile Coaches
+- 2 Analistas Funcionales Senior
+
+### Gerencia de Tecnología
+
+Responsable de la arquitectura técnica, el stack tecnológico, los estándares de desarrollo y la innovación tecnológica de la empresa.
+
+**Funciones:**
+
+- Definición de la arquitectura de software de los proyectos.
+- Establecimiento de estándares de codificación, frameworks y herramientas.
+- Supervisión técnica de los equipos de desarrollo.
+- Investigación y desarrollo (I+D) de nuevas tecnologías.
+- Gestión de la deuda técnica y refactorización.
+
+**Personal Asignado:**
+
+- 1 Gerente de Tecnología (CTO)
+- 2 Arquitectos de Software
+- 8 Desarrolladores Senior
+- 10 Desarrolladores Semi-Senior
+- 6 Desarrolladores Junior
+- 2 DevOps Engineers
+
+### Gerencia de Calidad (QA)
+
+Responsable de garantizar que los productos entregados cumplan con los estándares de calidad definidos y los requisitos del cliente.
+
+**Funciones:**
+
+- Diseño y ejecución de planes de pruebas.
+- Pruebas funcionales, de integración, de regresión y de rendimiento.
+- Automatización de pruebas (Selenium, Cypress, JMeter).
+- Gestión de incidencias y seguimiento de bugs.
+- Certificación de entregables antes del despliegue a producción.
+
+**Personal Asignado:**
+
+- 1 Gerente de Calidad (QA Manager)
+- 1 Líder de Calidad
+- 3 Analistas QA Manual
+- 2 Ingenieros de Automatización de Pruebas
+
+### Gerencia de Operaciones
+
+Responsable de la infraestructura tecnológica, continuidad operativa y soporte a los sistemas en producción.
+
+**Funciones:**
+
+- Administración de servidores y entornos cloud (AWS, Azure).
+- Gestión de pipelines CI/CD (Integración y Despliegue Continuo).
+- Monitoreo de sistemas en producción (Datadog, Grafana).
+- Gestión de bases de datos y backups.
+- Soporte técnico nivel 2 y 3 a clientes.
+
+**Personal Asignado:**
+
+- 1 Gerente de Operaciones
+- 2 Ingenieros Cloud / SRE (Site Reliability Engineers)
+- 1 Administrador de Bases de Datos (DBA)
+- 2 Soporte Técnico N2/N3
+
+### Recursos Humanos (RR.HH.)
+
+Responsable de la gestión del talento humano en todas sus fases: atracción, selección, contratación, desarrollo y retención.
+
+**Funciones:**
+
+- Reclutamiento y selección de personal técnico y administrativo.
+- Onboarding e inducción de nuevos colaboradores.
+- Gestión del clima laboral y cultura organizacional.
+- Administración de planillas, compensaciones y beneficios.
+- Planes de capacitación y desarrollo profesional.
+- Evaluación de desempeño (360°).
+
+**Personal Asignado:**
+
+- 1 Jefe de Recursos Humanos
+- 1 Especialista en Reclutamiento y Selección
+- 1 Asistente de RR.HH.
+
+### Gerencia Comercial
+
+Responsable de la captación de nuevos clientes, gestión de cuentas clave y posicionamiento de la marca en el mercado.
+
+**Funciones:**
+
+- Estrategia comercial y de marketing.
+- Gestión de propuestas técnicas y comerciales (licitaciones).
+- Relaciones públicas y participación en eventos del sector.
+- Gestión de alianzas estratégicas con partners tecnológicos.
+
+**Personal Asignado:**
+
+- 1 Gerente Comercial
+- 2 Ejecutivos de Ventas
+- 1 Especialista en Marketing Digital
+
+# Perfiles y Roles del Personal
+
+A continuación se detallan los perfiles de los roles clave dentro de la organización, incluyendo las competencias requeridas, formación académica y experiencia necesaria para cada posición.
+
+## Gerente General (CEO)
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Administración de Empresas o afín. Maestría en Administración de Negocios (MBA) deseable. |
+| **Experiencia** | Mínimo 10 años en el sector tecnológico, 5 años en cargos directivos. |
+| **Competencias Técnicas** | Visión estratégica de negocio, conocimiento del mercado tecnológico peruano, gestión financiera, planificación estratégica. |
+| **Competencias Blandas** | Liderazgo transformacional, comunicación efectiva, negociación de alto nivel, toma de decisiones bajo presión. |
+| **Responsabilidades** | Definir la estrategia corporativa, representar legalmente a la empresa, aprobar presupuestos anuales, liderar las reuniones de directorio. |
+
+## Gerente de Proyectos (Head of PMO)
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Ingeniería Industrial o afín. Certificación PMP (Project Management Professional) o PRINCE2. |
+| **Experiencia** | Mínimo 8 años en gestión de proyectos de software, 3 años liderando PMO. |
+| **Competencias Técnicas** | MS Project, Jira, Trello, metodologías ágiles (Scrum, Kanban, SAFe), gestión de riesgos, elaboración de presupuestos, OKRs y KPIs. |
+| **Competencias Blandas** | Liderazgo de equipos multidisciplinarios, resolución de conflictos, comunicación con stakeholders, orientación a resultados. |
+| **Responsabilidades** | Supervisar la cartera de proyectos (~10-15 proyectos activos), asignar Project Managers, asegurar rentabilidad de proyectos (>25% margen), reportar estado de proyectos a Gerencia General. |
+
+## Líder de Proyecto (Project Manager)
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Sistemas o Informática. Certificación Scrum Master (CSM) o PMP deseable. |
+| **Experiencia** | Mínimo 5 años en desarrollo de software, 2 años como líder de equipos técnicos. |
+| **Competencias Técnicas** | Gestión de backlog, definición de épicas e historias de usuario, estimación con Planning Poker/Sprint Points, control de cronogramas (Gantt, Burndown Charts). |
+| **Competencias Blandas** | Facilitación de ceremonias ágiles, comunicación asertiva con el cliente, gestión de expectativas, mentoría a desarrolladores junior. |
+| **Responsabilidades** | Liderar 1-3 proyectos simultáneos, gestionar alcance/cronograma/presupuesto de cada proyecto, ser el punto de contacto principal con el cliente, remover impedimentos del equipo. |
+
+## Arquitecto de Software
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Ciencias de la Computación o afín. Certificaciones en cloud (AWS Solutions Architect, Azure Solutions Architect) valoradas. |
+| **Experiencia** | Mínimo 7 años en desarrollo de software, 3 años como arquitecto. |
+| **Competencias Técnicas** | Patrones de diseño (Microservicios, CQRS, Event-Driven), cloud computing (AWS, Azure, GCP), contenedores (Docker, Kubernetes), bases de datos SQL/NoSQL, diagramas C4, UML, diseño de APIs RESTful y GraphQL, seguridad (OWASP Top 10). |
+| **Competencias Blandas** | Pensamiento sistémico, comunicación técnica efectiva, mentoría técnica, capacidad de abstracción y síntesis. |
+| **Responsabilidades** | Definir la arquitectura de cada proyecto, elaborar documentación técnica (ADR, diagramas C4), revisar código crítico, asesorar a los equipos en decisiones técnicas, evaluar nuevas tecnologías. |
+
+## Desarrollador Senior
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Sistemas, Informática o técnico con experiencia equivalente. |
+| **Experiencia** | Mínimo 5 años en desarrollo de software. |
+| **Competencias Técnicas** | Backend: Java (Spring Boot), Python (Django/FastAPI), Node.js (NestJS). Frontend: React, Angular, Next.js. Bases de datos: PostgreSQL, MongoDB, Redis. DevOps: Docker, CI/CD (GitHub Actions, GitLab CI). Testing: JUnit, Jest, Cypress. |
+| **Competencias Blandas** | Mentoring a desarrolladores junior, code review riguroso, proactividad en la resolución de problemas, documentación clara. |
+| **Responsabilidades** | Desarrollar funcionalidades complejas, realizar code reviews, estimar tareas técnicas, asegurar calidad del código entregado, participar en definiciones de arquitectura. |
+
+## Desarrollador Semi-Senior
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Sistemas, Informática o afín. |
+| **Experiencia** | Mínimo 2-3 años en desarrollo de software. |
+| **Competencias Técnicas** | Al menos un stack de desarrollo (frontend o backend): React/Angular o Java/Python/Node.js. Conocimiento de bases de datos relacionales. Git y flujos de trabajo colaborativos (GitFlow). Testing unitario básico. |
+| **Competencias Blandas** | Autonomía en tareas asignadas, comunicación efectiva con el equipo, disposición para aprender, trabajo colaborativo. |
+| **Responsabilidades** | Desarrollar funcionalidades de complejidad media, participar en ceremonias ágiles, documentar código, colaborar en revisiones de código. |
+
+## Desarrollador Junior
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Egresado o estudiante de últimos ciclos de Ingeniería de Software, Sistemas o afín. Bootcamp de programación valorado. |
+| **Experiencia** | 0-2 años en desarrollo de software (prácticas pre-profesionales o proyectos personales). |
+| **Competencias Técnicas** | Fundamentos de programación en al menos un lenguaje (Python, Java o JavaScript). Conocimiento básico de HTML, CSS y frameworks modernos. Git básico. Comprensión de principios SOLID y POO. |
+| **Competencias Blandas** | Curiosidad intelectual, actitud de aprendizaje continuo, resiliencia ante desafíos técnicos, habilidades de comunicación. |
+| **Responsabilidades** | Desarrollar funcionalidades de baja complejidad, corregir bugs, escribir pruebas unitarias, participar en daily standups, aprender de los desarrolladores senior mediante pair programming. |
+
+## Líder de Calidad (QA Lead)
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Sistemas o afín. Certificación ISTQB (International Software Testing Qualifications Board) valorada. |
+| **Experiencia** | Mínimo 5 años en aseguramiento de calidad de software, 2 años liderando equipos QA. |
+| **Competencias Técnicas** | Diseño de planes de pruebas, pruebas automatizadas (Selenium, Cypress, Playwright), pruebas de API (Postman, REST Assured), pruebas de rendimiento (JMeter, K6), gestión de defectos (Jira, Bugzilla), SQL para validación de datos. |
+| **Competencias Blandas** | Atención al detalle, pensamiento crítico, comunicación efectiva de hallazgos, trabajo bajo presión en ciclos de release. |
+| **Responsabilidades** | Definir la estrategia de QA por proyecto, liderar al equipo de testers, reportar métricas de calidad, aprobar builds para pase a producción. |
+
+## DevOps Engineer
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Ingeniería de Software, Sistemas o afín. Certificaciones cloud (AWS, Azure, GCP) valoradas. |
+| **Experiencia** | Mínimo 4 años en operaciones de TI o desarrollo con enfoque DevOps. |
+| **Competencias Técnicas** | CI/CD (Jenkins, GitHub Actions, GitLab CI), Infraestructura como Código (Terraform, CloudFormation), Contenedores y orquestación (Docker, Kubernetes), Monitoreo (Prometheus, Grafana, Datadog), Scripting (Bash, Python), Administración Linux/Unix. |
+| **Competencias Blandas** | Mentalidad de automatización, colaboración con desarrollo y operaciones, gestión de incidentes, comunicación en situaciones críticas. |
+| **Responsabilidades** | Gestionar pipelines de CI/CD, administrar infraestructura cloud, garantizar alta disponibilidad (99.9% SLA), responder a incidentes de producción (on-call rotativo). |
+
+## Especialista en Reclutamiento y Selección
+
+| Aspecto | Descripción |
+|---------|-------------|
+| **Formación** | Psicología Organizacional, Administración de Recursos Humanos o afín. |
+| **Experiencia** | Mínimo 3 años en reclutamiento de perfiles tecnológicos. |
+| **Competencias Técnicas** | ATS (Applicant Tracking Systems), LinkedIn Recruiter, técnicas de entrevista por competencias, assessment centers para perfiles técnicos, conocimiento del mercado laboral tech en Perú. |
+| **Competencias Blandas** | Comunicación persuasiva, empatía, capacidad de evaluación objetiva, networking, negociación. |
+| **Responsabilidades** | Publicar ofertas laborales, realizar screening de CVs, coordinar y ejecutar entrevistas, gestionar pruebas técnicas, elaborar cartas oferta, gestionar la experiencia del candidato. |
+
+# Organización Matricial
+
+## Definición del Modelo Matricial
+
+La **organización matricial** es una estructura organizacional en la que los colaboradores reportan a dos o más supervisores simultáneamente: un **gerente funcional** (quien supervisa su desarrollo profesional, disciplina técnica y pertenencia a un área) y un **gerente de proyecto** (quien dirige su trabajo diario en iniciativas específicas con objetivos, plazos y entregables definidos).
+
+Este modelo se diferencia de la estructura jerárquica tradicional (donde cada persona tiene un solo jefe) y de la estructura por proyectos pura (donde los equipos se disuelven al finalizar cada proyecto), combinando las ventajas de ambas.
+
+## Justificación del Modelo Matricial en CodeCraft Solutions
+
+La empresa opera típicamente entre **10 y 15 proyectos simultáneos** de distinta escala (desde proyectos de 3 meses con 2 desarrolladores hasta proyectos de 18 meses con equipos de 12 personas). Esta realidad operativa hace inviable una estructura puramente funcional o puramente por proyectos, por las siguientes razones:
+
+1. **Especialización técnica compartida:** Un desarrollador senior especializado en arquitecturas de microservicios puede ser requerido en 3 proyectos distintos durante la misma semana. La estructura matricial permite que este talento se distribuya eficientemente sin duplicar roles costosos.
+
+2. **Optimización de carga laboral:** Los proyectos de software tienen picos y valles de demanda (sprints intensivos, luego periodos de estabilización). La matriz permite reasignar personas entre proyectos según la carga de trabajo real, evitando tanto la sobrecarga como la subutilización.
+
+3. **Desarrollo de carrera dual:** Los colaboradores pueden crecer tanto en profundidad técnica (escalando de Junior a Senior a Arquitecto dentro de la Gerencia de Tecnología) como en habilidades de gestión de proyectos y liderazgo.
+
+4. **Transferencia de conocimiento:** Al rotar entre proyectos, los desarrolladores exponen a distintos dominios de negocio (banca, salud, retail), lo que enriquece su expertise y genera polinización cruzada de ideas y soluciones entre equipos.
+
+## Estructura Matricial Implementada
+
+### Eje Funcional (Vertical) - Reporte Permanente
+
+Cada colaborador pertenece a una Gerencia funcional que define su carrera, salario, capacitación y evaluaciones:
+
+| Gerencia Funcional | Responsable | Colaboradores Asignados |
+|--------------------|-------------|------------------------|
+| Tecnología | CTO | 28 (Arquitectos + Desarrolladores + DevOps) |
+| Proyectos | Head of PMO | 10 (PMs + Scrum Masters + Analistas Func.) |
+| Calidad | QA Manager | 7 (QA Lead + Testers + Automatizadores) |
+| Operaciones | Gerente de Operaciones | 5 (SRE + DBA + Soporte) |
+| Comercial | Gerente Comercial | 4 (Ejecutivos + Marketing) |
+| RR.HH. | Jefe de RR.HH. | 3 (Reclutador + Asistente) |
+
+### Eje de Proyecto (Horizontal) - Reporte Temporal
+
+Para cada proyecto, se forma un equipo multidisciplinario liderado por un **Project Manager (PM)** que reporta al cliente y a la PMO:
+
+**Ejemplo: Proyecto "Sistema de Gestión de Citas Médicas" para Clínica San Pablo (6 meses, 8 personas)**
+
+| Rol en el Proyecto | Persona Asignada | Pertenece a Gerencia Funcional |
+|--------------------|-------------------|-------------------------------|
+| Project Manager | Carla Mendoza | Gerencia de Proyectos |
+| Scrum Master | Diego Ramos | Gerencia de Proyectos |
+| Desarrollador Backend Senior | Miguel Torres | Gerencia de Tecnología |
+| Desarrollador Backend Semi-Senior | Ana López | Gerencia de Tecnología |
+| Desarrollador Frontend Senior | Roberto Díaz | Gerencia de Tecnología |
+| Desarrollador Frontend Semi-Senior | Laura Quispe | Gerencia de Tecnología |
+| QA Analyst | Patricia Ríos | Gerencia de Calidad |
+| DevOps Engineer | Jorge Castillo | Gerencia de Operaciones |
+
+En este esquema, cada persona tiene **dos líneas de reporte:**
+
+- **Reporte Funcional (sólido):** Al gerente de su área (CTO, QA Manager, etc.), quien evalúa su desempeño técnico, aprueba sus vacaciones, define su plan de carrera y fija su remuneración.
+- **Reporte de Proyecto (punteado):** Al Project Manager asignado al proyecto, quien asigna tareas diarias, controla el avance del sprint y evalúa su desempeño en el contexto del proyecto.
+
+### Matriz de Asignación de Recursos (RAM Simplificada)
+
+A continuación se muestra una versión simplificada de la Matriz de Asignación de Recursos para una semana típica, expresada en porcentaje de dedicación de cada persona a los proyectos activos:
+
+| Colaborador | Rol Funcional | Proyecto A (Sistema Citas Médicas) | Proyecto B (E-commerce Retail) | Proyecto C (ERP Logístico) | Proyecto D (App Banca Móvil) | Disponible |
+|-------------|---------------|-----------------------------------|-------------------------------|---------------------------|-----------------------------|------------|
+| Miguel Torres | Dev. Backend Sr. | 60% | 20% | — | 20% | 0% |
+| Ana López | Dev. Backend Semi-Sr. | 100% | — | — | — | 0% |
+| Roberto Díaz | Dev. Frontend Sr. | 40% | 60% | — | — | 0% |
+| Laura Quispe | Dev. Frontend Semi-Sr. | — | 100% | — | — | 0% |
+| Patricia Ríos | QA Analyst | 50% | 30% | 20% | — | 0% |
+| Jorge Castillo | DevOps Engineer | 25% | 25% | 25% | 25% | 0% |
+| Carlos Vega | Desarrollador Junior | — | — | 100% | — | 0% |
+| Silvia Rojas | Desarrollador Semi-Sr. | — | — | — | — | 100% |
+
+ Esta matriz se revisa y actualiza **semanalmente** en la reunión de asignación de recursos liderada por el Head of PMO junto con los gerentes funcionales.
+
+## Ventajas del Modelo Matricial Aplicado
+
+1. **Flexibilidad en la asignación de recursos:** Permite ajustar la composición de los equipos según las necesidades cambiantes de cada fase del proyecto (análisis, desarrollo, pruebas, despliegue).
+
+2. **Uso eficiente de especialistas:** Un arquitecto de software o un DevOps engineer puede atender varios proyectos simultáneamente, evitando tiempos muertos y reduciendo costos para el cliente.
+
+3. **Desarrollo profesional integral:** Los colaboradores desarrollan tanto competencias técnicas profundas (eje funcional) como habilidades de gestión de proyectos, comunicación con clientes y trabajo en equipos multidisciplinarios (eje de proyecto).
+
+4. **Calidad técnica consistente:** Los gerentes funcionales establecen y supervisan estándares técnicos que se aplican transversalmente en todos los proyectos, garantizando homogeneidad en la calidad del código, documentación y prácticas de desarrollo.
+
+5. **Visibilidad y control dual:** La PMO monitorea el avance y rentabilidad de los proyectos, mientras que las gerencias funcionales aseguran el bienestar y crecimiento de las personas.
+
+## Desafíos y Estrategias de Mitigación
+
+| Desafío | Estrategia de Mitigación |
+|---------|-------------------------|
+| **Conflicto de prioridades:** Un colaborador recibe demandas contradictorias de su gerente funcional y su PM. | Reunión semanal de priorización PMO-Gerencias (viernes 4pm) para resolver conflictos de asignación antes de que impacten los sprints. |
+| **Ambigüedad de autoridad:** El colaborador no sabe a quién reportar en situaciones específicas. | Matriz RACI (Responsible, Accountable, Consulted, Informed) documentada para cada proyecto, definiendo claramente quién decide sobre carga de trabajo, vacaciones, promociones y despidos. |
+| **Sobrecarga laboral:** Mala estimación de la capacidad real lleva a asignar >100% de dedicación. | Uso de herramienta de gestión de recursos (Float o Resource Guru) con visibilidad en tiempo real de la ocupación de cada persona. Política estricta: nadie puede superar el 90% de asignación para mantener buffer de imprevistos. |
+| **Doble evaluación con criterios dispares:** El gerente funcional evalúa profundidad técnica y el PM evalúa cumplimiento de plazos, pudiendo generar mensajes contradictorios. | Formato de evaluación 360° estandarizado que pondera ambas dimensiones: 50% evaluación funcional (competencias técnicas, mentoring, innovación) y 50% evaluación de proyecto (entrega, calidad, trabajo en equipo, satisfacción del cliente). |
+
+## Matriz RACI del Proyecto
+
+La **Matriz RACI** (Responsible, Accountable, Consulted, Informed) define con precisión las responsabilidades de cada rol en los procesos clave de la organización matricial. Esto elimina la ambigüedad de autoridad inherente al modelo matricial y garantiza que cada decisión tenga un único responsable final.
+
+**Leyenda:**
+
+- **R – Responsible (Responsable):** Quien ejecuta la tarea o actividad.
+- **A – Accountable (Aprobador):** Quien rinde cuentas por el resultado final. Solo puede haber uno por actividad.
+- **C – Consulted (Consultado):** Quien aporta información o criterio antes de tomar la decisión (comunicación bidireccional).
+- **I – Informed (Informado):** Quien debe ser notificado del resultado o avance (comunicación unidireccional).
+
+### Matriz RACI – Procesos de Gestión de Proyectos
+
+| Actividad / Proceso | CEO | Head of PMO | Project Manager | Gerente Funcional (CTO / QA Mgr / etc.) | Scrum Master | Desarrollador / QA / DevOps | Jefe de RR.HH. | Gerente Comercial |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Aprobación de inicio de proyecto | A | C | R | C | — | — | — | C |
+| Definición del alcance del proyecto | I | A | R | C | C | C | — | C |
+| Asignación de recursos al proyecto | I | A | C | R | — | I | — | — |
+| Planificación del sprint (Sprint Planning) | — | I | A | C | R | C | — | — |
+| Ejecución de tareas del sprint | — | — | I | C | A | R | — | — |
+| Daily Standup | — | — | I | — | A | R | — | — |
+| Revisión de entregables (Sprint Review) | — | I | A | C | R | R | — | I |
+| Retrospectiva del equipo | — | — | C | C | A | R | — | — |
+| Gestión de riesgos del proyecto | I | A | R | C | C | I | — | — |
+| Control de presupuesto del proyecto | I | A | R | — | — | — | — | I |
+| Aprobación de cambios de alcance | A | C | R | C | — | I | — | C |
+| Cierre formal del proyecto | I | A | R | C | C | I | — | I |
+| Reporte de estado a cliente | — | I | A | C | — | — | — | R |
+
+### Matriz RACI – Procesos de Recursos Humanos
+
+| Actividad / Proceso | CEO | Head of PMO | Project Manager | Gerente Funcional | Jefe de RR.HH. | Especialista Reclutamiento | Colaborador |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Solicitud de contratación de personal | I | C | C | R | A | — | — |
+| Publicación de oferta laboral | — | — | — | C | A | R | — |
+| Screening curricular | — | — | — | C | I | A | — |
+| Entrevista inicial (RR.HH.) | — | — | — | — | A | R | — |
+| Diseño de prueba técnica | — | — | — | A | I | — | — |
+| Evaluación de prueba técnica | — | — | C | A | I | R | — |
+| Entrevista técnica y de proyecto | — | — | R | A | I | C | — |
+| Aprobación de oferta laboral | A | — | — | C | R | — | — |
+| Onboarding del nuevo colaborador | — | — | C | R | A | C | — |
+| Evaluación de desempeño 360° | — | C | R | R | A | — | C |
+| Definición de plan de carrera | — | — | C | A | R | — | C |
+| Aprobación de promoción | A | — | C | R | C | — | I |
+| Gestión de desvinculación | A | C | C | C | R | — | — |
+
+### Matriz RACI – Procesos de Calidad y Operaciones
+
+| Actividad / Proceso | Head of PMO | Project Manager | CTO | QA Manager | QA Lead | Desarrollador | DevOps Engineer | Gerente de Operaciones |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Definición del plan de pruebas | I | C | C | A | R | C | — | — |
+| Ejecución de pruebas funcionales | — | I | — | A | R | C | — | — |
+| Automatización de pruebas | — | I | C | A | R | R | — | — |
+| Reporte de bugs / incidencias | I | A | C | R | R | C | — | — |
+| Aprobación de pase a producción | I | A | C | R | C | — | C | C |
+| Despliegue en producción | — | I | C | I | — | — | A | R |
+| Monitoreo de sistemas en producción | — | I | C | I | — | — | R | A |
+| Gestión de incidentes críticos (P1) | I | I | C | C | — | C | R | A |
+| Gestión de backups y recuperación | — | — | C | — | — | — | R | A |
+| Definición de estándares de código | — | — | A | C | C | C | — | — |
+| Code Review | — | — | C | — | — | A | — | — |
+
+> **Nota:** La Matriz RACI se revisa al inicio de cada proyecto y se actualiza ante cambios de alcance o de equipo. Es responsabilidad del Project Manager mantenerla vigente y comunicar cualquier modificación a todos los involucrados.
+
+## Reuniones de Coordinación Matricial
+
+Para que el modelo matricial funcione fluidamente, se han institucionalizado las siguientes reuniones de coordinación:
+
+| Reunión | Frecuencia | Participantes | Objetivo |
+|---------|------------|---------------|----------|
+| **Resource Allocation Meeting** | Semanal (viernes 4:00-5:00 PM) | Head of PMO + Gerentes Funcionales | Revisar y ajustar la matriz de asignación para la semana siguiente, resolver conflictos de recursos. |
+| **Sprint Planning Cross-Project** | Quincenal (lunes 9:00-10:00 AM) | Todos los PM + Scrum Masters | Sincronizar dependencias entre proyectos que comparten personas o integraciones técnicas. |
+| **1:1 Funcional** | Quincenal (30 min por colaborador) | Gerente Funcional + Colaborador | Conversación sobre desarrollo de carrera, capacitación, bienestar y clima laboral. |
+| **1:1 de Proyecto** | Semanal (15 min por colaborador clave) | PM + Colaborador | Feedback sobre desempeño en el sprint, clarificación de expectativas, resolución de bloqueos. |
+| **Town Hall Mensual** | Mensual (último viernes 5:00-6:00 PM) | Todo el personal | Compartir logros del mes, estado de proyectos, nuevos clientes, reconocimientos, anuncios organizacionales. |
+
+\newpage
+
+# Procesos de Reclutamiento, Selección y Contratación
+
+## Filosofía de Contratación
+
+CodeCraft Solutions S.A.C. adopta un enfoque de contratación basado en **competencias y cultura organizacional**, priorizando no solo las habilidades técnicas sino también la alineación del candidato con los valores de la empresa. La estrategia de reclutamiento se fundamenta en los siguientes principios:
+
+1. **Atraer al mejor talento**, no solo al disponible.
+2. **Proceso rápido y respetuoso** (máximo 2 semanas desde la postulación hasta la oferta).
+3. **Evaluación práctica y contextualizada**, no basada en preguntas de memoria.
+4. **Diversidad e inclusión** como pilares de la conformación de equipos.
+5. **Transparencia salarial** y claridad en las expectativas del rol desde el primer contacto.
+
+## Flujo del Proceso de Reclutamiento y Selección
+
+El proceso de reclutamiento para perfiles técnicos sigue 7 etapas claramente definidas:
+
+### Etapa 1: Requerimiento de Contratación (1-2 días)
+
+- **Origen:** Solicitud formal del gerente funcional al área de RR.HH., justificando la necesidad (crecimiento, reemplazo, nuevo proyecto).
+- **Aprobación:** La Gerencia General aprueba la contratación verificando presupuesto disponible.
+- **Definición del perfil:** RR.HH. trabaja con el gerente funcional para detallar el job description, competencias requeridas, rango salarial y fecha objetivo de incorporación.
+
+### Etapa 2: Publicación y Atracción de Candidatos (3-7 días)
+
+- **Canales de reclutamiento:**
+  - Portal de empleo: LinkedIn Jobs, Indeed, Computrabajo.
+  - Comunidades tech: GitHub Jobs, Stack Overflow Jobs.
+  - Redes sociales: LinkedIn (búsqueda directa con LinkedIn Recruiter), Twitter/X, grupos de Telegram/WhatsApp de comunidades tech peruanas.
+  - Universidades: Convenios con UNAJ, UNI, UNMSM, UTEC, PUCP para reclutamiento de practicantes y recién egresados.
+  - Hackathons y meetups: Participación en eventos como Hackathons UNAJ, JConf Perú, PyCon PE.
+  - Referidos internos: Programa de bonos por referido ($300 USD si el candidato es contratado y supera el periodo de prueba de 3 meses).
+- **Employer Branding:** La empresa mantiene activa una página de carrera en su sitio web y publica contenido técnico (blog, open source) para atraer talento pasivo.
+
+### Etapa 3: Screening Curricular (1-2 días)
+
+- Revisión de CVs por el Especialista en Reclutamiento utilizando un checklist estandarizado:
+  - ¿Cumple con los años mínimos de experiencia requeridos?
+  - ¿Maneja el stack tecnológico especificado en el job description?
+  - ¿Tiene proyectos personales o contribuciones open source? (altamente valorado)
+  - ¿Posee certificaciones relevantes?
+  - ¿Su ubicación geográfica es compatible con el esquema de trabajo (remoto/híbrido/presencial)?
+- Los CVs preseleccionados se presentan al gerente funcional para su revisión.
+- **Tasa de avance típica:** 15-20% de los postulantes pasan a la siguiente etapa.
+
+### Etapa 4: Entrevista Inicial (RR.HH.) - 30 minutos (virtual)
+
+- Entrevista telefónica o por videollamada (Zoom/Google Meet) conducida por el Especialista en Reclutamiento.
+- **Objetivos:**
+  - Validar información del CV (experiencia previa, proyectos, formación).
+  - Evaluar competencias blandas: comunicación, trabajo en equipo, resolución de conflictos.
+  - Verificar alineación con la cultura organizacional.
+  - Explicar el proceso de selección, condiciones laborales (régimen, horario, modalidad de trabajo) y rango salarial.
+  - Responder preguntas iniciales del candidato.
+- **Tasa de avance:** 40-50% pasan a la etapa técnica.
+
+### Etapa 5: Prueba Técnica (2-4 horas asíncrona)
+
+- Ejercicio práctico diseñado por el gerente funcional y validado por un Arquitecto de Software.
+- **Formatos según el rol:**
+  - **Desarrolladores:** Challenge de código (resolver un problema pequeño, construir un endpoint REST, implementar un algoritmo, diseñar un esquema de base de datos). Enviado mediante GitHub Classroom.
+  - **QA:** Diseñar casos de prueba para un escenario dado, identificar bugs en una aplicación de ejemplo, automatizar un test sencillo.
+  - **DevOps:** Configurar un pipeline CI/CD básico, escribir un Dockerfile y docker-compose, resolver un problema de infraestructura.
+- **Criterios de evaluación:**
+  - Corrección funcional (¿el código resuelve el problema?).
+  - Calidad del código (legibilidad, principios SOLID, tests, documentación).
+  - Creatividad en la solución.
+  - Uso de buenas prácticas (control de versiones, commits con mensajes claros).
+- El código es revisado por al menos dos desarrolladores senior o un arquitecto.
+- **Tasa de avance:** 25-35% de los ejercicios son aprobados con nivel suficiente.
+
+### Etapa 6: Entrevista Técnica y de Proyecto - 60 minutos (virtual o presencial)
+
+- Entrevista con un panel compuesto por el gerente funcional, un desarrollador/QA/DevOps senior del área y el PM que potencialmente liderará los proyectos donde participará el candidato.
+- **Estructura de la entrevista:**
+  - **15 min:** Presentación del candidato y repaso de su trayectoria profesional.
+  - **20 min:** Discusión técnica sobre la prueba realizada (decisiones de diseño, alternativas consideradas, dificultades encontradas).
+  - **15 min:** Escenarios hipotéticos (system design para arquitectos/seniors, debugging para juniors, manejo de conflictos de prioridad para roles matriciales).
+  - **10 min:** Preguntas del candidato al panel.
+- **Evaluación matricial (100 puntos):**
+  - Competencias técnicas (eje funcional): 50 puntos evaluados por el gerente funcional y el senior.
+  - Ajuste al equipo y proyecto (eje de proyecto): 30 puntos evaluados por el PM.
+  - Alineación cultural y competencias blandas: 20 puntos evaluados por panel completo.
+- **Puntaje mínimo para aprobación:** 75/100.
+- **Tasa de avance:** 40-50% pasan a la etapa de oferta.
+
+### Etapa 7: Oferta Laboral y Contratación (2-3 días)
+
+- **Aprobación de la contratación:** El panel consensúa la decisión y recomienda nivel (Junior, Semi-Senior, Senior) y banda salarial correspondiente.
+- **Elaboración de carta oferta:** RR.HH. prepara la carta oferta formal con:
+  - Cargo y nivel.
+  - Remuneración mensual (sueldo base).
+  - Beneficios (seguro de salud, EPS, bonos, capacitaciones pagadas, días libres por cumpleaños, horario flexible).
+  - Fecha de inicio.
+  - Periodo de prueba (3 meses según legislación peruana).
+  - Modalidad de trabajo (presencial, híbrido o remoto).
+- **Negociación:** Si el candidato solicita ajustes, RR.HH. gestiona con la Gerencia General (máximo 1 ronda de contraoferta).
+- **Aceptación y firma de contrato:** El candidato firma digitalmente (Firma Perú o DocuSign) el contrato de trabajo, reglamento interno, acuerdos de confidencialidad (NDA) y cesión de propiedad intelectual.
+- **Onboarding:** Se agenda el plan de inducción para la primera semana.
+
+### Indicadores del Proceso de Reclutamiento (KPI)
+
+| Indicador | Valor Objetivo Mensual |
+|-----------|------------------------|
+| Time-to-Hire (días desde publicación hasta firma) | ≤ 15 días |
+| Tasa de aceptación de ofertas | ≥ 80% |
+| Tasa de retención a 6 meses | ≥ 90% |
+| Costo por contratación (CPH) | ≤ $1,500 USD |
+| Satisfacción del candidato (encuesta post-proceso) | ≥ 4.2/5.0 |
+| Diversidad de género en nuevas contrataciones | ≥ 35% mujeres |
+| Fuente principal de contrataciones | Referidos internos (35-40%) |
+
+## Proceso de Inducción (Onboarding) - Primera Semana
+
+| Día | Actividades | Responsable |
+|-----|------------|-------------|
+| **Lunes** | Bienvenida institucional, entrega de equipo (laptop, accesos), configuración de cuentas (email, GitHub, Jira, Slack). Almuerzo de bienvenida con el equipo. | RR.HH. + IT |
+| **Martes** | Inducción a la cultura organizacional: misión, visión, valores, políticas internas. Firma de documentos pendientes. | RR.HH. |
+| **Miércoles** | Reunión con gerente funcional: expectativas del rol, plan de carrera, primer proyecto asignado. Reunión con PM asignado: alcance del proyecto, equipo, sprint en curso. | Gerente Funcional + PM |
+| **Jueves** | Configuración del entorno de desarrollo. Sesión técnica con Arquitecto de Software: stack tecnológico, estándares de código, repositorios. Pair programming con un senior del equipo. | Arquitecto + Desarrollador Senior |
+| **Viernes** | Participación como oyente en las ceremonias del sprint (daily, grooming). Reunión 1:1 de cierre de semana con gerente funcional: dudas, primeras impresiones, feedback. | PM + Gerente Funcional |
+
+# Plan de Desarrollo y Retención de Talento
+
+## Desarrollo Profesional
+
+La empresa ofrece tres líneas de crecimiento profesional alineadas con la estructura matricial:
+
+### Carrera Técnica (Línea Funcional - Gerencia de Tecnología)
+
+```
+Junior Developer ➔ Semi-Senior Developer ➔ Senior Developer ➔ Tech Lead ➔ Arquitecto de Software ➔ CTO
+```
+
+Cada nivel tiene criterios de promoción documentados (tiempo mínimo, competencias técnicas demostradas, proyectos entregados, mentorías realizadas, contribuciones internas).
+
+### Carrera de Gestión de Proyectos (Línea Funcional - PMO)
+
+```
+Analista Funcional / Scrum Master ➔ Project Manager Junior ➔ Project Manager ➔ Senior PM ➔ Head of PMO
+```
+
+### Carrera de Calidad (Línea Funcional - Gerencia de Calidad)
+
+```
+Tester QA Junior ➔ QA Analyst ➔ QA Lead ➔ QA Manager
+```
+
+### Beneficios y Políticas de Retención
+
+- **Capacitación pagada:** Presupuesto anual de $1,500 USD por colaborador para cursos, certificaciones, conferencias o libros.
+- **Viernes de Innovación:** Cada último viernes del mes, los desarrolladores pueden trabajar en proyectos personales, contribuciones open source o investigación de nuevas tecnologías.
+- **Bono por rendimiento:** Evaluación trimestral con bono de hasta el 30% del sueldo mensual si se cumplen objetivos de proyecto (on-time delivery) y objetivos funcionales (crecimiento técnico).
+- **Línea de carrera transparente:** Todo colaborador conoce los requisitos exactos para ser promovido al siguiente nivel.
+- **Trabajo remoto/híbrido:** Flexibilidad para trabajar 2-3 días desde casa.
+- **Seguro de salud privado (EPS):** Cobertura para el colaborador y su familia directa (cónyuge e hijos).
+- **Día libre de cumpleaños:** El colaborador no trabaja el día de su cumpleaños.
+- **Convenios educativos:** Descuentos en maestrías y diplomados con universidades socias (UNAJ incluida).
+
+# Conclusión
+
+La implementación del modelo de **organización matricial** en CodeCraft Solutions S.A.C. representa una decisión estratégica que permite a la empresa gestionar eficientemente su cartera de proyectos de desarrollo de software a medida, maximizando el aprovechamiento del talento especializado y ofreciendo a los colaboradores oportunidades de desarrollo profesional en múltiples dimensiones.
+
+La estructura organizacional presentada, con sus 7 gerencias funcionales y un ecosistema de entre 10 y 15 proyectos activos gestionados simultáneamente, demuestra la viabilidad del modelo matricial en una empresa mediana del sector tecnológico peruano, siempre que se implementen los mecanismos de coordinación adecuados: reuniones de asignación de recursos, evaluaciones 360° alineadas a la doble línea de reporte, matrices RACI documentadas y herramientas de visibilidad de carga laboral.
+
+Los procesos de reclutamiento y selección descritos, basados en evaluación práctica de competencias y alineación cultural, garantizan que la empresa incorpore profesionales que no solo dominan las tecnologías requeridas, sino que también se adaptan satisfactoriamente a la dinámica de trabajo en una estructura matricial.
+
+El éxito del modelo depende del compromiso de los líderes funcionales y de proyecto para mantener una comunicación fluida, resolver conflictos de prioridad de manera constructiva y priorizar siempre el bienestar y desarrollo de las personas como activo fundamental de la organización.
+
+En el contexto de la asignatura de **Gestión de Proyectos**, este análisis ha permitido aplicar los conceptos teóricos de estructuras organizacionales, gestión de recursos humanos y planificación estratégica a un escenario realista del sector de desarrollo de software, consolidando las competencias necesarias para liderar equipos y organizaciones en el ámbito de la ingeniería de software.
+
+\newpage
+
+# Referencias
+
+1. Project Management Institute. (2021). *A Guide to the Project Management Body of Knowledge (PMBOK Guide) - Seventh Edition*. PMI.
+
+2. Larson, E. W., & Gray, C. F. (2018). *Project Management: The Managerial Process* (7th ed.). McGraw-Hill Education.
+
+3. Schwaber, K., & Sutherland, J. (2020). *The Scrum Guide: The Definitive Guide to Scrum: The Rules of the Game*. Scrum.org.
+
+4. Mintzberg, H. (2012). *La estructuración de las organizaciones*. Editorial Ariel.
+
+5. Chiavenato, I. (2019). *Gestión del Talento Humano* (5.ª ed.). McGraw-Hill Interamericana.
+
+6. DeMarco, T., & Lister, T. (2013). *Peopleware: Productive Projects and Teams* (3rd ed.). Addison-Wesley.
+
+7. Humble, J., & Kim, G. (2018). *The DevOps Handbook: How to Create World-Class Agility, Reliability, and Security in Technology Organizations*. IT Revolution Press.
+
+8. West, D. (2018). *HR in the Digital Age: How Digital Technology Will Change HR's Organization Structure, Processes, and Roles*. Gartner Research.

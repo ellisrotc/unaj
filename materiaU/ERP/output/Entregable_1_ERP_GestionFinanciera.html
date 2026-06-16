@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<style>
+@font-face {font-family:Calibri;src:local('Calibri'),local('Arial');}
+* {box-sizing:border-box;margin:0;padding:0;}
+body {font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222;line-height:1.5;}
+
+/* ── PORTADA ── */
+.cover {
+  page:cover;
+  width:100%;min-height:100vh;
+  display:flex;flex-direction:column;
+}
+.cover-banner {
+  background:linear-gradient(135deg,#1F5C99 60%,#2E74B5 100%);
+  height:120px;width:100%;
+}
+.cover-body {
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 60px;
+}
+.cover-title {
+  font-size:22pt;font-weight:bold;color:#1F5C99;
+  text-align:center;line-height:1.3;margin-bottom:16px;
+}
+.cover-subtitle {
+  font-size:10pt;color:#555;text-align:center;
+  max-width:520px;margin-bottom:60px;
+}
+.cover-info {
+  align-self:flex-end;text-align:right;font-size:10pt;
+  border-left:3px solid #1F5C99;padding-left:14px;
+}
+.cover-info .lbl {color:#1F5C99;font-weight:bold;display:block;margin-bottom:4px;}
+
+/* ── PÁGINAS NORMALES ── */
+@page {size:letter;margin:2.54cm 2.54cm 2.54cm 3cm;}
+@page cover {size:letter;margin:0;}
+
+/* Encabezado / pie se insertan en cada sección con HTML */
+.page-header {
+  border-bottom:1.5px solid #000;
+  padding-bottom:4px;margin-bottom:16px;
+  font-size:8pt;font-weight:bold;line-height:1.4;
+}
+.page-footer {
+  border-top:1.5px solid #000;
+  padding-top:4px;margin-top:16px;
+  font-size:8pt;line-height:1.4;
+  display:flex;justify-content:space-between;
+}
+
+/* ── TIPOGRAFÍA ── */
+h1 {font-size:14pt;color:#1F5C99;margin:18px 0 8px;}
+h2 {font-size:12pt;color:#2E74B5;margin:14px 0 6px;}
+p  {text-align:justify;margin-bottom:8px;}
+ul {margin-left:28px;margin-bottom:8px;}
+li {margin-bottom:4px;text-align:justify;}
+.indent {padding-left:28px;}
+.italic-note {font-style:italic;font-size:9pt;color:#666;padding-left:28px;margin-bottom:8px;}
+.page-break {page-break-after:always;}
+
+/* ── TABLAS ── */
+table {width:100%;border-collapse:collapse;margin-bottom:12px;font-size:9pt;}
+th,td {border:1px solid #999;padding:4px 6px;vertical-align:top;}
+th {background:#D9E2F3;font-weight:bold;text-align:center;}
+
+/* ── CUADRO INFO PORTADA ── */
+.info-box {border-left:3px solid #1F5C99;padding-left:14px;text-align:right;}
+.info-box b {color:#1F5C99;}
+</style></head><body>
+
+<!-- ══════════════ PORTADA ══════════════ -->
+<div class="cover">
+  <div class="cover-banner"></div>
+  <div class="cover-body">
+    <div style="margin-bottom:20px;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAX0AAACECAMAAABLTQsGAAABDlBMVEX///8OD1X/ogYAAFj/pQD/nwD/qAD/mgD/nQD/owMAAEsAAFAAAE4AAFkAAEkLDVX/y5EAB1S9eSsAAEb/rT3/27X/s0pPNUrulxT/t1vhkBjDfSm3dS7mkxRWOUkACVP/z5plZYU5Omy+vsv4nQ4AAEHT0914eJP/v27v7/Opqbvn5+yWlqt1dZOyssGBgZwcHVxRUXhMTHf/9uv//PcjJF//x4MsIFCobDP/8N5mQ0bYih8uL2XW196RkahdXYD/6c9GL0ylajRuSEQ5J07/xHuQXTv/qSkXFFNgP0f/r0D/2KuDVT/NgyQ/QG8AADz/vGd7UEEjG1FALE2KWT01JU8AADeaYzh/UkD/4sGDF8q1AAAXV0lEQVR4nO2deV/butKA4yVObDk2xm0PS6kJ4NAEkgBtKJRAKF2gC3Q9t6ff/4vcmZHtJMSLFHre9/6o5w9IwJZGj0ajkSxLlXV5+VgplvMFOTkEmfw8K28P1x+ePxPIelaeysuXL7KZHOYVL10+VqrSUr8U0OVhTT7hwozr9VrdXF54eCzHZX0eXWoiNjYp8pnUlyuqvDwQoV+fI+FEzDSJ/gda16qPFs6FsTyvZySYIZEK9eeS9OWLSfRNXUJMcfoyRTYnlNramqiGiSoxDIMroJrYDh59FPNDy1VV35IQE4mYalXS99QkC2xy+vqqdiUs2oopSt/4S/NERXtiqOqHOm8wWz+1NGEvnnz9ubiiYh1gFUAbeLBeXAG/aqq5lZpgqjQWdaisC6iD2i9J+vqieIE9bc2M6bvC0pCh7wkny4B+/Vfl44NaFbjq5oU2qZNC4gYe8Xnx+uJahRrAiqrXlosYQUUZrzVFULSXBpiw1ngN1mDK05cAOaYvqhtoJ0VfOFkP6T+E+46fQscKTkb9oWXdHWAVvPp5ohs6tQA1t388rKv6dUNUD1cDozc+aUrjWlfrh9L0hQusaP+L9KGTXKgT/7VXmptzA9TA61VeAXn8j8Ed61eBcPGODFVfgcoKvkHKNZng6n7QB1mog//RjaNM8ydxoQL+OeH8zSz/86CqGu+Ey+f9DQ7HeIPZau/go0hsfe/oV56/Rf9vrL0o0MzVGt8XqQeoLaf2vx/B76wJ+x2lsaKrUOm8pGvge9b/RPrgMR5A/KPrLwtV87Rvj9H+q1O3x7UIPsx4JayG9snA+Ig7PO8VfKmLD67vE30coWKI/67YcAPtxbUBPUVtNkD/AqH+Y+HSuS4E4UZS4dqRrlaX/1D6lWMVvc+FgN8IGi+3wPzrl7cs9bw2NmWRsq3qk/ERxT/iQf89ow+j1LogfkXTFg2chJgOUjDU/ypcOPYeXI1+Na4sjP3Fg/57R7/yFvELhSxu4ysOgOuT+Begyz2RCPWXzFuZUdD/9o+lj2OlCU+cr9l38j5j/M8w1H8h3uX+NG7HR64CNVo7/2Ppo/Wb5jehhLSrJYx9Et//AUL9n+Kh/gu42fg+nZP2Qzzov4/0K48gbFkRU9DzAH/1cqyBuSTe5TZO9JT4CAcAgkH/vaRPXafgaNW7giilzgPP5xgwPWHC5fpqpMVH3hsw/ppQ0H8/6WPYaCpiNszeoKOmWZ+nVRkarqaaqVOh2oWhVh/9ufTR9QsPmciE8akU1RkTD/Uf6+lToRQJ1TI0+xPoP6+aqi5o/Ao+HMEB6iX4nX/Eu9y/wMHo39KmQrX3OJAQeMp4T+lX1sH4LwR15APU83WpUF/RoLvOio9wBFx9+ufSf143oUMUVRCfSj1QwfT/lgz1M3JwPVUo6L+v9CuHELm/F00MQ0eEL9paoicp2dpiX6Kqfy7945rEVCX5cLlQ/zot1J/4P9RnfeGPpQ8xP9AUTYuM33gv/iAdfJWp5lSW98IQeMp4f+m/BdcjGvUo7KUhN7uGD9Jzp0KxX6h++GPpY2ovhcetjS3TNIUdD4X6BZWFMVG9YGnh/aV/DAGk+ISZdqGLL+HBB4iqUTAVin1J0dLC+0v/uUy3S5MzwoVqrOkC8RE2kIKlhfeXPnS7+rW4lo0l4QECLhwRiI8EnjLeY/qXwtPMpCRY6u2p+nRxFV1sKlQrXFp4j+l/kAk5CZXxQ+R6CvVXReKjwqWF95j+o6oM/eCbIYaCr5l1RcKjwqWFJf1YIOYU8VTJmlkRoaWFOUUv6Sdagpswi69P1syKJZq/tLCkn2iJI6igyKF43w2ZqVC8PGdpYUk/0VKIvjaxZlYo1dylhSX9REsR+lNrZkUkP+gv6SdaCtB3A7Nodm0m2Zc5M/0l/URLAfqNVQghxftcfk/O0sKSfqJlMX1cM4uPwIQGZbG4V2bmU8aSfqJlIX1aKVKtTi9aFkj4U+bSwpJ+omUhfVoltSz3QiPdl7m0sKSfaFlEnx4WQuxuCi+Rjm/MXFpY0k+0LKKvRQ/Kf8m93aLkLC0s6SdaFtCnRSLkvperUgOunKWFJf1Ey3z6LksWSOErFmKPAmLBTQ3SlhaW9BMt8+lri+PFgbjmUOLBza27S/ppWubSZ1PPyC+lg34tNegv6Sda5tF3p9eHHONac7mgP3VpYUk/0TKP/u21UW+lg/7UpYUl/UTLHPqzjwjlg/4XKU8ZS/qJljn0aaZsynDnCPqx+dzCUNJPtMymn7Y0ZJ6gf2ZpYUk/0TKTfvRuy3Tqz3ArkzcyQX/K0sKSfqJlJv30JYEU9MvNts2kU9JPtMyizzfdmR2ozhH0337KWNJPtMyiT6tCUpaCzxH03+4/SvqJlhn0s1dEYdAvtKIwkdtLC0v6iZbp9IMrfJU9fTWgKhv0Q2JTQX9JP9EynX7eStg5gv7pXQvnoi+3Mv7foo9etJ6zPP630M/fa0o66L+1tFCW/pYJMdOyKv4msvLv0f+pT+8r9S/QL3gD4lldlQ36v/PHk/PQd8FvVQ/xTWSZx/r/Fv1VXa3lJPc76OOa2bw9BucI+o8mnjLK0ccFLeBq5V4HpGf6ovTFN8LEdpi7B9RvoI/Pw/P317xb0C/1alnc2PE9cJmVpCe60DZ9YEgSzTh4YWA7/FfpF28zdSyxE1CUD/YkVbpZ7sU+WuNeh9uqpkx7i+8qkgWg/018e5wf+Z3ub6Cfsw4qEQr6pTpeXI5YpaWFz2riG6nQ8zHus75AX5+6M01muWoCu9U8rariLyxTneamemf6tM9s4dv+qtQWA5isEj9lPK/LuC18n54aInpo8V26i4KTWKRec3OZXvAm/p3pY7devLXmHEF/3KTk+k98Mk+28Fyqq2ev84dFsdRlhhFYhPwX8e9KnwnuMPVIOuiPu5NDGRdCD+a5G8RhhvCKFnwdMLd/5HIs5QWxBPkb/92RvvDuarS8Ry7o/5sH/R+qEuMm7R8jjgB+1WUi1aLYkMtHmXaI074Fm33fkb74zoJzLO/haUs1dtyeIDY3fKosPOAij1W4QSXuYSq8IyBOvxRsvXU3+mSfYrtqUtAv+A4pF2pXddxrXrj3RD+YmNtHiS0X+YzMekERMPg9EU2RBuwFzelu9GkFSJHOkchs/8mFLy3EjU5E3T552vM4R5k95KjDKBpv4VhL2ICITYFPvhP98ZpZEZGf6Ud3oEo4LDTgCT/4UWb/RCxZ7sioQr5MFw3chNjchT7tMyu6kzi0W/mgH3ctFI/2Zx7syzg7AUch48rcQITNXehnrHrNlIfyQf8/dESaqLndfiCPzk54q3p6RpHnKWgDatHYF1MrPtLwDvRpj0KRzWQnMpMM+ul0QNEAm3bmmH6w/xRPRhKsPDL+vOI8lThrBleFCbC5A30KSaSOa5Wd6cfNgoVN33thxht1jwU9tehSUm0x9zAeHK6bnpgutDJA4GSZ+ekL7Sd4S+Rm+vlOJ4JeP8BVcDPw8EQ8Y1EsR3r1IzOCo4VhghtQ09GiIscZzk1f/sQ+FKmgn3ZYEgx4Anw+khIy/kL8jxtCJkvT2lkWq4q3Iu2JDtUocqTV3PRn18yKiEzQ3zgyhDtNj+CnzVLi6WLGqibUWeIjtYxA5QGeJSzmA8HtmDNLgX8vffJsxXsoz8jbqmjQ38COS3C7B01Z01UzndsC4l9RxNI5SU/m+QN8/VuoxwpI76rYKGhO+qlrZoWkKhb0u40LQ3jHbe3VFlLL8Blo/frWexHDdbEJmTMnvz+7BPjGExFdNPcafb6Q5c9NX2AbzQzBoL94o8iADlkzhOYog8YPOhEsM8R4SEcbPtYEEgtwMYtam+4wf9URvsg40Wu8VtEDih5jOB/9rDWzYjkWm7R2tWKQuy62V1f7dpJyGt6UnFfxYNut141i1wG9N9nuxMzhIbYdXcDyXX4upVoT7g7no5+1ZlZEKOjPnfxyGy/RgoRCFU37qdNJkLmm8PxRHc3/5K9i/q62ipWZlO74Es9k3fq7EFKgBfxM1uq5MIu56ONSP7FOPU2Kgn4Nyo9nYP8s7py1xtcl7P1rhY82P/Jzna+fNIrak9t4hwZcv6Tnk29rODt1kn8cNAjTro74ecRfJFzCPPSZMk+oP5bcoF9rfDJxdyWz0M8GmgbsEZR5Xpzps2XkqBtrnzSt4OmU9opX6ZfjdV5n7woaoadp71ejs9CFj05FmYe+Jn0w/bRQ0J/x8lfj9RIZ/klBiOhq2reLLWRfrQmqcv6A8zcX32tabgvwIPCnc53rOMW6kut1XKY1vl8scfbVdTkSc9A3pc5nTRMK+mdzBaKvVxCobn5q5A2PwNY8PPid2H8RP6X61wM819zUDXX161VDyx6Cudp3UgRPOvnayGwqQB6s/miJNAG7X5cFMQd9dUnmbOI0eZ4W9APSH2RCurF6lamSC5dpb96d6HilCezlHOD5cq2uUgXoa4+/voC0NC91v2JPo0YIl679vJptKaSGdvXy4sTk6Ku1yzmikHnomzLncqfKTNAPZv/9sUp2D5FJqltwPbQ07dWP1S2D+rdqvXoobvexPFu/pAqAINIwtk6OPj250lKl0fiKsT/UlH79+vY/r/765+J6SeeKoCZv5+oGkX4jPftUlR5TdhJn0mdli2dbj5N1f6xwG9IhKkzP2vv79c/FFTA1bmv12iORYwLT5HgBKqCqcrKGYahr14tHR0ePZ+RoiXsf3dhaXUShvy5er23BXVwPExQx387rCQDD1qqErJGHW58zt0TogOQtkCWQtbU1ciRYmJXHi7eESny9sqVjgflV0B0++ngnA3j28KkJNVAluiZUQrpw+LyaJv8c/R3I15fX5w/+kL6alXemPsIP0rNlHYc/Y1HTi5kCol6vXR7+mm+YPS3Pfi08qtbq9WpVlZUq1H+t/uHw4R3IozySz/ouof5YLnHXSLM4s8kC12u1y/Xz30E+kWfnDxe+fNBrMmJ++LLw8fyuzhflgVS+XESPo8+V8+VlqICx1MeSkmX1cvnt+q/j31HidPmtVVpKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSiml/K9I+/8ni/+DbOeVbNU2B8MOfRhtDOCq7eGwRV83ht1KZWcw3MZ/8D9V+sPBZmW4EUsT7ubfbkb9U55P3/N956Y3Trk/5BfsjlUYbgw3o8yHU3fzJAYbN/ShNYgv68Fl4wt2h5DFwWZ0yRm/4sDyfW17h740NwY8vcGwn6Q52ImyHI02pwncUBEOmqR05XQQF2/Yu3XZHvzc3xhEl2HO7VHzLLkA7uAfdsa5YYYHju8Pd5PvB5MJb/oO/8+BHQKgps326KtnjSCd0G5WOr7V5dc6zK9UGGMWiX8Apfb5N9v+jGVqM8t2HIuF3STlrsVsvMByWkmOzN5PPjK6Oxxr1w6Zc8b/6UecbhgL47vbew7cwngWLd8ivvs+ZsLssMNLwnhlJYrvwj1RRXR8vzNN/yoqgo/WV2mFcfnC6ev2WAg/h/QT6IeYYPuztZ9coDGbfziD3JJKGYWgms2cqGYo/WFyz6ZjRfSZj/SZwr8rDEx7x4ef7dC1YlbwN+ayPsk2XNez2D5+HDLXqWDd2aPe5pnlhptxyl2bNfvbXcUO/MgeRsxVwp0oc7h9e3vDUcLEHtq+4tKlLcfh9HdCxcWcIwj2cLfX9BWE2PJthDqyAqfb6ez7lG9lnymcsGNH9PcCNypDpWNZ0zYN/4QCbY8sTqXleze8fN3W1GWDAEyvsoEGiPQpZ7CUUXKBFzD+QYHcoo+VrsPYWe/MCuzowi6WPmnqs/Rd/D1BH0rDjbBLv1mcCUrPsriF3ND/bEZOoxOGzTF9n/LCWuB0Q3cviGwDLqHbe/44UaCvsP1J+n3b2+NKgRVbvLw933Ji+puhy6g2OzwZoM9Zx/RbvrvnRoml0Pd4xQBYXqHblTQRpt/yA1CX53YaBleo+I5l/4cjdwKwnySHGfouo7JP0O85HJxDyafTP7OxdLanYF7tTm/C9n1uQywII35Oi3nBdOYjFnsZpA+2uzlBn7GbJB8WRNUw6m/G9PeZEwEd0ad95nrEPabfZU7LZwcF9E99tJ27029Sbtwjde2oDLvNHundg0INPCeT/t4Bw/Y7Qb/ikylFzRzot7lM0h962JxGAKfZ25lMOaHfZPzDgDGwZg47yRzSiT1/GzRngTemv+lDHqFHznInjCBy4So5rp8UBtHts+EGqRPTR/JQqp18+pUA7QPAdcflk6LvsVh/cAU8t73An07lhjlof7EKs7a/EwbuNH2oTeCwzTky1/VDFGxK4PcPtrvd5hWzkErbsV1mhYPdFPp9bgYEDMxsNJV5y2HdhL59dmaBa4rp76NiI153wGbSMimxdujFEdEOWTjQPw3RiUf0O1janmWfFdAHsjuQpMKoeKEtS5/bPuXWiawpdN2pRMB6uvjjJos+WCaWfZI+725tdlXh9B0STl9hEONACBI59Wbo2IHnuO0Z+mc2FRs6D7hv4JEDSTI/9ZNutY3l8oKwHdEnW8L+meIox+7fpr/jJ+0Brt1A+gPo/51OTH+DYUv3YziZ9G9i+lQ8n01fJkp/yDA5smD4fzCYSqRPNOKWkUqfnOveBP2KFVhYUjIe8DybXNrc9rsblrs3Ed/293wXe/gZ+gTTIReya1OuGbbfx/reP+X0dzkuHlRtjq8b04+8EjHhtj+otCEMaltEH9oBFoLHDAK2z0ZR+TLot3PpgwqYaZPnFrraVCK2hxYM7TCyoZbDoWLNx/Sh7KPhJP1tINe3eaCU0uue+czjXjIKJG03zPD7PUdRbNsOlOCqMuX37ThCbkc9qdUlf4fRIrNtpiiY044fN9rNViXb7w8w/mFNhej3bcWFLF2FSOXQd7nfz+11byL63BZT6E/n5sWx2mnUhUE8B4VJItLEk/KemOhDO2DuJH24qDmIBglpMc8+o/FNJ/xPNG5GK7pFX4u052MZW8E/J/SbkzEPEoUYnykOhTWKTXd4lIUdxzwstNpJzBN1/aA3j3mwuW8wppAZWi7PEiKp9jwxz85NcEZ1Y8Ulq5Dm6fSdqdy6cTjWDDGUgagkKn0UCkH4zbA8pw41Ck4fyj7p9zFr5kag0ui3LRfHtaehxwfKbMr2qcmcWTZP8KbXAelT+B/H+5tT8T41yzNLIRW7MG7EG3obHiZ0FsX78PtgIt63eB5OYFdi+qdYhi45qxEm0Gky1CebPvTuvSSym5D2Z8wKuhS0vr7N/90krLMxD+TWnMitFQYUg8OIAyoD4oMhlZ5rz+3Fw9EY0D1L6GPZp+if2Uo8PoVWsc2lO444ez6NT8Gy93Z7u1fMnhhtseb2dnPPon4WAp+o7DAebqOuB5DOTTRInaQPI0aiH8b10uHOEtIe7Hb2YXTcmhjrun6zs3sDf9xM6IO7JPr7jFc/FCZQMBm2z7WPJxJgrAtfRywZ625ExYtj4IFndTsHfPYA6tSByty3FJyXgV512I9ZkO0fjHMjS2w6nt3vdGFovktdWJRmEI/828yamIloWtwQFMbneSxOH3ouO3K4yTyP9RmpR7Mm+xbOeGBa2OosKOZ4nofammOjA7JY7KK3LdBn048mgSbmVNqhQ/Q3Q/RGHd+JZ8pCuhfneWyIsj7jHa0wmuehyZlknsfiLRByhvDuczRxBbZhh5gg457Mj7tvJZ7nGU7P8/ixWW9+ZlguHjue8ax4/u3k4s8IxsLc4iBnw6a5KZrniWLCK/Y5GkScOU7cz51tQCd4E41ZRzzP1mg0NYfXbMZTg6NmLKOJGUO4ch8z270JFPdgN0oC7HyXX7/d439K5gRPR80ufkfpdiZGNu3RiKvSb45ale3mKJ4U6UcqdA4Cd7B9yhOJrt1sXrlghjvRhdxkQLndSo+0iL+fwY9Y+9i0o+/9zVivWJKZsta+5+7F/qg1woM7mqdRqccs8Md0bnzY01RchTSHpOMuZWeEd/wXaciyORzrboEAAAAASUVORK5CYII=" style="height:60px;margin-right:10px;"><img src="data:image/jpeg;base64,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KmY5Jt2VbaKY/aBDFounWS+/dP3pHmdxyv8AN1/KoFOwtxLh7TbcQN0lUrHj94MkhDKw8xzV5uoVudftbZcNFZxJ05H0Y3f9RjH4VXJNPj7kwTGbomhQW0apFEiYUAlVUEkDBJIGST61W/aN2HF6gmhOy6j5Rgdu7HIViOhz0byNXcV7WJSadmxxTVCRS6TVoTY3xEGo2+RHI/h3bfeVvjxyP4h51X9ektrO0+RW1130skga5kjGFKqMCNW81Dc4yc+fpTb7a+z231B1lZjFIOGdADvX0IPmPI+XxqQ7OdibKzXEUILEYLv42Pryeg+AAFPWVJf0J8uTf9iZ7I9mYNQvWgga4FigDndgHdgDBx4QSc4OM4FPvSNJhtoxDBGsaDyX+pPUn4mt9taJGNsaKg9FAUfkK30qc3IZCGkKKKKoMCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKDRRQAvNc9klpcTST97MjyMXYKUIy3JwCuRz8aqmq+zq7sZ457JBeKFIKyqpIJBHKkgFcHjB4NO6imLLJC3iixL9nPY80kIe7meF2JPdR7TgeWTyN33dKvXY3sBbae7SxNI7suwlyvAzngKox0H5VbqKh5JMmOOKCiiiqFwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==" style="height:60px;"></div>
+    <div class="cover-title">
+      ENTREGABLE 1:<br>DOCUMENTACIÓN INICIAL DEL PROYECTO DE SOFTWARE –<br>SPRINT 0 Y ANÁLISIS TÉCNICO
+    </div>
+    <div class="cover-subtitle">
+      APLICACIÓN DE INGENIERÍA DE SOFTWARE EN EL DESARROLLO DEL<br>
+      SISTEMA ERP – MÓDULO DE GESTIÓN FINANCIERA Y CONTABLE<br>
+      UTILIZANDO SCRUM PARA EL CURSO TALLER DE PROCESOS ERP
+    </div>
+    <div class="info-box">
+      <b>Descripción breve</b><br>
+      Curso: Taller de Procesos ERP<br>
+      Ciclo académico: 2026-I<br>
+      Integrantes del equipo Sprint:<br>
+      1. Alvis Danival Quispe Huayta<br>
+      2. Elias Ronald Ticona Callata<br>
+      3. Luis Fernando Cutiri Vilca<br>
+      4. Edison David Supo Cruz<br><br>
+      Fecha: 2026-1<br><br>
+      M.Sc. Juan Carlos Pinto Larico<br>
+      Docente
+    </div>
+  </div>
+</div>
+
+<!-- ══ Función reutilizable: encabezado + contenido + pie ══ -->
+<!-- En weasyprint no hay running elements fácil; usamos header/footer manual por sección -->
+
+<div class="page-break"></div>
+
+<!-- ══════════════ RESUMEN ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Resumen</h1>
+<p>El presente documento constituye el Entregable 1 del proyecto ERP desarrollado en el curso
+Taller de Procesos ERP de la Escuela Profesional de Ingeniería de Software y Sistemas de la
+Universidad Nacional de Juliaca. El proyecto consiste en el diseño e implementación del Módulo
+de Gestión Financiera y Contable de un sistema ERP modular, aplicando la metodología ágil Scrum.</p>
+<p>El módulo abarca dos subsistemas: el Sistema de Planillas, para el cálculo automático de
+sueldos, beneficios y descuentos, y la generación de reportes de pago; y el Sistema Contable
+SUNAT con el Libro de Compras, Libro de Ventas, integración con la normativa tributaria y
+generación de reportes financieros y balances contables.</p>
+<p>El equipo está conformado por cuatro integrantes: Alvis Danival Quispe Huayta (Sprint –
+Analista de Requisitos), Elias Ronald Ticona Callata (Backend – Desarrollador de Lógica de
+Aplicación), Luis Fernando Cutiri Vilca (Frontend – Diseñador de Interfaz de Usuario) y Edison
+David Supo Cruz (Arquitecto y Administrador de Base de Datos). El sistema será desarrollado
+en C# con PostgreSQL bajo arquitectura de capas.</p>
+<p>Este documento presenta la planificación del Sprint 0 con la identificación de requisitos
+funcionales y no funcionales, los diagramas UML por rol, el backlog inicial del producto y los
+anexos técnicos requeridos para el inicio del desarrollo del módulo financiero.</p>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 1</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ TABLA DE CONTENIDO ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Contenido</h1>
+<table style="border:none;font-size:10pt;">
+<tr><td style="border:none;color:#1F5C99;">Resumen</td><td style="border:none;text-align:right;color:#1F5C99;">1</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Introducción</td><td style="border:none;text-align:right;color:#1F5C99;">2</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Objetivo</td><td style="border:none;text-align:right;color:#1F5C99;">3</td></tr>
+<tr><td style="border:none;padding-left:20px;">Objetivo general</td><td style="border:none;text-align:right;">3</td></tr>
+<tr><td style="border:none;padding-left:20px;">Objetivos específicos</td><td style="border:none;text-align:right;">3</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Visión del Producto</td><td style="border:none;text-align:right;color:#1F5C99;">4</td></tr>
+<tr><td style="border:none;padding-left:20px;">Modelo de Sistema</td><td style="border:none;text-align:right;">4</td></tr>
+<tr><td style="border:none;padding-left:20px;">Variables del Sistema</td><td style="border:none;text-align:right;">4</td></tr>
+<tr><td style="border:none;padding-left:20px;">Relaciones Causales</td><td style="border:none;text-align:right;">4</td></tr>
+<tr><td style="border:none;padding-left:20px;">Retroalimentación</td><td style="border:none;text-align:right;">5</td></tr>
+<tr><td style="border:none;padding-left:20px;">Modelo Dinámico Simplificado</td><td style="border:none;text-align:right;">5</td></tr>
+<tr><td style="border:none;padding-left:20px;">Indicadores de Desempeño</td><td style="border:none;text-align:right;">5</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Planificación – Sprint 0</td><td style="border:none;text-align:right;color:#1F5C99;">6</td></tr>
+<tr><td style="border:none;padding-left:20px;">Roles del equipo Scrum</td><td style="border:none;text-align:right;">6</td></tr>
+<tr><td style="border:none;padding-left:20px;">Backlog inicial del producto</td><td style="border:none;text-align:right;">6</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Análisis de Requisitos</td><td style="border:none;text-align:right;color:#1F5C99;">7</td></tr>
+<tr><td style="border:none;padding-left:20px;">Requisitos funcionales</td><td style="border:none;text-align:right;">7</td></tr>
+<tr><td style="border:none;padding-left:20px;">Requisitos no funcionales</td><td style="border:none;text-align:right;">8</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Diagramas UML</td><td style="border:none;text-align:right;color:#1F5C99;">9</td></tr>
+<tr><td style="border:none;padding-left:20px;">Diagrama de Casos de Uso</td><td style="border:none;text-align:right;">9</td></tr>
+<tr><td style="border:none;padding-left:20px;">Diagrama de Clases</td><td style="border:none;text-align:right;">9</td></tr>
+<tr><td style="border:none;padding-left:20px;">Diagrama de Secuencia</td><td style="border:none;text-align:right;">10</td></tr>
+<tr><td style="border:none;padding-left:20px;">Diagrama Entidad Relaciones</td><td style="border:none;text-align:right;">10</td></tr>
+<tr><td style="border:none;padding-left:20px;">Diagrama de Objetos</td><td style="border:none;text-align:right;">10</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Referencias</td><td style="border:none;text-align:right;color:#1F5C99;">11</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Entregables del Sprint 0</td><td style="border:none;text-align:right;color:#1F5C99;">12</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Anexo 1: Hoja de Identificación del Proyecto</td><td style="border:none;text-align:right;color:#1F5C99;">13</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Anexo 2: Hoja de Diseño Técnico</td><td style="border:none;text-align:right;color:#1F5C99;">14</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Anexo 3: Identificación de Requisitos Funcionales</td><td style="border:none;text-align:right;color:#1F5C99;">15</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Anexo 4: Definición de Requisitos No Funcionales</td><td style="border:none;text-align:right;color:#1F5C99;">16</td></tr>
+<tr><td style="border:none;color:#1F5C99;">Anexo 5: Documento con visión del producto</td><td style="border:none;text-align:right;color:#1F5C99;">17</td></tr>
+</table>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 2</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ INTRODUCCIÓN ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Introducción</h1>
+<p class="indent">El presente proyecto corresponde al desarrollo del Módulo de Gestión Financiera y
+Contable del Sistema ERP modular en el marco del curso Taller de Procesos ERP de la Escuela
+Profesional de Ingeniería de Software y Sistemas de la Universidad Nacional de Juliaca.</p>
+<p class="indent"><strong>Proyecto:</strong> Sistema ERP – Módulo de Gestión Financiera y Contable.</p>
+<p class="indent"><strong>Alcance:</strong> Aplicación de escritorio en C# con interfaz gráfica para la
+gestión automatizada de planillas salariales (AFP, ONP, CTS, gratificaciones) y la administración
+contable bajo la normativa tributaria SUNAT, con base de datos PostgreSQL.</p>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 3</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ OBJETIVO ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Objetivo</h1>
+<h2>Objetivo general</h2>
+<p class="indent">Aplicar los procesos, técnicas y herramientas de la ingeniería de software en el
+desarrollo del Módulo de Gestión Financiera y Contable del sistema ERP, bajo la metodología ágil
+Scrum, para automatizar el cálculo de planillas, la gestión contable y el cumplimiento de la
+normativa tributaria SUNAT en organizaciones empresariales peruanas.</p>
+
+<h2>Objetivos específicos</h2>
+<ol class="indent">
+<li>Elaborar la especificación de requisitos del módulo financiero (funcionales y no funcionales)
+mediante historias de usuario y criterios de aceptación, gestionándolos en un backlog de producto bajo Scrum.</li>
+<li>Diseñar la arquitectura del software del módulo (capas: presentación en C#, lógica de negocio,
+acceso a datos en PostgreSQL) y documentarla con diagramas UML (clases, secuencia, entidad-relaciones).</li>
+<li>Implementar el módulo de planillas con cálculo automático de sueldos, beneficios (CTS,
+gratificaciones) y descuentos (AFP, ONP), aplicando control de versiones con Git.</li>
+<li>Implementar el módulo contable SUNAT con generación automatizada del Libro de Compras,
+Libro de Ventas y reportes financieros, garantizando el cumplimiento de la normativa tributaria.</li>
+</ol>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 4</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ VISIÓN DEL PRODUCTO ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Visión del Producto</h1>
+<p>Usuarios principales: administradores financieros, contadores y jefes de RRHH que necesitan
+gestionar planillas de personal y registros contables según la normativa SUNAT.</p>
+<p>Historias de usuario iniciales:</p>
+<ul>
+<li>Como contador, quiero registrar comprobantes de compra y venta para generar automáticamente el Libro de Compras y Libro de Ventas conforme a la normativa SUNAT.</li>
+<li>Como administrador de RRHH, quiero calcular automáticamente los sueldos y descuentos del personal para generar el reporte de planilla mensual en PDF.</li>
+<li>Como gerente financiero, quiero visualizar los reportes de balance y estado de resultados para apoyar la toma de decisiones empresariales.</li>
+</ul>
+
+<h2>Modelo de Sistema</h2>
+<p>Identificación de entradas, procesos y salidas del módulo financiero.</p>
+<p>Representación en diagrama de bloques sistémico (Input → Procesamiento → Output).</p>
+<p>Ejemplo: Datos de empleado → Cálculo AFP/ONP + CTS + vacaciones → Reporte de planilla registrado en BD.</p>
+
+<h2>Variables del Sistema</h2>
+<p>Variables de estado: número de empleados activos, total de planilla mensual, saldo contable.</p>
+<p>Variables de control: porcentajes AFP/ONP (10 %/13 %), tasa IGV (18 %), tasas de renta.</p>
+<p>Variables de salida: reportes de planilla, Libro de Compras, Libro de Ventas, balances financieros.</p>
+
+<h2>Relaciones Causales</h2>
+<p>Diagramas de causalidad que muestran cómo las variables se influyen mutuamente.</p>
+<p>Ejemplo: Mayor número de empleados → Mayor tiempo de cálculo → Mayor carga en PostgreSQL.</p>
+<p>Ejemplo: Datos tributarios actualizados → Cálculo correcto de IGV → Cumplimiento SUNAT.</p>
+
+<h2>Retroalimentación</h2>
+<p>Identificación de bucles de retroalimentación:</p>
+<p>Positivo: más transacciones registradas → más historial contable → mejores reportes financieros.</p>
+<p>Negativo: errores en datos tributarios → reportes incorrectos → mayor tiempo de corrección → menor productividad.</p>
+
+<h2>Modelo Dinámico Simplificado</h2>
+<p>Stock: total de registros de empleados y transacciones contables acumuladas.</p>
+<p>Flujos: tasa de ingreso de nuevos empleados y registro de transacciones por período.</p>
+<p>Feedback: capacidad del sistema para procesar nóminas y reportes tributarios en tiempo real.</p>
+
+<h2>Indicadores de Desempeño</h2>
+<p>Tiempo de cálculo de planilla mensual para 100 empleados (objetivo: &lt; 30 segundos).</p>
+<p>Número de reportes SUNAT generados correctamente vs. con errores de validación.</p>
+<p>Nivel de satisfacción del usuario con la interfaz del módulo financiero.</p>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 5</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ PLANIFICACIÓN SPRINT 0 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Planificación – Sprint 0</h1>
+<h2>Roles del equipo Scrum</h2>
+
+<p class="indent"><span style="color:#2E74B5;font-weight:bold;">Product Owner</span><br>
+Docente del Curso – M.Sc. Juan Carlos Pinto Larico.</p>
+<p class="indent"><span style="color:#2E74B5;font-weight:bold;">Sprint</span><br>
+Alvis Danival Quispe Huayta – Analista de Requisitos.</p>
+<p class="indent"><span style="color:#2E74B5;font-weight:bold;">Frontend</span><br>
+Luis Fernando Cutiri Vilca – Diseñador de Interfaz de Usuario.</p>
+<p class="indent"><span style="color:#2E74B5;font-weight:bold;">Backend</span><br>
+Elias Ronald Ticona Callata – Desarrollador de Lógica de Aplicación.</p>
+<p class="indent"><span style="color:#2E74B5;font-weight:bold;">Arquitecto y Administrador DB</span><br>
+Edison David Supo Cruz – Encargado de elaborar el diagrama de clases y esquema de BD.</p>
+
+<h2>Backlog inicial del producto</h2>
+<ul>
+<li>Registro y gestión de datos de empleados (nombre, cargo, salario base).</li>
+<li>Cálculo automático de planilla con AFP, ONP, CTS y gratificaciones.</li>
+<li>Generación de reportes de pago mensuales en formato PDF.</li>
+<li>Registro de comprobantes de compra y venta con datos SUNAT.</li>
+<li>Generación automática del Libro de Compras y Libro de Ventas.</li>
+<li>Integración de tasas tributarias SUNAT (IGV 18 %, renta de 5.ª categoría).</li>
+<li>Generación de reportes financieros: balance general y estado de resultados.</li>
+<li>Autenticación de usuarios con control de acceso por roles.</li>
+<li>Exportación de reportes a formatos PDF y Excel.</li>
+</ul>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 6</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANÁLISIS DE REQUISITOS ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Análisis de Requisitos</h1>
+<h2>Requisitos funcionales</h2>
+<table>
+<tr><th>ID</th><th>Nombre del Requisito</th><th>Requisito Funcional Redactado</th></tr>
+<tr><td>RF-001</td><td>Gestión de Empleados</td><td>El sistema debe permitir registrar, editar y gestionar los datos del personal para el administrador de RRHH con el fin de mantener actualizada la nómina.</td></tr>
+<tr><td>RF-002</td><td>Cálculo de Planillas</td><td>El sistema debe permitir calcular automáticamente sueldos, AFP, ONP y CTS para el módulo de planillas con el fin de generar la planilla mensual en forma precisa.</td></tr>
+<tr><td>RF-003</td><td>Reporte de Pago</td><td>El sistema debe permitir generar reportes de pago en PDF para el administrador financiero con el fin de documentar los pagos realizados al personal.</td></tr>
+<tr><td>RF-004</td><td>Registro Contable</td><td>El sistema debe permitir registrar comprobantes de compra y venta para el contador con el fin de mantener el registro tributario actualizado.</td></tr>
+<tr><td>RF-005</td><td>Libro de Compras y Ventas</td><td>El sistema debe permitir generar el Libro de Compras y Libro de Ventas según formato SUNAT para el contador con el fin de cumplir las obligaciones tributarias.</td></tr>
+<tr><td>RF-006</td><td>Normativa Tributaria</td><td>El sistema debe aplicar automáticamente la normativa tributaria vigente (IGV 18 %, renta) con el fin de garantizar el cumplimiento fiscal.</td></tr>
+<tr><td>RF-007</td><td>Reportes Financieros</td><td>El sistema debe generar reportes de balance general y estado de resultados para la gerencia con el fin de apoyar la toma de decisiones.</td></tr>
+<tr><td>RF-008</td><td>Autenticación</td><td>El sistema debe autenticar usuarios mediante credenciales seguras para el administrador con el fin de controlar el acceso a información financiera sensible.</td></tr>
+</table>
+
+<h2>Requisitos no funcionales</h2>
+<table>
+<tr><th>ID</th><th>Categoría</th><th>Criterio Medible</th><th>Requisito No Funcional Redactado</th></tr>
+<tr><td>RNF-001</td><td>Rendimiento</td><td>Planilla ≤ 30 s / 100 empleados</td><td>El sistema debe calcular la planilla de 100 empleados con tiempo de respuesta máximo de 30 segundos.</td></tr>
+<tr><td>RNF-002</td><td>Seguridad</td><td>Cifrado AES-256, roles</td><td>El sistema debe cifrar credenciales y datos financieros con AES-256 y gestión de roles de acceso.</td></tr>
+<tr><td>RNF-003</td><td>Usabilidad</td><td>Tareas frecuentes en ≤ 3 clics</td><td>La interfaz debe permitir completar tareas frecuentes en no más de 3 interacciones.</td></tr>
+<tr><td>RNF-004</td><td>Compatibilidad</td><td>Windows 10+, .NET 4.8/.NET Core</td><td>El sistema debe operar en Windows 10 y superiores con .NET Framework 4.8 o .NET Core.</td></tr>
+<tr><td>RNF-005</td><td>Mantenibilidad</td><td>Módulos independientes documentados</td><td>La arquitectura modular debe permitir actualizar un módulo sin afectar los demás.</td></tr>
+</table>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 7</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ DIAGRAMAS UML ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Diagramas UML</h1>
+
+<h2>Diagrama de Casos de Uso</h2>
+<p>Actores: Administrador RRHH, Contador, Gerente Financiero, Sistema.</p>
+<p>Casos de uso identificados:</p>
+<ul>
+<li>Registrar empleado</li>
+<li>Calcular planilla mensual</li>
+<li>Generar reporte de pago (PDF)</li>
+<li>Registrar comprobante de compra / venta</li>
+<li>Generar Libro de Compras y Libro de Ventas</li>
+<li>Aplicar normativa tributaria SUNAT</li>
+<li>Generar reporte financiero y balance</li>
+<li>Autenticar usuario</li>
+</ul>
+<p class="italic-note">Figura 1: Diagrama de Casos de Uso – elaborar en Visual Paradigm (https://online.visual-paradigm.com/)</p>
+
+<h2>Diagrama de Clases</h2>
+<p>Clases principales del módulo Gestión Financiera y Contable:</p>
+<ul>
+<li><strong>Empleado:</strong> id:int, nombre:String, cargo:String, salarioBase:Decimal; calcularSueldo(), calcularDescuentos().</li>
+<li><strong>Planilla:</strong> id:int, periodo:String, totalBruto:Decimal, totalDescuentos:Decimal, totalNeto:Decimal; generar(), exportarPDF().</li>
+<li><strong>DetallePlanilla:</strong> idEmpleado:int, sueldo:Decimal, afp:Decimal, onp:Decimal, cts:Decimal; calcular().</li>
+<li><strong>Comprobante:</strong> id:int, tipo:String, fecha:Date, ruc:String, monto:Decimal, igv:Decimal; registrar(), validar().</li>
+<li><strong>LibroContable:</strong> id:int, tipo:String, periodo:String; generar(), exportar(), validarSUNAT().</li>
+<li><strong>ReporteFinanciero:</strong> id:int, tipo:String, fecha:Date; generar(), exportarPDF().</li>
+<li><strong>Usuario:</strong> id:int, username:String, passwordHash:String, rol:String; login(), logout(), verificarPermiso().</li>
+<li><strong>BaseDatos:</strong> conexion:String; ejecutarConsulta(), guardarRegistro(), iniciarTransaccion().</li>
+</ul>
+<p class="italic-note">Figura 2: Diagrama de Clases – elaborar en Visual Paradigm</p>
+
+<h2>Diagrama de Secuencia</h2>
+<p class="italic-note">Figura 3: Cálculo de Planilla Mensual</p>
+<ol class="indent">
+<li>Administrador RRHH selecciona el período en la interfaz.</li>
+<li>Interfaz envía solicitud de cálculo al módulo Planilla.</li>
+<li>Planilla consulta la lista de empleados activos en BaseDatos.</li>
+<li>BaseDatos retorna empleados con salarios base y configuración de descuentos.</li>
+<li>Planilla ejecuta el cálculo de sueldos, AFP/ONP, CTS y gratificaciones.</li>
+<li>Planilla guarda los resultados en BaseDatos (tabla DetallePlanilla).</li>
+<li>Interfaz muestra el reporte de planilla y opciones de exportación.</li>
+</ol>
+<p class="italic-note">Figura 3: Diagrama de Secuencia – elaborar en Visual Paradigm</p>
+
+<h2>Clase Base Datos</h2>
+<p class="indent">Atributos: conexion:String, esquema:String;
+Métodos: ejecutarConsulta(), guardarRegistro(), iniciarTransaccion(), confirmarTransaccion(), revertirTransaccion().</p>
+
+<h2>Diagrama Entidad Relaciones</h2>
+<ul>
+<li>Empleado (1) → (N) Planilla: un empleado tiene múltiples registros de planilla.</li>
+<li>Planilla (1) → (N) DetallePlanilla: cada planilla contiene detalles de pago por empleado.</li>
+<li>Comprobante (N) → (1) LibroContable: múltiples comprobantes pertenecen a un libro por período.</li>
+<li>Usuario (N) ↔ (M) Rol: los usuarios tienen roles que determinan sus permisos.</li>
+</ul>
+<p class="italic-note">Figura 4: Diagrama Entidad-Relaciones – elaborar en Visual Paradigm</p>
+
+<h2>Diagrama de Objetos</h2>
+<ul>
+<li>emp001 : Empleado → nombre = "María López", cargo = "Contadora", salarioBase = 2 800.00</li>
+<li>plan2026_05 : Planilla → periodo = "Mayo 2026", totalBruto = 2 800.00, totalDescuentos = 364.00, totalNeto = 2 436.00</li>
+<li>comp001 : Comprobante → tipo = "Factura", ruc = "20123456789", monto = 1 180.00, igv = 180.00</li>
+<li>Relación: emp001 → plan2026_05 (tiene planilla en Mayo 2026)</li>
+<li>Relación: comp001 → libro2026_05 : LibroVentas (registrado en Libro de Ventas Mayo 2026)</li>
+</ul>
+<p class="italic-note">Figura 5: Diagrama de Objetos – elaborar en Visual Paradigm</p>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 8</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ REFERENCIAS ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Referencias</h1>
+<p style="padding-left:30px;text-indent:-30px;">SUNAT. (2026). <em>Normativa tributaria peruana – Libros Contables Electrónicos.</em> Lima, Perú: SUNAT.</p>
+<p style="padding-left:30px;text-indent:-30px;">Schwaber, K., &amp; Sutherland, J. (2020). <em>La Guía Scrum: Las reglas del juego.</em> Scrum.org.</p>
+<p style="padding-left:30px;text-indent:-30px;">Microsoft. (2024). <em>C# programming guide (.NET documentation).</em> Microsoft Learn.</p>
+<p style="padding-left:30px;text-indent:-30px;">PostgreSQL Global Development Group. (2024). <em>PostgreSQL 16 Documentation.</em></p>
+<p style="padding-left:30px;text-indent:-30px;">Pressman, R. S., &amp; Maxim, B. R. (2015). <em>Ingeniería del software: Un enfoque práctico</em> (8.ª ed.). McGraw-Hill.</p>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 9</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ENTREGABLES SPRINT 0 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Entregables del Sprint 0</h1>
+<ol class="indent">
+<li>Hoja de Identificación del Proyecto.</li>
+<li>Hoja de Diseño Técnico.</li>
+<li>Identificación de Requisitos Funcionales.</li>
+<li>Definición de Requisitos No Funcionales.</li>
+<li>Documento con visión del producto – se detalla el funcionamiento del aplicativo con imágenes y capturas de pantallas.</li>
+</ol>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 10</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANEXO 1 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Anexo 1: Hoja de Identificación del Proyecto</h1>
+<br>
+<p><strong>1. Información General del Proyecto</strong></p>
+<table>
+<tr><th style="width:35%;">Campo</th><th>Valor</th></tr>
+<tr><td><strong>Nombre del Proyecto:</strong></td><td>Sistema ERP – Módulo de Gestión Financiera y Contable</td></tr>
+<tr><td><strong>Código del Proyecto:</strong></td><td>ERP-GFC-001-2026</td></tr>
+<tr><td><strong>Líder de Proyecto:</strong></td><td>Alvis Danival Quispe Huayta</td></tr>
+<tr><td><strong>Fecha de Creación:</strong></td><td>23 de mayo de 2026</td></tr>
+<tr><td><strong>Versión:</strong></td><td>1.0.0.0</td></tr>
+</table>
+<br>
+<p><strong>2. Matriz de Requisitos Funcionales:</strong> Esta tabla permite una visión global y rápida de las funcionalidades identificadas.</p>
+<table>
+<tr><th>ID</th><th>Nombre del Requisito</th><th>Descripción Breve</th><th>Prioridad</th></tr>
+<tr><td>RF-001</td><td>Gestión de Empleados</td><td>Registrar, editar y consultar datos del personal.</td><td>Alta</td></tr>
+<tr><td>RF-002</td><td>Cálculo de Planillas</td><td>Cálculo automático de sueldos, AFP, ONP, CTS.</td><td>Alta</td></tr>
+<tr><td>RF-003</td><td>Reporte de Pago</td><td>Exportar boletas de pago en PDF.</td><td>Alta</td></tr>
+<tr><td>RF-004</td><td>Registro Contable</td><td>Registrar comprobantes de compra y venta.</td><td>Alta</td></tr>
+<tr><td>RF-005</td><td>Libros SUNAT</td><td>Generar Libro de Compras y Libro de Ventas.</td><td>Alta</td></tr>
+<tr><td>RF-006</td><td>Normativa Tributaria</td><td>Aplicar tasas IGV y renta vigentes según SUNAT.</td><td>Alta</td></tr>
+<tr><td>RF-007</td><td>Reportes Financieros</td><td>Generar balance general y estado de resultados.</td><td>Media</td></tr>
+<tr><td>RF-008</td><td>Autenticación</td><td>Login con credenciales y control de acceso por roles.</td><td>Alta</td></tr>
+</table>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 11</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANEXO 2 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Anexo 2: Hoja de Diseño Técnico</h1>
+<p><strong>Proyecto:</strong> Sistema ERP – Módulo de Gestión Financiera y Contable &nbsp;
+<strong>Tecnologías:</strong> C#, PostgreSQL, PDO &nbsp;
+<strong>Metodología:</strong> Ágil – Scrum &nbsp;
+<strong>Versión:</strong> 1.0 &nbsp;
+<strong>Autor:</strong> Equipo de desarrollo – UNAJ &nbsp;
+<strong>Fecha:</strong> Mayo 2026</p>
+
+<p><strong>1. Introducción</strong></p>
+<p>Este documento describe el diseño técnico del módulo, incluyendo arquitectura, componentes y
+diagramas de interacción. El objetivo es garantizar una implementación modular, escalable y
+mantenible que cumpla los requisitos del negocio y la normativa SUNAT.</p>
+
+<p><strong>2. Arquitectura del Sistema</strong></p>
+<ul>
+<li><strong>Capa de Presentación (UI):</strong>
+  <ul><li>Interfaz gráfica en C# (Windows Forms / WPF).</li>
+  <li>Formularios: gestión de empleados, registro contable, visualización de reportes.</li></ul>
+</li>
+<li><strong>Capa de Lógica de Negocio:</strong>
+  <ul><li>Módulo Planillas: cálculo automático de sueldos, AFP, ONP, CTS.</li>
+  <li>Módulo Contable SUNAT: aplicación de normativa y generación de libros.</li>
+  <li>Módulo Reportes: generación de balances y estados financieros.</li></ul>
+</li>
+<li><strong>Capa de Datos:</strong>
+  <ul><li>Base de datos PostgreSQL.</li>
+  <li>Tablas: Empleados, Planillas, DetallePlanilla, Comprobantes, LibrosContables, Usuarios.</li>
+  <li>Procedimientos almacenados PL/pgSQL para cálculo de planillas y reportes.</li></ul>
+</li>
+</ul>
+
+<p><strong>3. Componentes Principales</strong></p>
+<ul>
+<li><strong>Componente Empleado:</strong> gestiona el registro y consulta de datos del personal activo.</li>
+<li><strong>Componente Planilla:</strong> ejecuta el cálculo automático de sueldos y descuentos con PL/pgSQL.</li>
+<li><strong>Componente ContabilidadSUNAT:</strong> administra comprobantes y genera libros contables.</li>
+<li><strong>Componente Reporte:</strong> genera y exporta reportes financieros en PDF y Excel.</li>
+<li><strong>Componente BaseDatos:</strong> gestiona la conexión segura y consultas a PostgreSQL mediante PDO.</li>
+<li><strong>Componente Interfaz:</strong> presenta formularios, opciones y resultados al usuario final.</li>
+</ul>
+
+<p><strong>4. Diagrama de Interacción (Secuencia)</strong></p>
+<p><strong>Escenario: Generación del Libro de Ventas Mensual</strong></p>
+<ol class="indent">
+<li>Contador selecciona el período en la interfaz de gestión contable.</li>
+<li>Interfaz solicita al módulo ContabilidadSUNAT la generación del Libro de Ventas.</li>
+<li>ContabilidadSUNAT consulta comprobantes de venta del período en BaseDatos.</li>
+<li>BaseDatos retorna comprobantes con montos e IGV.</li>
+<li>ContabilidadSUNAT valida los comprobantes contra la normativa SUNAT.</li>
+<li>ContabilidadSUNAT estructura el Libro de Ventas y lo guarda en BaseDatos.</li>
+<li>Interfaz muestra el Libro de Ventas y ofrece exportación al Contador.</li>
+</ol>
+
+<p><strong>5. Consideraciones Técnicas</strong></p>
+<ul>
+<li><strong>Lenguaje:</strong> C# (.NET Core).</li>
+<li><strong>Integración PostgreSQL:</strong> acceso mediante PDO con SSL y procedimientos almacenados PL/pgSQL.</li>
+<li><strong>Normativa SUNAT:</strong> tablas de configuración con tasas IGV, renta y formatos de libros electrónicos.</li>
+<li><strong>Patrones de diseño:</strong> MVC, Singleton (conexión BD), Repository (abstracción de datos).</li>
+</ul>
+
+<p><strong>6. Criterios de Aceptación</strong></p>
+<ul>
+<li>La arquitectura debe permitir agregar nuevos módulos sin modificar la lógica del módulo financiero.</li>
+<li>Cada operación contable debe registrarse con trazabilidad completa (usuario, fecha, comprobante, resultado).</li>
+<li>El Libro de Compras y Ventas debe cumplir el formato vigente SUNAT para libros electrónicos.</li>
+<li>El cálculo de planillas debe ser verificable con tolerancia de ± S/ 0.01.</li>
+</ul>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 12</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANEXO 3 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Anexo 3: Identificación de Requisitos Funcionales</h1>
+<br>
+<p><strong>Instrumento 1: Identificación de Requisitos Funcionales</strong></p>
+<p><strong>Contexto del sistema</strong></p>
+<ul>
+<li>Nombre del sistema: SISTEMA ERP – MÓDULO DE GESTIÓN FINANCIERA Y CONTABLE (C# – PostgreSQL – PDO – PL/pgSQL)</li>
+<li>Breve descripción: Módulo ERP para gestión automatizada de planillas de personal y contabilidad SUNAT.</li>
+</ul>
+
+<p><strong>Pasos de trabajo</strong></p>
+<ol>
+<li><strong>Identificar actores principales</strong>
+  <ul><li>¿Quiénes usarán el sistema? → Administrador RRHH, Contador, Gerente Financiero, Administrador del Sistema.</li>
+  <li>¿Qué roles tienen? → RRHH gestiona empleados y planillas; Contador gestiona comprobantes y libros; Gerente visualiza reportes.</li></ul>
+</li>
+<li><strong>Definir funciones esperadas</strong>
+  <ul><li>¿Qué tareas debe permitir? → Registrar empleados, calcular planillas, registrar comprobantes, generar libros SUNAT.</li>
+  <li>¿Qué entradas/salidas? → Entrada: datos de empleados y comprobantes. Salida: planillas PDF, libros contables, balances.</li></ul>
+</li>
+<li><strong>Redactar requisitos funcionales</strong>
+  <ul><li>Formato: <em>"El sistema debe permitir [acción] para [actor] con el fin de [objetivo]."</em></li></ul>
+</li>
+</ol>
+
+<p><strong>Tabla de registro</strong></p>
+<table>
+<tr><th>Nº</th><th>Actor</th><th>Acción esperada</th><th>Requisito funcional redactado</th></tr>
+<tr><td>1</td><td>Administrador RRHH</td><td>Registrar datos de empleados</td><td>El sistema debe permitir registrar, editar y consultar datos del personal para el Administrador RRHH con el fin de mantener actualizada la nómina.</td></tr>
+<tr><td>2</td><td>Administrador RRHH</td><td>Calcular planilla mensual</td><td>El sistema debe permitir calcular automáticamente sueldos, AFP y ONP para el Administrador RRHH con el fin de generar la planilla mensual precisa.</td></tr>
+<tr><td>3</td><td>Administrador RRHH</td><td>Generar reporte de pago</td><td>El sistema debe permitir generar boletas de pago en PDF para el Administrador RRHH con el fin de documentar los pagos del personal.</td></tr>
+<tr><td>4</td><td>Contador</td><td>Registrar comprobantes</td><td>El sistema debe permitir registrar comprobantes de compra y venta para el Contador con el fin de mantener el registro contable actualizado.</td></tr>
+<tr><td>5</td><td>Contador</td><td>Generar libros SUNAT</td><td>El sistema debe permitir generar el Libro de Compras y Ventas para el Contador con el fin de cumplir las obligaciones tributarias ante la SUNAT.</td></tr>
+<tr><td>6</td><td>Gerente Financiero</td><td>Visualizar reportes</td><td>El sistema debe permitir generar balance general y estado de resultados para el Gerente con el fin de apoyar la toma de decisiones.</td></tr>
+<tr><td>7</td><td>Administrador Sistema</td><td>Gestionar accesos</td><td>El sistema debe permitir crear y modificar cuentas con roles para el Administrador con el fin de controlar el acceso al sistema.</td></tr>
+</table>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 13</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANEXO 4 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Anexo 4: Definición de Requisitos No Funcionales</h1>
+<br>
+<p><strong>Instrumento 2: Definición de Requisitos No Funcionales</strong></p>
+<p><strong>Contexto del sistema</strong></p>
+<ul>
+<li>Nombre del sistema: SISTEMA ERP – MÓDULO DE GESTIÓN FINANCIERA Y CONTABLE (T. FORM 1 280×720)</li>
+<li>Breve descripción: Sistema de escritorio en C# para gestión de planillas y contabilidad SUNAT.</li>
+</ul>
+
+<p><strong>Categorías sugeridas</strong></p>
+<ol>
+<li><strong>Rendimiento</strong> (tiempo de respuesta, capacidad de usuarios concurrentes).</li>
+<li><strong>Seguridad</strong> (autenticación, cifrado, control de acceso).</li>
+<li><strong>Usabilidad</strong> (facilidad de uso, accesibilidad, interfaz amigable).</li>
+<li><strong>Compatibilidad</strong> (sistemas operativos, versiones de .NET).</li>
+<li><strong>Mantenibilidad</strong> (facilidad de actualización, documentación).</li>
+</ol>
+
+<p><strong>Pasos de trabajo</strong></p>
+<ol>
+<li>Seleccionar categorías relevantes para el sistema financiero.</li>
+<li>Definir criterios medibles (ejemplo: "cálculo de planilla &lt; 30 s para 100 empleados").</li>
+<li>Redactar: <em>"El sistema debe [característica] con un nivel de [criterio medible]."</em></li>
+</ol>
+
+<p><strong>Tabla de registro</strong></p>
+<table>
+<tr><th>Nº</th><th>Categoría</th><th>Criterio medible</th><th>Requisito no funcional redactado</th></tr>
+<tr><td>1</td><td>Rendimiento</td><td>Planilla ≤ 30 s / 100 empleados</td><td>El sistema debe calcular la planilla de 100 empleados con un nivel de respuesta máximo de 30 segundos.</td></tr>
+<tr><td>2</td><td>Seguridad</td><td>Cifrado AES-256, roles de acceso</td><td>El sistema debe proteger credenciales y datos financieros con un nivel de cifrado AES-256 y control por roles.</td></tr>
+<tr><td>3</td><td>Usabilidad</td><td>Tareas frecuentes en ≤ 3 clics</td><td>La interfaz debe ser intuitiva con un nivel de usabilidad que permita completar tareas frecuentes en máximo 3 interacciones.</td></tr>
+<tr><td>4</td><td>Compatibilidad</td><td>Windows 10+, .NET 4.8/.NET Core</td><td>El sistema debe operar en Windows 10 y superiores con un nivel de compatibilidad que incluya .NET Framework 4.8.</td></tr>
+<tr><td>5</td><td>Mantenibilidad</td><td>Módulos independientes y documentados</td><td>La arquitectura debe ser modular con un nivel de mantenibilidad que permita actualizar un módulo sin afectar los demás.</td></tr>
+</table>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 14</span>
+</div>
+<div class="page-break"></div>
+
+<!-- ══════════════ ANEXO 5 ══════════════ -->
+<div class="page-header">
+<strong>UNIVERSIDAD NACIONAL DE JULIACA</strong><br>
+FACULTAD CIENCIAS DE LA INGENIERÍA<br>
+ESCUELA PROFESIONAL  INGENIERÍA DE SOFTWARE Y SISTEMAS
+</div>
+
+<h1>Anexo 5: Documento con visión del producto</h1>
+<br>
+<p>En esta sección se detalla el funcionamiento del aplicativo mediante imágenes y capturas de
+pantalla del Sistema ERP – Módulo de Gestión Financiera y Contable, incluyendo los principales
+formularios y flujos de trabajo.</p>
+<p>[Nota: Las capturas de pantalla y mockups de la interfaz serán incorporados durante el desarrollo
+del Sprint 1. Para el Sprint 0 se presentan las descripciones de los wireframes de baja fidelidad
+de los módulos principales.]</p>
+
+<p><strong style="color:#2E74B5;">Módulo de Planillas – Wireframes:</strong></p>
+<ul>
+<li>Formulario de registro de empleados: nombre, cargo, DNI, salario base, AFP/ONP, fecha de ingreso.</li>
+<li>Pantalla de cálculo de planilla con tabla de resultados por empleado (bruto, descuentos, neto).</li>
+<li>Vista de reporte de pago con totales y opción de exportación a PDF.</li>
+</ul>
+
+<p><strong style="color:#2E74B5;">Módulo Contable SUNAT – Wireframes:</strong></p>
+<ul>
+<li>Formulario de registro de comprobantes con validación de RUC y cálculo automático de IGV.</li>
+<li>Vista del Libro de Compras con filtro por período, totales de base imponible e IGV.</li>
+<li>Vista del Libro de Ventas con validación de formato SUNAT.</li>
+<li>Panel de reportes financieros: balance general y estado de resultados por período.</li>
+</ul>
+
+<div class="page-footer">
+<span>CURSO: TALLER DE PROCESOS ERP/ ERP PROCESS WORKSHOP<br>DOCENTE: M.SC. JUAN CARLOS PINTO L.</span>
+<span>P á g i n a &nbsp; 15</span>
+</div>
+
+</body></html>

@@ -1,0 +1,156 @@
+---
+title: ""
+format:
+  pdf:
+    documentclass: article
+    geometry: "margin=2cm, a4paper"
+    fontsize: 11pt
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{array}
+        \usepackage{xcolor}
+        \usepackage{colortbl}
+        \usepackage{tabularx}
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \rhead{}
+        \lhead{}
+        \cfoot{}
+        \renewcommand{\headrulewidth}{0pt}
+---
+
+\thispagestyle{empty}
+
+\begin{center}
+\textbf{UNIVERSIDAD NACIONAL DE JULIACA}
+
+Asignatura: Seminario Tesis II
+
+Tema: Reproductibilidad (Actividad en clase)
+
+Profa. Dra. (c) Liz Maribel Huancapaza Hilasaca
+
+Fecha: 02/06/2026
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\Large\textbf{Cuadro Resumen de Variables (VI y VD)}
+\end{center}
+
+\begin{center}
+\textbf{Tesis:} Modelo predictivo basado en deep learning para anticipar la saturación de camas UCI en el Perú
+\end{center}
+
+\vspace{0.5cm}
+
+\small
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{2.5cm}|p{3.5cm}|}
+\hline
+\textbf{Tipo de Variable} & \textbf{Nombre de la Variable} & \textbf{Definición Conceptual} & \textbf{Dimensiones} & \textbf{Indicadores Clave (Métricas)} \\
+\hline
+\endhead
+
+Variable Independiente (VI) & 
+Modelo de Deep Learning & 
+Arquitectura de red neuronal recurrente profunda capaz de aprender patrones temporales complejos en series de tiempo de ocupación hospitalaria para generar pronósticos de saturación de camas UCI. & 
+1. Eficiencia Predictiva
+
+\vspace{0.3cm}
+
+2. Eficiencia Computacional
+
+\vspace{0.3cm}
+
+3. Robustez del Modelo & 
+* RMSE (Root Mean Squared Error).
+
+* MAE (Mean Absolute Error).
+
+* MAPE (Mean Absolute Percentage Error).
+
+* R² (Coeficiente de determinación).
+
+\vspace{0.2cm}
+
+* Tiempo de entrenamiento (minutos).
+
+* Tiempo de inferencia (segundos).
+
+* Tamaño del modelo (MB).
+
+\vspace{0.2cm}
+
+* Estabilidad en validación cruzada.
+
+* Generalización entre regiones. \\
+\hline
+
+Variable Dependiente (VD) & 
+Saturación de Camas UCI & 
+Nivel de ocupación de camas de Unidad de Cuidados Intensivos (UCI) en establecimientos de salud del Perú, expresado como porcentaje de utilización respecto a la capacidad instalada, que determina la disponibilidad de atención crítica para pacientes. & 
+1. D. Temporal (Tendencia)
+
+\vspace{0.3cm}
+
+2. D. Geográfica (Regional)
+
+\vspace{0.3cm}
+
+3. D. Operacional (Capacidad) & 
+* Tasa de ocupación UCI diaria (\%).
+
+* Número de camas UCI ocupadas.
+
+* Número de camas UCI disponibles.
+
+* Variación semanal de ocupación.
+
+\vspace{0.2cm}
+
+* Ocupación UCI por región (25 regiones).
+
+* Distribución urbano/rural.
+
+* Concentración en Lima vs. provincias.
+
+\vspace{0.2cm}
+
+* Capacidad instalada total (camas UCI).
+
+* Ratio camas UCI / 100,000 habitantes.
+
+* Días hasta saturación (>90\% ocupación).
+
+* Tiempo promedio de estancia UCI. \\
+\hline
+\end{longtable}
+
+\vspace{0.5cm}
+
+\textbf{Nota Metodológica:} En este diseño experimental, la VI representa la causa (el modelo de deep learning que se entrena y optimiza con datos históricos de SUSALUD), mientras que la VD representa el efecto (el nivel de saturación de camas UCI que se busca anticipar con 7 y 14 días de antelación). El modelo utiliza arquitecturas LSTM, BiLSTM y Transformer, comparadas con métodos clásicos (ARIMA, Prophet) sobre el registro F500.2 de SUSALUD que contiene 329,660 registros de 25 regiones durante 582 días. La anticipación de saturación UCI permite a los gestores hospitalarios y autoridades de salud tomar decisiones preventivas para redistribuir recursos, activar protocolos de emergencia y evitar el colapso del sistema de salud crítica, especialmente relevante en contextos de crisis sanitarias como la pandemia COVID-19 que evidenció la fragilidad del sistema hospitalario peruano.
+
+\vspace{0.3cm}
+
+\textbf{Fuente de datos:} Registro F500.2 - Reporte de Disponibilidad de Camas Hospitalarias, SUSALUD (Superintendencia Nacional de Salud), Perú. Periodo: marzo 2020 - septiembre 2021.
+
+\vspace{0.3cm}
+
+\textbf{Horizonte de predicción:} 7 días y 14 días.
+
+\vspace{0.3cm}
+
+\textbf{Arquitecturas evaluadas:} LSTM (Long Short-Term Memory), BiLSTM (Bidirectional LSTM), Transformer, ARIMA (baseline estadístico), Prophet (baseline ML).
+
+\vspace{0.3cm}
+
+\textbf{Métricas de evaluación:} RMSE, MAE, MAPE, R² por región y a nivel nacional.
+
+\vspace{0.3cm}
+
+\textbf{Aplicación práctica:} Sistema de alerta temprana para gestión hospitalaria y toma de decisiones en salud pública.

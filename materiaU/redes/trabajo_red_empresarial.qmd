@@ -1,0 +1,2416 @@
+---
+title: "Diseño de Red Empresarial - Hotel Turístico Puno"
+subtitle: "Trabajo Integrador de Unidad - Redes II"
+author: 
+  - "Jhon Alex Morales Apaza"
+  - "Elias Ronald Ticona Callata"
+  - "Luis Fabrizio Camasita Gomez"
+date: "Junio 2026"
+institution: "Universidad Nacional de Juliaca"
+department: "Escuela Profesional de Ingeniería de Software y Sistemas"
+course: "Redes II - 8.° Semestre"
+instructor: "Leibnihtz Abrahan Ayamamani Choque"
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=2.5cm
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    colorlinks: true
+    fontsize: 11pt
+  docx:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+lang: es
+---
+
+\newpage
+
+# Introducción
+
+El presente documento técnico constituye el trabajo integrador de la asignatura de Redes II correspondiente al octavo semestre de la carrera de Ingeniería de Software y Sistemas de la Universidad Nacional de Juliaca (UNAJ). El proyecto aborda el diseño integral de una infraestructura de red empresarial para el Hotel Turístico Lago Titicaca S.A.C., aplicando los conceptos fundamentales de arquitectura de redes avanzadas, protocolos de conmutación y enrutamiento, seguridad perimetral y tecnologías WAN.
+
+El diseño propuesto se fundamenta en el modelo jerárquico de tres capas de Cisco (Acceso, Distribución y Core), implementando tecnologías de Capa 2 como IEEE 802.1Q (Trunking), Rapid Spanning-Tree Protocol (RSTP) para alta disponibilidad, y tecnologías de Capa 3 como enrutamiento Inter-VLAN mediante Switch Virtual Interfaces (SVI) y el protocolo de enrutamiento dinámico OSPF (Open Shortest Path First). Adicionalmente, se contempla la conectividad WAN mediante redes MPLS y la implementación de túneles VPN IPsec para garantizar la seguridad de las comunicaciones entre sedes.
+
+Este informe técnico está alineado con los indicadores de logro establecidos en el sílabo del curso, específicamente en las competencias relacionadas con la configuración y administración de infraestructuras de red cableadas e inalámbricas, aplicando redundancia de Capa 2, enrutamiento estático y dinámico, y tecnologías WAN para garantizar conectividad interconectada en escenarios empresariales.
+
+# Descripción de la Organización
+
+## Información General
+
+**Nombre:** Hotel Turístico Lago Titicaca S.A.C.
+
+**Rubro:** Hotelería y Turismo
+
+**Ubicación:** Región Puno, Perú
+
+- **Sede Principal:** Jr. Lima 342, Puno (Hotel principal - 5 pisos)
+- **Sede Secundaria:** Av. Costanera 156, Puno (Restaurante y centro de eventos)
+- **Sucursal:** Comunidad de Llachón, Capachica (Lodge turístico)
+
+**Cantidad de usuarios:** Aproximadamente 85 usuarios permanentes
+
+- Sede Principal: 50 usuarios
+- Sede Secundaria: 20 usuarios  
+- Sucursal Llachón: 15 usuarios
+
+**Servicios principales:**
+
+- Hospedaje (80 habitaciones en total)
+- Restaurante y bar
+- Centro de eventos y conferencias
+- Tours turísticos
+- Spa y recreación
+- Reservas online
+
+## Contexto del Negocio
+
+El Hotel Turístico Lago Titicaca es una empresa mediana del sector hotelero que opera en la región Puno desde hace 15 años. Actualmente enfrenta desafíos tecnológicos debido al crecimiento de sus operaciones y la necesidad de brindar servicios digitales modernos tanto a huéspedes como a personal administrativo.
+
+La empresa cuenta con tres ubicaciones físicas que requieren estar interconectadas para compartir información en tiempo real sobre reservas, inventarios, contabilidad y servicios al cliente. Esta necesidad de interconexión justifica la implementación de tecnologías WAN avanzadas como MPLS y VPN IPsec.
+
+# Necesidades de Red
+
+## Servicios de Red Requeridos
+
+### Internet Corporativo
+- Acceso a internet para operaciones administrativas
+- Conexión para sistema de reservas online
+- Acceso a plataformas de agencias de viaje (Booking, Expedia, etc.)
+- Correo electrónico corporativo
+
+### WiFi Segmentado
+- **WiFi Administrativo:** Para personal del hotel (oficinas, recepción, gerencia)
+- **WiFi Huéspedes:** Red de invitados con portal cautivo para clientes del hotel
+- **WiFi Operaciones:** Para tablets de servicio al cuarto y puntos de venta móviles
+
+### Sistema de Cámaras IP (CCTV)
+- Vigilancia en áreas comunes (lobby, pasillos, estacionamiento)
+- Cámaras en áreas de caja y almacén
+- Monitoreo centralizado desde seguridad
+- Grabación de video por 30 días
+
+### Telefonía IP (VoIP)
+- Extensiones para todas las áreas administrativas
+- Teléfonos en habitaciones
+- Sistema de llamadas internas
+- Integración con sistema de gestión hotelera (PMS)
+
+### Servidores Internos
+- **Servidor PMS (Property Management System):** Sistema de gestión hotelera
+- **Servidor de archivos:** Documentos compartidos, políticas, manuales
+- **Servidor de contabilidad:** Sistema ERP/contable
+- **Servidor de respaldos:** Backup centralizado
+- **Servidor web local:** Intranet corporativa
+
+### Red de Gestión
+- VLAN dedicada para administración de equipos de red
+- Acceso seguro a switches, routers, APs y cámaras
+- Monitoreo centralizado (SNMP, Syslog)
+
+### Impresoras en Red
+- Impresoras multifuncionales en áreas administrativas
+- Impresoras de tickets en recepción y restaurante
+- Impresoras de facturas
+
+### Conexión entre Sedes (WAN)
+- Enlace principal Puno - Llachón vía VPN sobre Internet
+- Sincronización de datos entre sedes
+- Acceso remoto para personal autorizado
+- Respaldo de información centralizado
+
+### Servicios Adicionales
+- Sistema de control de acceso (puertas electrónicas)
+- Sistema de punto de venta (POS) en restaurante y bar
+- Sistema de gestión de energía (domótica básica)
+
+## Problemas Actuales
+
+1. **Conectividad limitada:** Ancho de banda insuficiente (10 Mbps compartido)
+2. **Red no segmentada:** Todos los dispositivos en la misma red
+3. **Sin redundancia:** Caída del enlace principal deja sin servicio
+4. **WiFi deficiente:** Cobertura limitada y quejas de huéspedes
+5. **Sin monitoreo:** No hay visibilidad del estado de la red
+6. **Seguridad básica:** Sin firewall robusto ni políticas de seguridad
+
+\newpage
+
+# Diseño Lógico de Red
+
+## Arquitectura Propuesta
+
+La arquitectura de red propuesta sigue el modelo jerárquico de tres capas adaptado a las necesidades del hotel, implementando las mejores prácticas de diseño de redes empresariales según las recomendaciones de Cisco Systems.
+
+### Capa de Core/Distribución
+- Switch L3 central que maneja el routing inter-VLAN
+- Ubicado en el cuarto de telecomunicaciones principal
+- Conexión a firewall/router de borde
+- Redundancia mediante stacking o HSRP
+
+### Capa de Acceso
+- Switches L2 en cada piso/área
+- Conexión mediante enlaces trunk al core
+- PoE para APs, cámaras y teléfonos IP
+- Distribución por áreas funcionales
+
+### Perímetro/Borde
+- Firewall de nueva generación (NGFW)
+- Router de borde con doble ISP (redundancia)
+- DMZ para servicios públicos
+- VPN site-to-site para sucursal
+
+## Topología de Red
+
+```
+Internet (ISP1 - Principal)
+         |
+Internet (ISP2 - Respaldo)
+         |
+    [Firewall NGFW]
+         |
+    [Switch Core L3] ---- [Servidores DMZ]
+         |
+    +---------+---------+---------+
+    |         |         |         |
+[SW Piso 1] [SW Piso 2] [SW Admin] [SW Operaciones]
+    |         |         |         |
+  Usuarios  Usuarios  Oficinas  Cámaras/VoIP
+   + APs     + APs    + APs     + POS
+```
+
+### Conexión WAN a Sucursal Llachón
+
+```
+[Sede Principal Puno]
+         |
+    VPN IPSec sobre Internet / MPLS L3VPN
+         |
+[Sucursal Llachón]
+```
+
+## Diagrama Detallado
+
+El diagrama completo se encuentra en el archivo `diagrama_red_hotel.xml` para draw.io, que incluye:
+
+- Conexión a Internet con doble ISP
+- Firewall con zonas de seguridad
+- Switch core con VLANs configuradas
+- Switches de acceso por área
+- Puntos de acceso WiFi
+- Servidores en red interna
+- Cámaras IP
+- Teléfonos IP
+- Conexión VPN a sucursal
+
+\newpage
+
+# Plan de VLANs y Direccionamiento IP
+
+## Esquema de VLANs
+
+| VLAN | Nombre | Subred | Gateway | Uso |
+|------|--------|--------|---------|-----|
+| 10 | Administración | 10.20.10.0/24 | 10.20.10.1 | PCs administrativos, gerencia |
+| 20 | Recepción | 10.20.20.0/24 | 10.20.20.1 | Recepción, front desk, check-in |
+| 30 | Operaciones | 10.20.30.0/24 | 10.20.30.1 | Housekeeping, mantenimiento |
+| 40 | Servidores | 10.20.40.0/24 | 10.20.40.1 | Servidores internos (PMS, archivos, ERP) |
+| 50 | VoIP | 10.20.50.0/24 | 10.20.50.1 | Teléfonos IP, centralita |
+| 60 | Cámaras | 10.20.60.0/24 | 10.20.60.1 | Sistema CCTV |
+| 70 | WiFi-Corporativo | 10.20.70.0/23 | 10.20.70.1 | WiFi para empleados |
+| 80 | WiFi-Huéspedes | 10.20.80.0/22 | 10.20.80.1 | WiFi para clientes (aislado) |
+| 90 | POS | 10.20.90.0/24 | 10.20.90.1 | Puntos de venta, restaurante |
+| 99 | Gestión | 10.20.99.0/24 | 10.20.99.1 | Switches, routers, APs (management) |
+| 100 | DMZ | 192.168.100.0/24 | 192.168.100.1 | Servidor web público, portal reservas |
+
+## Justificación de Segmentación
+
+### Seguridad
+- **VLAN 80 (WiFi-Huéspedes):** Completamente aislada del resto de la red corporativa, solo acceso a Internet
+- **VLAN 60 (Cámaras):** Separada para evitar que comprometan otros sistemas
+- **VLAN 99 (Gestión):** Acceso restringido solo a personal de TI
+- **VLAN 100 (DMZ):** Zona desmilitarizada para servicios públicos
+
+### Calidad de Servicio (QoS)
+- **VLAN 50 (VoIP):** Prioridad alta para garantizar calidad de llamadas
+- **VLAN 60 (Cámaras):** Ancho de banda reservado para streaming de video
+
+### Organización
+- Separación por función de negocio facilita troubleshooting
+- Políticas de seguridad específicas por VLAN
+- Facilita el crecimiento y escalabilidad
+
+## Direccionamiento Detallado
+
+### VLAN 10 - Administración (10.20.10.0/24)
+- Gateway: 10.20.10.1
+- Rango DHCP: 10.20.10.100 - 10.20.10.200
+- IPs estáticas: 10.20.10.10 - 10.20.10.50 (gerencia, contabilidad)
+- Hosts disponibles: 254
+
+### VLAN 40 - Servidores (10.20.40.0/24)
+- Gateway: 10.20.40.1
+- Servidor PMS: 10.20.40.10
+- Servidor Archivos: 10.20.40.11
+- Servidor ERP: 10.20.40.12
+- Servidor Backup: 10.20.40.13
+- Servidor Intranet: 10.20.40.14
+- Servidor DHCP: 10.20.40.15
+- Servidor DNS: 10.20.40.16
+
+### VLAN 50 - VoIP (10.20.50.0/24)
+- Gateway: 10.20.50.1
+- Centralita IP-PBX: 10.20.50.10
+- Rango teléfonos: 10.20.50.100 - 10.20.50.200
+
+### VLAN 80 - WiFi Huéspedes (10.20.80.0/22)
+- Gateway: 10.20.80.1
+- Rango DHCP: 10.20.80.100 - 10.20.83.254
+- Hosts disponibles: 1022 (suficiente para alta ocupación)
+
+### VLAN 99 - Gestión (10.20.99.0/24)
+- Gateway: 10.20.99.1
+- Switch Core: 10.20.99.10
+- Switches acceso: 10.20.99.20-30
+- APs: 10.20.99.100-120
+- Firewall (management): 10.20.99.5
+
+### Sucursal Llachón
+- Red local: 10.20.110.0/24
+- Gateway: 10.20.110.1
+- VPN tunnel: 10.20.110.0/24 ↔ 10.20.0.0/16
+
+\newpage
+
+# Arquitectura de Capa 2: Switching LAN y Alta Disponibilidad
+
+Esta sección detalla la implementación de las tecnologías de Capa 2 (Enlace de Datos) del modelo OSI, fundamentales para garantizar la conectividad, segmentación y alta disponibilidad de la red LAN del hotel. Se abordan los protocolos IEEE 802.1Q para enlaces troncales y Rapid Spanning-Tree Protocol (RSTP) para la mitigación de bucles y convergencia rápida.
+
+## Configuración de Enlaces Troncales (IEEE 802.1Q)
+
+### Fundamentos del Protocolo IEEE 802.1Q
+
+El estándar IEEE 802.1Q, también conocido como "dot1q", define el mecanismo de etiquetado de tramas Ethernet para permitir que múltiples VLANs compartan un mismo enlace físico. Este proceso se denomina **trunking** y es esencial en arquitecturas de red empresariales donde los switches de acceso deben comunicarse con el switch de distribución/core transportando tráfico de múltiples VLANs.
+
+Cuando una trama Ethernet atraviesa un enlace trunk, el switch de origen inserta una etiqueta de 4 bytes (tag) en el encabezado de la trama, inmediatamente después de las direcciones MAC de origen y destino. Esta etiqueta contiene:
+
+- **TPID (Tag Protocol Identifier):** 2 bytes con valor 0x8100 que identifica la trama como etiquetada 802.1Q
+- **PCP (Priority Code Point):** 3 bits para Class of Service (CoS), valores 0-7
+- **DEI (Drop Eligible Indicator):** 1 bit para indicar elegibilidad de descarte
+- **VID (VLAN Identifier):** 12 bits que identifican la VLAN (valores 1-4094)
+
+### Diseño de Enlaces Trunk en el Hotel
+
+En la infraestructura del Hotel Lago Titicaca, los enlaces trunk conectan los switches de acceso L2 de cada piso con el Switch Multicapa L3 central (Core/Distribución). El diseño contempla:
+
+**Enlace Trunk Principal (Core ↔ Switches de Acceso):**
+
+- Protocolo de encapsulación: IEEE 802.1Q
+- VLANs permitidas: Según necesidad de cada switch de acceso
+- VLAN Nativa: VLAN 999 (no utilizada, por seguridad)
+- Modo DTP: Deshabilitado (configuración estática)
+
+### Configuración de Trunk en Switch Core L3 (Cisco Catalyst 9300)
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE ENLACES TRUNK - SWITCH CORE L3
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Configuración global de VLANs
+vlan 10
+ name ADMINISTRACION
+!
+vlan 20
+ name RECEPCION
+!
+vlan 30
+ name OPERACIONES
+!
+vlan 40
+ name SERVIDORES
+!
+vlan 50
+ name VOIP
+!
+vlan 60
+ name CAMARAS_CCTV
+!
+vlan 70
+ name WIFI_CORPORATIVO
+!
+vlan 80
+ name WIFI_HUESPEDES
+!
+vlan 90
+ name POS_RESTAURANTE
+!
+vlan 99
+ name GESTION_RED
+!
+vlan 100
+ name DMZ
+!
+vlan 999
+ name NATIVE_UNUSED
+!
+
+! Enlace Trunk hacia Switch de Acceso Piso 1 (Gi1/0/1)
+interface GigabitEthernet1/0/1
+ description TRUNK_TO_SW_PISO1
+ switchport mode trunk
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,50,70,80,99
+ switchport nonegotiate
+ spanning-tree portfast trunk
+ no shutdown
+!
+
+! Enlace Trunk hacia Switch de Acceso Piso 2 (Gi1/0/2)
+interface GigabitEthernet1/0/2
+ description TRUNK_TO_SW_PISO2
+ switchport mode trunk
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,50,70,80,99
+ switchport nonegotiate
+ spanning-tree portfast trunk
+ no shutdown
+!
+
+! Enlace Trunk hacia Switch de Acceso Administración (Gi1/0/3)
+interface GigabitEthernet1/0/3
+ description TRUNK_TO_SW_ADMIN
+ switchport mode trunk
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,40,50,90,99
+ switchport nonegotiate
+ spanning-tree portfast trunk
+ no shutdown
+!
+
+! Enlace Trunk hacia Switch de Operaciones/CCTV (Gi1/0/4)
+interface GigabitEthernet1/0/4
+ description TRUNK_TO_SW_OPERACIONES
+ switchport mode trunk
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,50,60,99
+ switchport nonegotiate
+ spanning-tree portfast trunk
+ no shutdown
+!
+```
+
+### Configuración de Trunk en Switch de Acceso L2 (Cisco Catalyst 2960-X)
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE SWITCH DE ACCESO - PISO 1
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Definición de VLANs locales
+vlan 10
+ name ADMINISTRACION
+!
+vlan 20
+ name RECEPCION
+!
+vlan 50
+ name VOIP
+!
+vlan 70
+ name WIFI_CORPORATIVO
+!
+vlan 80
+ name WIFI_HUESPEDES
+!
+vlan 99
+ name GESTION_RED
+!
+vlan 999
+ name NATIVE_UNUSED
+!
+
+! Enlace Trunk hacia Switch Core (Gi0/1)
+interface GigabitEthernet0/1
+ description UPLINK_TO_CORE_L3
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,50,70,80,99
+ switchport nonegotiate
+ no shutdown
+!
+
+! Puerto de Acceso para PC de Recepción (Fa0/1)
+interface FastEthernet0/1
+ description PC_RECEPCION_01
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+
+! Puerto de Acceso para Teléfono IP con PC (Fa0/2)
+interface FastEthernet0/2
+ description TELEFONO_IP_RECEPCION
+ switchport mode access
+ switchport access vlan 20
+ switchport voice vlan 50
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+
+! Puerto de Acceso para Access Point WiFi (Fa0/10)
+interface FastEthernet0/10
+ description AP_WIFI_PISO1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 70,80,99
+ spanning-tree portfast trunk
+ no shutdown
+!
+```
+
+### Justificación Técnica del Diseño de Trunking
+
+La implementación de enlaces trunk con IEEE 802.1Q en la red del hotel se justifica por las siguientes razones técnicas:
+
+1. **Eficiencia de Infraestructura:** Un único enlace físico transporta el tráfico de múltiples VLANs, reduciendo la cantidad de cables y puertos necesarios.
+
+2. **Escalabilidad:** Agregar nuevas VLANs solo requiere modificar la lista de VLANs permitidas en el trunk, sin necesidad de cableado adicional.
+
+3. **Seguridad de VLAN Nativa:** Se configura la VLAN 999 como nativa (no utilizada) para prevenir ataques de VLAN hopping mediante tramas sin etiquetar.
+
+4. **Control Granular:** El comando `switchport trunk allowed vlan` limita las VLANs que pueden atravesar cada trunk, aplicando el principio de mínimo privilegio.
+
+5. **Deshabilitación de DTP:** El comando `switchport nonegotiate` desactiva el Dynamic Trunking Protocol, previniendo la negociación automática de trunks que podría ser explotada por atacantes.
+
+## Mitigación de Bucles con Rapid Spanning-Tree Protocol (RSTP)
+
+### Fundamentos de Spanning Tree Protocol
+
+En redes conmutadas con topologías redundantes, existe el riesgo de formación de bucles de Capa 2 (broadcast storms) que pueden colapsar la red en segundos. El protocolo Spanning Tree (STP), definido originalmente en IEEE 802.1D, resuelve este problema creando una topología lógica libre de bucles mediante la elección de un Root Bridge y el bloqueo de puertos redundantes.
+
+Sin embargo, el STP tradicional (802.1D) presenta una convergencia lenta de 30-50 segundos ante cambios de topología, lo cual es inaceptable para servicios críticos como VoIP y videovigilancia del hotel.
+
+### Rapid Spanning-Tree Protocol (IEEE 802.1w)
+
+El estándar IEEE 802.1w, conocido como **Rapid Spanning-Tree Protocol (RSTP)**, mejora significativamente los tiempos de convergencia, reduciendo la recuperación ante fallos a menos de 2 segundos. Las mejoras clave de RSTP incluyen:
+
+| Característica | STP (802.1D) | RSTP (802.1w) |
+|----------------|--------------|---------------|
+| Tiempo de convergencia | 30-50 segundos | < 2 segundos |
+| Estados de puerto | 5 (Disabled, Blocking, Listening, Learning, Forwarding) | 3 (Discarding, Learning, Forwarding) |
+| Roles de puerto | Root, Designated, Blocked | Root, Designated, Alternate, Backup |
+| Mecanismo de convergencia | Timers | Propuesta/Acuerdo (Proposal/Agreement) |
+
+### Justificación del Uso de RSTP en el Hotel
+
+La implementación de RSTP en la red del Hotel Lago Titicaca se justifica por:
+
+1. **Servicios Críticos de Tiempo Real:** La telefonía IP (VoIP) y el sistema de videovigilancia (CCTV) requieren alta disponibilidad. Una interrupción de 30-50 segundos (STP tradicional) causaría pérdida de llamadas y gaps en la grabación de video.
+
+2. **Redundancia de Enlaces:** El diseño contempla enlaces redundantes entre el switch core y switches de acceso críticos. RSTP garantiza que estos enlaces de respaldo se activen en menos de 2 segundos ante una falla.
+
+3. **Experiencia del Huésped:** El WiFi de huéspedes debe mantener conectividad estable. RSTP minimiza las interrupciones perceptibles por los usuarios.
+
+4. **Compatibilidad:** RSTP es retrocompatible con STP tradicional, permitiendo la integración con equipos legacy si fuera necesario.
+
+### Configuración de RSTP en Switch Core L3
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE RAPID SPANNING-TREE PROTOCOL
+! Switch Core L3 - Hotel Turístico Lago Titicaca
+! ============================================
+
+! Habilitar Rapid-PVST+ (Per-VLAN Rapid Spanning Tree)
+spanning-tree mode rapid-pvst
+
+! Configurar el Switch Core como Root Bridge para todas las VLANs
+! Prioridad 4096 (menor = mayor prioridad, default es 32768)
+spanning-tree vlan 1-100 root primary
+
+! Alternativa: Configuración manual de prioridad
+spanning-tree vlan 10 priority 4096
+spanning-tree vlan 20 priority 4096
+spanning-tree vlan 30 priority 4096
+spanning-tree vlan 40 priority 4096
+spanning-tree vlan 50 priority 4096
+spanning-tree vlan 60 priority 4096
+spanning-tree vlan 70 priority 4096
+spanning-tree vlan 80 priority 4096
+spanning-tree vlan 90 priority 4096
+spanning-tree vlan 99 priority 4096
+
+! Configurar tiempos de Spanning Tree (opcional, valores por defecto son adecuados)
+spanning-tree vlan 1-100 hello-time 2
+spanning-tree vlan 1-100 forward-time 15
+spanning-tree vlan 1-100 max-age 20
+
+! Habilitar características de protección
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+
+! Configuración de UplinkFast y BackboneFast (integrados en RSTP)
+! Nota: En RSTP estos mecanismos están habilitados por defecto
+
+! Protección contra Root Bridge no autorizado
+spanning-tree guard root
+
+! Logging de cambios de topología
+spanning-tree logging
+!
+```
+
+### Configuración de RSTP en Switches de Acceso L2
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE RSTP - SWITCH DE ACCESO PISO 1
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Habilitar Rapid-PVST+
+spanning-tree mode rapid-pvst
+
+! Este switch NO debe ser Root Bridge (prioridad alta)
+spanning-tree vlan 1-100 priority 32768
+
+! Configuración de puertos de acceso con PortFast
+! PortFast permite transición inmediata a Forwarding para dispositivos finales
+interface range FastEthernet0/1-24
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+
+! Configuración de puertos trunk (uplinks al Core)
+interface GigabitEthernet0/1
+ description UPLINK_TO_CORE_PRIMARY
+ spanning-tree link-type point-to-point
+!
+
+interface GigabitEthernet0/2
+ description UPLINK_TO_CORE_SECONDARY
+ spanning-tree link-type point-to-point
+!
+
+! Protección contra loops en puertos de acceso
+interface range FastEthernet0/1-24
+ spanning-tree bpduguard enable
+ spanning-tree guard loop
+!
+```
+
+### Verificación del Estado de RSTP
+
+Para verificar el correcto funcionamiento de RSTP, se utilizan los siguientes comandos de diagnóstico:
+
+```cisco
+! Verificar el estado general de Spanning Tree
+show spanning-tree summary
+
+! Verificar Spanning Tree para una VLAN específica
+show spanning-tree vlan 10
+
+! Verificar el Root Bridge
+show spanning-tree root
+
+! Verificar el estado de los puertos
+show spanning-tree interface GigabitEthernet1/0/1 detail
+
+! Verificar inconsistencias
+show spanning-tree inconsistentports
+
+! Ejemplo de salida esperada para VLAN 10:
+! VLAN0010
+!   Spanning tree enabled protocol rstp
+!   Root ID    Priority    4106
+!              Address     0023.04ee.be01
+!              This bridge is the root
+!   Bridge ID  Priority    4106  (priority 4096 sys-id-ext 10)
+!              Address     0023.04ee.be01
+!   
+!   Interface        Role Sts Cost      Prio.Nbr Type
+!   ---------------- ---- --- --------- -------- ----------------
+!   Gi1/0/1          Desg FWD 4         128.1    P2p
+!   Gi1/0/2          Desg FWD 4         128.2    P2p
+```
+
+### Escenario de Convergencia RSTP
+
+Consideremos el siguiente escenario de falla y recuperación:
+
+1. **Estado Normal:** El enlace primario (Gi0/1) del Switch Piso 1 está en estado Forwarding, mientras que el enlace secundario (Gi0/2) está en estado Alternate (bloqueado pero listo para activarse).
+
+2. **Falla del Enlace Primario:** Se desconecta el cable del puerto Gi0/1.
+
+3. **Detección de Falla:** El switch detecta la pérdida de enlace inmediatamente (link-down).
+
+4. **Convergencia RSTP:** El puerto Gi0/2 (Alternate) transiciona a Forwarding en menos de 1 segundo mediante el mecanismo de Proposal/Agreement.
+
+5. **Recuperación del Servicio:** El tráfico de las VLANs se redirige por el enlace secundario sin pérdida significativa de paquetes.
+
+Este comportamiento garantiza que los servicios críticos del hotel (VoIP, CCTV, PMS) experimenten una interrupción mínima ante fallos de infraestructura.
+
+\newpage
+
+# Estrategia de Enrutamiento de Capa 3
+
+Esta sección detalla la implementación de las tecnologías de Capa 3 (Red) del modelo OSI, incluyendo el enrutamiento Inter-VLAN mediante Switch Virtual Interfaces (SVI), el protocolo de enrutamiento dinámico OSPF y la configuración de rutas por defecto para el acceso a Internet.
+
+## Switches Multicapa L3: Enrutamiento Inter-VLAN
+
+### Rol del Switch L3 como Core/Distribución
+
+En la arquitectura de red del Hotel Lago Titicaca, el Switch Multicapa L3 (Cisco Catalyst 9300) cumple el rol de **Core/Distribución**, siendo el punto central de enrutamiento para todas las VLANs de la organización. Este enfoque, conocido como **"Collapsed Core"**, es apropiado para redes medianas donde un único dispositivo puede manejar tanto las funciones de distribución como de core.
+
+El Switch L3 realiza el **enrutamiento Inter-VLAN** mediante **Switch Virtual Interfaces (SVI)**, que son interfaces lógicas asociadas a cada VLAN. Cada SVI actúa como el gateway predeterminado para los dispositivos de su VLAN correspondiente, permitiendo la comunicación entre diferentes segmentos de red sin necesidad de un router externo.
+
+### Ventajas del Enrutamiento Inter-VLAN en Switch L3
+
+1. **Alto Rendimiento:** El enrutamiento se realiza en hardware (ASICs), alcanzando velocidades de wire-speed sin la latencia de un router tradicional.
+
+2. **Menor Latencia:** Los paquetes entre VLANs se enrutan internamente en el switch, sin necesidad de atravesar enlaces externos.
+
+3. **Simplicidad de Diseño:** Un único dispositivo maneja switching y routing, reduciendo la complejidad de la topología.
+
+4. **Escalabilidad:** Se pueden agregar nuevas VLANs simplemente creando nuevas SVIs.
+
+5. **Costo-Efectividad:** Elimina la necesidad de routers dedicados para el enrutamiento Inter-VLAN.
+
+### Configuración de SVIs para Enrutamiento Inter-VLAN
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE ENRUTAMIENTO INTER-VLAN
+! Switch Core L3 - Hotel Turístico Lago Titicaca
+! ============================================
+
+! Habilitar el enrutamiento IP en el switch
+ip routing
+
+! Habilitar CEF (Cisco Express Forwarding) para enrutamiento de alto rendimiento
+ip cef
+
+! ============================================
+! CONFIGURACIÓN DE SWITCH VIRTUAL INTERFACES (SVI)
+! ============================================
+
+! SVI para VLAN 10 - Administración
+interface Vlan10
+ description GATEWAY_VLAN_ADMINISTRACION
+ ip address 10.20.10.1 255.255.255.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 20 - Recepción
+interface Vlan20
+ description GATEWAY_VLAN_RECEPCION
+ ip address 10.20.20.1 255.255.255.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 30 - Operaciones
+interface Vlan30
+ description GATEWAY_VLAN_OPERACIONES
+ ip address 10.20.30.1 255.255.255.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 40 - Servidores
+interface Vlan40
+ description GATEWAY_VLAN_SERVIDORES
+ ip address 10.20.40.1 255.255.255.0
+ no shutdown
+!
+
+! SVI para VLAN 50 - VoIP (con QoS)
+interface Vlan50
+ description GATEWAY_VLAN_VOIP
+ ip address 10.20.50.1 255.255.255.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 60 - Cámaras CCTV
+interface Vlan60
+ description GATEWAY_VLAN_CCTV
+ ip address 10.20.60.1 255.255.255.0
+ no shutdown
+!
+
+! SVI para VLAN 70 - WiFi Corporativo
+interface Vlan70
+ description GATEWAY_VLAN_WIFI_CORP
+ ip address 10.20.70.1 255.255.254.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 80 - WiFi Huéspedes
+interface Vlan80
+ description GATEWAY_VLAN_WIFI_HUESPEDES
+ ip address 10.20.80.1 255.255.252.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 90 - POS Restaurante
+interface Vlan90
+ description GATEWAY_VLAN_POS
+ ip address 10.20.90.1 255.255.255.0
+ ip helper-address 10.20.40.15
+ no shutdown
+!
+
+! SVI para VLAN 99 - Gestión de Red
+interface Vlan99
+ description GATEWAY_VLAN_GESTION
+ ip address 10.20.99.1 255.255.255.0
+ no shutdown
+!
+
+! SVI para VLAN 100 - DMZ
+interface Vlan100
+ description GATEWAY_VLAN_DMZ
+ ip address 192.168.100.1 255.255.255.0
+ no shutdown
+!
+
+! ============================================
+! INTERFAZ DE CONEXIÓN AL FIREWALL
+! ============================================
+
+! Puerto routed (L3) hacia el Firewall
+interface GigabitEthernet1/0/24
+ description LINK_TO_FIREWALL_FORTIGATE
+ no switchport
+ ip address 10.20.254.2 255.255.255.252
+ no shutdown
+!
+```
+
+### Configuración de DHCP Relay (IP Helper)
+
+El comando `ip helper-address` en cada SVI permite que las solicitudes DHCP Broadcast de los clientes sean reenviadas como Unicast al servidor DHCP centralizado (10.20.40.15), habilitando la asignación dinámica de direcciones IP en todas las VLANs.
+
+## Enrutamiento Dinámico con OSPF
+
+### Fundamentos de OSPF (Open Shortest Path First)
+
+OSPF es un protocolo de enrutamiento de estado de enlace (Link-State) definido en RFC 2328, ampliamente utilizado en redes empresariales por sus características avanzadas:
+
+1. **Convergencia Rápida:** OSPF detecta cambios de topología en segundos y recalcula las rutas óptimas mediante el algoritmo de Dijkstra (SPF - Shortest Path First).
+
+2. **Métrica Basada en Costo:** La métrica de OSPF se calcula como `Costo = Ancho de Banda de Referencia / Ancho de Banda de la Interfaz`. Por defecto, el ancho de banda de referencia es 100 Mbps.
+
+3. **Diseño Jerárquico:** OSPF utiliza áreas para segmentar la red, reduciendo el tamaño de las tablas de enrutamiento y el tráfico de actualizaciones.
+
+4. **Soporte para VLSM y CIDR:** OSPF es un protocolo classless que soporta subredes de longitud variable.
+
+5. **Autenticación:** OSPF soporta autenticación MD5 para proteger las actualizaciones de enrutamiento.
+
+### Diseño de OSPF para el Hotel
+
+Para la red del Hotel Lago Titicaca, se implementa OSPF en el **Área 0 (Backbone)** para la interconexión entre:
+
+- Switch Core L3 (Core/Distribución)
+- Firewall/Router de Borde
+- Router de Sucursal Llachón (vía VPN)
+
+**Justificación del Área Única (Área 0):**
+
+Dado que la red del hotel es de tamaño mediano con menos de 50 routers/switches L3, un diseño de área única es apropiado y simplifica la administración. Si el hotel expande significativamente, se pueden crear áreas adicionales (Área 1 para sucursales, etc.).
+
+### Configuración de OSPF en Switch Core L3
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE OSPF - SWITCH CORE L3
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Habilitar proceso OSPF con ID 1
+router ospf 1
+ ! Identificador único del router (Router-ID)
+ router-id 10.20.99.10
+ 
+ ! Anunciar las redes de las VLANs en Área 0
+ network 10.20.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+ network 10.20.30.0 0.0.0.255 area 0
+ network 10.20.40.0 0.0.0.255 area 0
+ network 10.20.50.0 0.0.0.255 area 0
+ network 10.20.60.0 0.0.0.255 area 0
+ network 10.20.70.0 0.0.1.255 area 0
+ network 10.20.80.0 0.0.3.255 area 0
+ network 10.20.90.0 0.0.0.255 area 0
+ network 10.20.99.0 0.0.0.255 area 0
+ network 10.20.254.0 0.0.0.3 area 0
+ 
+ ! Configurar interfaces pasivas (no envían Hello OSPF)
+ ! Todas las SVIs de usuarios finales deben ser pasivas
+ passive-interface default
+ no passive-interface GigabitEthernet1/0/24
+ 
+ ! Redistribuir rutas conectadas (opcional)
+ redistribute connected subnets
+ 
+ ! Configurar autenticación MD5 para el área 0
+ area 0 authentication message-digest
+ 
+ ! Ajustar el ancho de banda de referencia para enlaces Gigabit
+ auto-cost reference-bandwidth 10000
+ 
+ ! Logging de cambios de adyacencia
+ log-adjacency-changes detail
+!
+
+! Configuración de autenticación en la interfaz hacia el Firewall
+interface GigabitEthernet1/0/24
+ ip ospf message-digest-key 1 md5 H0t3lL4g0T1t1c4c4!
+ ip ospf network point-to-point
+ ip ospf cost 10
+!
+```
+
+### Configuración de OSPF en Router de Borde/Firewall
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE OSPF - ROUTER DE BORDE
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+router ospf 1
+ router-id 10.20.254.1
+ 
+ ! Red de interconexión con Switch Core
+ network 10.20.254.0 0.0.0.3 area 0
+ 
+ ! Red DMZ
+ network 192.168.100.0 0.0.0.255 area 0
+ 
+ ! Configurar como ASBR (Autonomous System Boundary Router)
+ ! para redistribuir la ruta por defecto
+ default-information originate always
+ 
+ ! Interfaces pasivas
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ 
+ ! Autenticación
+ area 0 authentication message-digest
+!
+
+interface GigabitEthernet0/0
+ description LINK_TO_SWITCH_CORE
+ ip address 10.20.254.1 255.255.255.252
+ ip ospf message-digest-key 1 md5 H0t3lL4g0T1t1c4c4!
+ ip ospf network point-to-point
+!
+```
+
+### Verificación de OSPF
+
+```cisco
+! Verificar vecinos OSPF
+show ip ospf neighbor
+
+! Ejemplo de salida esperada:
+! Neighbor ID     Pri   State           Dead Time   Address         Interface
+! 10.20.254.1       0   FULL/  -        00:00:38    10.20.254.1     Gi1/0/24
+
+! Verificar la base de datos de estado de enlace
+show ip ospf database
+
+! Verificar las rutas OSPF en la tabla de enrutamiento
+show ip route ospf
+
+! Verificar el estado de las interfaces OSPF
+show ip ospf interface brief
+
+! Verificar el costo de las rutas
+show ip ospf interface GigabitEthernet1/0/24
+```
+
+### Cálculo de Métrica OSPF
+
+Con el ancho de banda de referencia configurado en 10,000 Mbps (10 Gbps), los costos OSPF se calculan como:
+
+| Tipo de Enlace | Ancho de Banda | Costo OSPF |
+|----------------|----------------|------------|
+| 10 Gigabit Ethernet | 10,000 Mbps | 1 |
+| Gigabit Ethernet | 1,000 Mbps | 10 |
+| Fast Ethernet | 100 Mbps | 100 |
+| Ethernet | 10 Mbps | 1,000 |
+
+## Ruta por Defecto (Default Route)
+
+### Concepto de Ruta por Defecto
+
+La ruta por defecto (0.0.0.0/0), también conocida como "gateway of last resort", es una entrada en la tabla de enrutamiento que indica hacia dónde enviar los paquetes cuyo destino no coincide con ninguna otra ruta más específica. En el contexto del hotel, la ruta por defecto dirige todo el tráfico de Internet hacia el Firewall/Router de borde.
+
+### Configuración de Ruta por Defecto en Router de Borde
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE RUTA POR DEFECTO
+! Router de Borde - Hotel Turístico Lago Titicaca
+! ============================================
+
+! Interfaz WAN hacia ISP Principal (Claro)
+interface GigabitEthernet0/1
+ description WAN_ISP_PRINCIPAL_CLARO
+ ip address 200.48.xxx.xxx 255.255.255.252
+ ip nat outside
+ no shutdown
+!
+
+! Interfaz WAN hacia ISP Respaldo (Movistar)
+interface GigabitEthernet0/2
+ description WAN_ISP_RESPALDO_MOVISTAR
+ ip address 190.12.xxx.xxx 255.255.255.252
+ ip nat outside
+ no shutdown
+!
+
+! Ruta por defecto hacia ISP Principal
+ip route 0.0.0.0 0.0.0.0 200.48.xxx.1 10 name ISP_PRINCIPAL_CLARO
+
+! Ruta por defecto hacia ISP Respaldo (métrica mayor = menor preferencia)
+ip route 0.0.0.0 0.0.0.0 190.12.xxx.1 20 name ISP_RESPALDO_MOVISTAR
+
+! Verificar conectividad con IP SLA (para failover automático)
+ip sla 1
+ icmp-echo 8.8.8.8 source-interface GigabitEthernet0/1
+ frequency 10
+ip sla schedule 1 life forever start-time now
+
+ip sla 2
+ icmp-echo 8.8.4.4 source-interface GigabitEthernet0/2
+ frequency 10
+ip sla schedule 2 life forever start-time now
+
+! Track objects para monitorear estado de ISPs
+track 1 ip sla 1 reachability
+track 2 ip sla 2 reachability
+
+! Rutas estáticas con tracking
+ip route 0.0.0.0 0.0.0.0 200.48.xxx.1 10 track 1
+ip route 0.0.0.0 0.0.0.0 190.12.xxx.1 20 track 2
+```
+
+### Propagación de Ruta por Defecto vía OSPF
+
+El router de borde propaga la ruta por defecto a toda la red interna mediante OSPF:
+
+```cisco
+! En el Router de Borde
+router ospf 1
+ ! Originar ruta por defecto siempre (incluso si no existe en la tabla)
+ default-information originate always metric 10 metric-type 1
+!
+```
+
+Con esta configuración, el Switch Core L3 y cualquier otro dispositivo OSPF aprenderán automáticamente la ruta por defecto, sin necesidad de configuración manual en cada equipo.
+
+### Verificación de Ruta por Defecto
+
+```cisco
+! Verificar la tabla de enrutamiento
+show ip route
+
+! Salida esperada:
+! Gateway of last resort is 10.20.254.1 to network 0.0.0.0
+! 
+! O*E2  0.0.0.0/0 [110/10] via 10.20.254.1, 00:05:23, GigabitEthernet1/0/24
+
+! Verificar el estado de IP SLA
+show ip sla statistics
+
+! Verificar el estado de los tracks
+show track brief
+```
+
+\newpage
+
+# Conectividad WAN y Seguridad Perimetral
+
+Esta sección aborda las tecnologías de conectividad de área amplia (WAN) y los mecanismos de seguridad perimetral implementados para proteger la infraestructura de red del hotel y garantizar comunicaciones seguras entre sedes.
+
+## Transporte WAN con MPLS (Multiprotocol Label Switching)
+
+### Fundamentos de MPLS
+
+MPLS (Multiprotocol Label Switching) es una tecnología de transporte de datos que opera entre la Capa 2 (Enlace de Datos) y la Capa 3 (Red) del modelo OSI, razón por la cual se le conoce como tecnología de **"Capa 2.5"**. MPLS utiliza etiquetas (labels) de longitud fija para tomar decisiones de reenvío, en lugar de examinar la cabecera IP completa en cada salto.
+
+### Arquitectura MPLS
+
+Los componentes principales de una red MPLS son:
+
+1. **Label Edge Router (LER):** Routers en el borde de la red MPLS que agregan (push) o remueven (pop) etiquetas a los paquetes IP.
+
+2. **Label Switch Router (LSR):** Routers internos que conmutan paquetes basándose únicamente en las etiquetas MPLS.
+
+3. **Label Switched Path (LSP):** Camino predeterminado que siguen los paquetes etiquetados a través de la red MPLS.
+
+4. **Forwarding Equivalence Class (FEC):** Grupo de paquetes que reciben el mismo tratamiento de reenvío.
+
+### Servicio L3VPN sobre MPLS para el Hotel
+
+Para la interconexión de las sedes del Hotel Lago Titicaca, se contrata un servicio de **L3VPN (Layer 3 Virtual Private Network)** sobre la infraestructura MPLS del proveedor de servicios de Internet (ISP). Este servicio ofrece las siguientes ventajas:
+
+**Características del Servicio L3VPN/MPLS:**
+
+| Característica | Descripción |
+|----------------|-------------|
+| Aislamiento de Tráfico | El tráfico del hotel está completamente separado de otros clientes del ISP mediante VRFs (Virtual Routing and Forwarding) |
+| Calidad de Servicio (QoS) | El ISP garantiza ancho de banda y priorización para tráfico crítico (VoIP, video) |
+| Escalabilidad | Agregar nuevas sedes solo requiere contratar un nuevo acceso al ISP |
+| Gestión Simplificada | El ISP maneja el enrutamiento entre sedes; el hotel solo configura rutas hacia el PE del ISP |
+| SLA Garantizado | Acuerdos de nivel de servicio con tiempos de respuesta y disponibilidad garantizados |
+
+### Topología MPLS L3VPN del Hotel
+
+```
+                    Red MPLS del ISP
+                    ================
+                    
+[Sede Principal]     [PE Router]     [PE Router]     [Sucursal Llachón]
+   Puno          ----   ISP     ----    ISP     ----      Capachica
+ 10.20.0.0/16         (MPLS Core)                       10.20.110.0/24
+      |                    |                                  |
+   CE Router           LSP Path                           CE Router
+   (Hotel)          (Label Switching)                     (Hotel)
+```
+
+**Donde:**
+- **CE (Customer Edge):** Router del cliente (hotel) que se conecta al ISP
+- **PE (Provider Edge):** Router del ISP que termina la conexión del cliente
+- **P (Provider):** Routers internos del ISP que solo conmutan etiquetas
+
+### Configuración del Router CE (Customer Edge) del Hotel
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE ROUTER CE - SEDE PRINCIPAL
+! Conexión a Red MPLS L3VPN del ISP
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Interfaz hacia el PE del ISP (enlace MPLS)
+interface GigabitEthernet0/3
+ description LINK_TO_ISP_PE_MPLS
+ ip address 172.16.1.2 255.255.255.252
+ no shutdown
+!
+
+! Configuración de BGP para intercambio de rutas con el ISP
+! (El ISP utiliza BGP para el servicio L3VPN)
+router bgp 65001
+ bgp router-id 10.20.99.1
+ bgp log-neighbor-changes
+ 
+ ! Vecino BGP: PE Router del ISP
+ neighbor 172.16.1.1 remote-as 65000
+ neighbor 172.16.1.1 description ISP_PE_ROUTER
+ neighbor 172.16.1.1 password 7 MPLS_BGP_Key!
+ 
+ ! Anunciar las redes del hotel al ISP
+ network 10.20.0.0 mask 255.255.0.0
+ 
+ ! Recibir rutas de otras sedes del hotel
+ ! (El ISP redistribuye las rutas de la sucursal Llachón)
+!
+
+! Ruta estática sumarizada hacia la red interna
+ip route 10.20.0.0 255.255.0.0 Null0
+```
+
+### Calidad de Servicio (QoS) sobre MPLS
+
+Una de las principales ventajas de MPLS es su capacidad nativa para implementar QoS mediante el campo **EXP (Experimental)** de 3 bits en la etiqueta MPLS, que permite 8 niveles de prioridad (0-7).
+
+**Mapeo de Clases de Servicio para el Hotel:**
+
+| Clase de Tráfico | Valor EXP | DSCP | Descripción |
+|------------------|-----------|------|-------------|
+| VoIP (Voz) | 5 | EF (46) | Máxima prioridad, baja latencia |
+| Video (CCTV) | 4 | AF41 (34) | Alta prioridad, ancho de banda garantizado |
+| Datos Críticos (PMS, ERP) | 3 | AF31 (26) | Prioridad media-alta |
+| Datos Corporativos | 2 | AF21 (18) | Prioridad media |
+| WiFi Huéspedes | 0 | BE (0) | Best Effort, sin garantías |
+
+**Configuración de QoS en el Router CE:**
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE QoS PARA MPLS
+! Router CE - Hotel Turístico Lago Titicaca
+! ============================================
+
+! Definir class-maps para clasificar el tráfico
+class-map match-any VOIP
+ match ip dscp ef
+ match ip dscp cs5
+!
+class-map match-any VIDEO
+ match ip dscp af41
+ match ip dscp cs4
+!
+class-map match-any DATOS_CRITICOS
+ match ip dscp af31
+ match ip dscp cs3
+!
+class-map match-any DATOS_CORP
+ match ip dscp af21
+!
+
+! Definir policy-map para marcar y priorizar
+policy-map QOS_MPLS_SALIDA
+ class VOIP
+  priority percent 20
+  set mpls experimental topmost 5
+ class VIDEO
+  bandwidth percent 30
+  set mpls experimental topmost 4
+ class DATOS_CRITICOS
+  bandwidth percent 20
+  set mpls experimental topmost 3
+ class DATOS_CORP
+  bandwidth percent 20
+  set mpls experimental topmost 2
+ class class-default
+  fair-queue
+  set mpls experimental topmost 0
+!
+
+! Aplicar política a la interfaz WAN
+interface GigabitEthernet0/3
+ service-policy output QOS_MPLS_SALIDA
+!
+```
+
+## Seguridad VPN Site-to-Site (IPsec)
+
+### Fundamentos de IPsec
+
+IPsec (Internet Protocol Security) es un conjunto de protocolos que proporciona seguridad a nivel de Capa 3, ofreciendo:
+
+1. **Confidencialidad:** Cifrado de datos mediante algoritmos como AES-256
+2. **Integridad:** Verificación de que los datos no han sido modificados mediante HMAC-SHA
+3. **Autenticación:** Verificación de la identidad de los peers mediante PSK o certificados
+4. **Anti-Replay:** Protección contra ataques de repetición mediante números de secuencia
+
+### Protocolos IPsec
+
+- **IKE (Internet Key Exchange):** Protocolo para negociar los parámetros de seguridad y establecer las Security Associations (SA). IKEv2 es la versión moderna recomendada.
+
+- **ESP (Encapsulating Security Payload):** Protocolo que proporciona cifrado, autenticación e integridad de los datos.
+
+- **AH (Authentication Header):** Protocolo que proporciona solo autenticación e integridad (sin cifrado). Menos utilizado actualmente.
+
+### Diseño de VPN Site-to-Site para el Hotel
+
+Para la conexión entre la Sede Principal (Puno) y la Sucursal Llachón, se implementa un túnel VPN IPsec como respaldo del enlace MPLS o como conexión principal si no se contrata MPLS.
+
+**Parámetros de Seguridad del Túnel:**
+
+| Parámetro | Fase 1 (IKE) | Fase 2 (IPsec) |
+|-----------|--------------|----------------|
+| Cifrado | AES-256 | AES-256 |
+| Integridad | SHA-256 | SHA-256 |
+| Grupo DH | 14 (2048-bit) | 14 (2048-bit) |
+| Autenticación | Pre-Shared Key | - |
+| Lifetime | 86400 seg (24h) | 3600 seg (1h) |
+| PFS | Habilitado | Grupo 14 |
+
+### Configuración de VPN IPsec en Sede Principal
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE VPN IPSEC SITE-TO-SITE
+! Router de Borde - Sede Principal Puno
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Habilitar licencia de seguridad (si aplica)
+license boot module c2900 technology-package securityk9
+
+! ============================================
+! FASE 1: CONFIGURACIÓN DE IKEv2
+! ============================================
+
+! Definir propuesta IKEv2
+crypto ikev2 proposal IKEV2_PROPOSAL_HOTEL
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+!
+
+! Definir política IKEv2
+crypto ikev2 policy IKEV2_POLICY_HOTEL
+ proposal IKEV2_PROPOSAL_HOTEL
+!
+
+! Definir keyring con Pre-Shared Key
+crypto ikev2 keyring KEYRING_LLACHON
+ peer SUCURSAL_LLACHON
+  address 190.xxx.xxx.xxx
+  pre-shared-key local H0t3l_VPN_S3cur3_K3y_2026!
+  pre-shared-key remote H0t3l_VPN_S3cur3_K3y_2026!
+!
+
+! Definir perfil IKEv2
+crypto ikev2 profile IKEV2_PROFILE_LLACHON
+ match identity remote address 190.xxx.xxx.xxx 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KEYRING_LLACHON
+ lifetime 86400
+!
+
+! ============================================
+! FASE 2: CONFIGURACIÓN DE IPSEC
+! ============================================
+
+! Definir transform-set IPsec
+crypto ipsec transform-set IPSEC_TS_HOTEL esp-aes 256 esp-sha256-hmac
+ mode tunnel
+!
+
+! Definir perfil IPsec
+crypto ipsec profile IPSEC_PROFILE_LLACHON
+ set transform-set IPSEC_TS_HOTEL
+ set pfs group14
+ set ikev2-profile IKEV2_PROFILE_LLACHON
+!
+
+! ============================================
+! CONFIGURACIÓN DEL TÚNEL VPN
+! ============================================
+
+! Interfaz de túnel VPN
+interface Tunnel0
+ description VPN_IPSEC_TO_SUCURSAL_LLACHON
+ ip address 10.20.200.1 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source GigabitEthernet0/1
+ tunnel mode ipsec ipv4
+ tunnel destination 190.xxx.xxx.xxx
+ tunnel protection ipsec profile IPSEC_PROFILE_LLACHON
+ no shutdown
+!
+
+! Ruta estática hacia la red de la sucursal vía túnel VPN
+ip route 10.20.110.0 255.255.255.0 Tunnel0
+
+! ACL para tráfico interesante (opcional, para crypto map tradicional)
+ip access-list extended ACL_VPN_LLACHON
+ permit ip 10.20.0.0 0.0.255.255 10.20.110.0 0.0.0.255
+!
+```
+
+### Configuración de VPN IPsec en Sucursal Llachón
+
+```cisco
+! ============================================
+! CONFIGURACIÓN DE VPN IPSEC SITE-TO-SITE
+! Router - Sucursal Llachón
+! Hotel Turístico Lago Titicaca
+! ============================================
+
+! Configuración IKEv2 (similar a sede principal)
+crypto ikev2 proposal IKEV2_PROPOSAL_HOTEL
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+!
+
+crypto ikev2 policy IKEV2_POLICY_HOTEL
+ proposal IKEV2_PROPOSAL_HOTEL
+!
+
+crypto ikev2 keyring KEYRING_PUNO
+ peer SEDE_PRINCIPAL_PUNO
+  address 200.xxx.xxx.xxx
+  pre-shared-key local H0t3l_VPN_S3cur3_K3y_2026!
+  pre-shared-key remote H0t3l_VPN_S3cur3_K3y_2026!
+!
+
+crypto ikev2 profile IKEV2_PROFILE_PUNO
+ match identity remote address 200.xxx.xxx.xxx 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KEYRING_PUNO
+ lifetime 86400
+!
+
+crypto ipsec transform-set IPSEC_TS_HOTEL esp-aes 256 esp-sha256-hmac
+ mode tunnel
+!
+
+crypto ipsec profile IPSEC_PROFILE_PUNO
+ set transform-set IPSEC_TS_HOTEL
+ set pfs group14
+ set ikev2-profile IKEV2_PROFILE_PUNO
+!
+
+interface Tunnel0
+ description VPN_IPSEC_TO_SEDE_PRINCIPAL_PUNO
+ ip address 10.20.200.2 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source GigabitEthernet0/0
+ tunnel mode ipsec ipv4
+ tunnel destination 200.xxx.xxx.xxx
+ tunnel protection ipsec profile IPSEC_PROFILE_PUNO
+ no shutdown
+!
+
+! Ruta por defecto hacia la sede principal (todo el tráfico corporativo)
+ip route 10.20.0.0 255.255.0.0 Tunnel0
+
+! Ruta por defecto hacia Internet local (para tráfico de huéspedes)
+ip route 0.0.0.0 0.0.0.0 190.xxx.xxx.1
+!
+```
+
+### Verificación del Túnel VPN IPsec
+
+```cisco
+! Verificar estado de IKEv2 SA
+show crypto ikev2 sa
+
+! Salida esperada:
+! IPv4 Crypto IKEv2  SA
+! Tunnel-id Local                 Remote                fvrf/ivrf            Status
+! 1         200.xxx.xxx.xxx/500   190.xxx.xxx.xxx/500   none/none            READY
+!       Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14
+
+! Verificar estado de IPsec SA
+show crypto ipsec sa
+
+! Verificar estadísticas del túnel
+show interface Tunnel0
+
+! Verificar conectividad
+ping 10.20.110.1 source 10.20.10.1
+```
+
+## Acceso Remoto VPN Client-to-Site
+
+### Necesidad de VPN de Acceso Remoto
+
+El personal administrativo del hotel (Gerente General, Contador, Administrador de Sistemas) requiere acceso seguro a los recursos internos de la red cuando trabajan de forma remota. Para esto, se implementa una solución de **VPN de Acceso Remoto** que permite a usuarios individuales conectarse de forma segura desde cualquier ubicación con acceso a Internet.
+
+### Opciones de VPN de Acceso Remoto
+
+| Tecnología | Protocolo | Puerto | Ventajas | Desventajas |
+|------------|-----------|--------|----------|-------------|
+| SSL VPN (AnyConnect) | TLS/SSL | 443/TCP | Atraviesa firewalls fácilmente, no requiere cliente especial para web | Requiere licencias adicionales |
+| IPsec VPN (IKEv2) | IKEv2/IPsec | 500,4500/UDP | Alto rendimiento, integrado en Windows/macOS/Linux | Puede ser bloqueado por firewalls |
+| L2TP/IPsec | L2TP + IPsec | 1701/UDP, 500,4500/UDP | Soportado nativamente en la mayoría de SO | Configuración más compleja |
+
+### Implementación de VPN SSL/TLS con Cisco AnyConnect
+
+Para el Hotel Lago Titicaca, se recomienda implementar **Cisco AnyConnect Secure Mobility Client** sobre SSL/TLS, que ofrece:
+
+1. **Facilidad de Uso:** El usuario solo necesita instalar el cliente AnyConnect y conectarse.
+2. **Compatibilidad:** Funciona en Windows, macOS, Linux (incluyendo Xubuntu), iOS y Android.
+3. **Seguridad:** Utiliza TLS 1.2/1.3 con cifrado AES-256.
+4. **Atraviesa NAT/Firewalls:** Utiliza el puerto 443 (HTTPS), que raramente está bloqueado.
+
+### Configuración de VPN SSL en Firewall FortiGate
+
+Dado que el hotel utiliza un Firewall FortiGate 100F, la configuración de VPN SSL se realiza en este dispositivo:
+
+```
+# ============================================
+# CONFIGURACIÓN DE VPN SSL - FORTIGATE 100F
+# Hotel Turístico Lago Titicaca
+# ============================================
+
+# Configurar el portal SSL VPN
+config vpn ssl settings
+    set servercert "Fortinet_Factory"
+    set tunnel-ip-pools "SSLVPN_TUNNEL_ADDR"
+    set tunnel-ipv6-pools "SSLVPN_TUNNEL_IPv6_ADDR"
+    set dns-server1 10.20.40.16
+    set dns-suffix "hotel-titicaca.local"
+    set port 443
+    set source-interface "wan1"
+    set source-address "all"
+    set source-address6 "all"
+    set default-portal "full-access"
+    set dtls-tunnel enable
+    set check-referer disable
+end
+
+# Crear pool de direcciones IP para clientes VPN
+config firewall address
+    edit "SSLVPN_TUNNEL_ADDR"
+        set type iprange
+        set start-ip 10.20.200.10
+        set end-ip 10.20.200.50
+        set associated-interface "ssl.root"
+    next
+end
+
+# Crear grupo de usuarios VPN
+config user group
+    edit "VPN_REMOTE_USERS"
+        set member "gerente" "contador" "admin_sistemas"
+    next
+end
+
+# Crear usuarios locales
+config user local
+    edit "gerente"
+        set type password
+        set passwd "G3r3nt3_VPN_2026!"
+        set two-factor fortitoken
+        set email-to "gerente@hotel-titicaca.com"
+    next
+    edit "contador"
+        set type password
+        set passwd "C0nt4d0r_VPN_2026!"
+        set two-factor fortitoken
+        set email-to "contador@hotel-titicaca.com"
+    next
+    edit "admin_sistemas"
+        set type password
+        set passwd "4dm1n_VPN_2026!"
+        set two-factor fortitoken
+        set email-to "admin@hotel-titicaca.com"
+    next
+end
+
+# Configurar portal SSL VPN
+config vpn ssl web portal
+    edit "full-access"
+        set tunnel-mode enable
+        set web-mode enable
+        set ip-pools "SSLVPN_TUNNEL_ADDR"
+        set split-tunneling disable
+        set dns-server1 10.20.40.16
+        set dns-suffix "hotel-titicaca.local"
+    next
+end
+
+# Crear política de firewall para tráfico VPN
+config firewall policy
+    edit 100
+        set name "SSLVPN_to_Internal"
+        set srcintf "ssl.root"
+        set dstintf "internal"
+        set srcaddr "SSLVPN_TUNNEL_ADDR"
+        set dstaddr "VLAN10_Admin" "VLAN40_Servers"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set groups "VPN_REMOTE_USERS"
+        set nat disable
+        set logtraffic all
+    next
+end
+```
+
+### Configuración del Cliente VPN en Xubuntu (Linux)
+
+Para el Administrador de Sistemas que utiliza Xubuntu, la conexión VPN se puede establecer mediante:
+
+**Opción 1: Cisco AnyConnect Client para Linux**
+
+```bash
+# Instalar dependencias
+sudo apt update
+sudo apt install lib32z1 lib32ncurses6 libpangox-1.0-0
+
+# Descargar e instalar AnyConnect (desde el portal del firewall)
+wget https://vpn.hotel-titicaca.com/CACHE/stc/1/binaries/anyconnect-linux64-4.10.xxxxx.tar.gz
+tar -xvf anyconnect-linux64-4.10.xxxxx.tar.gz
+cd anyconnect-linux64-4.10.xxxxx/vpn
+sudo ./vpn_install.sh
+
+# Conectar vía CLI
+/opt/cisco/anyconnect/bin/vpn connect vpn.hotel-titicaca.com
+```
+
+**Opción 2: OpenConnect (Cliente Open Source compatible)**
+
+```bash
+# Instalar OpenConnect
+sudo apt install openconnect network-manager-openconnect-gnome
+
+# Conectar vía CLI
+sudo openconnect --protocol=fortinet vpn.hotel-titicaca.com
+
+# O configurar vía NetworkManager GUI
+# Configuración > Red > VPN > + > Fortinet SSLVPN compatible (openconnect)
+```
+
+### Protocolos de Seguridad Involucrados
+
+La VPN de acceso remoto implementa múltiples capas de seguridad:
+
+1. **TLS 1.3:** Protocolo de transporte seguro que proporciona:
+   - Cifrado: AES-256-GCM
+   - Intercambio de claves: ECDHE (Elliptic Curve Diffie-Hellman Ephemeral)
+   - Autenticación del servidor: Certificado X.509
+
+2. **Autenticación de Dos Factores (2FA):**
+   - Factor 1: Usuario y contraseña
+   - Factor 2: Token FortiToken (OTP de 6 dígitos)
+
+3. **Control de Acceso:**
+   - Políticas de firewall que limitan el acceso solo a recursos autorizados
+   - Segmentación por grupos de usuarios
+
+4. **Logging y Auditoría:**
+   - Registro de todas las conexiones VPN
+   - Alertas de intentos de acceso fallidos
+
+\newpage
+
+# Seguridad Básica de Red
+
+## Segmentación de Red
+
+### Zonas de Seguridad
+
+1. **Zona Confiable (Trusted):**
+   - VLAN 10 (Administración)
+   - VLAN 40 (Servidores)
+   - Acceso completo a recursos internos
+
+2. **Zona Operativa:**
+   - VLAN 20 (Recepción)
+   - VLAN 30 (Operaciones)
+   - VLAN 90 (POS)
+   - Acceso limitado a servidores específicos
+
+3. **Zona Restringida:**
+   - VLAN 50 (VoIP) - Solo tráfico de voz
+   - VLAN 60 (Cámaras) - Solo streaming de video
+
+4. **Zona No Confiable (Untrusted):**
+   - VLAN 80 (WiFi Huéspedes)
+   - Solo acceso a Internet, sin acceso a red interna
+
+5. **Zona DMZ:**
+   - VLAN 100 (DMZ)
+   - Servidores accesibles desde Internet
+   - Aislada de red interna
+
+6. **Zona de Gestión:**
+   - VLAN 99 (Gestión)
+   - Acceso solo desde IPs autorizadas
+   - Autenticación fuerte requerida
+
+## Firewall y Políticas
+
+### Firewall de Nueva Generación (NGFW)
+
+**Funciones:**
+- Filtrado de paquetes stateful
+- Inspección profunda de paquetes (DPI)
+- IPS/IDS integrado
+- Filtrado de aplicaciones
+- Antivirus/Antimalware
+- Control de contenido web
+
+### Políticas de Firewall
+
+**Reglas de entrada (desde Internet):**
+```
+1. Permitir: HTTPS (443) → DMZ (Servidor Web)
+2. Permitir: VPN IPSec (UDP 500, 4500) → Firewall
+3. Permitir: VPN SSL (TCP 443) → Firewall
+4. Denegar: Todo lo demás
+```
+
+**Reglas de salida (hacia Internet):**
+```
+1. Permitir: VLAN 10, 20, 30, 70 → HTTP/HTTPS
+2. Permitir: VLAN 40 → Actualizaciones, backups cloud
+3. Permitir: VLAN 80 → HTTP/HTTPS (con filtrado de contenido)
+4. Denegar: VLAN 60, 99 → Internet
+```
+
+**Reglas inter-VLAN:**
+```
+1. Permitir: VLAN 10 → Todas las VLANs (Administración)
+2. Permitir: VLAN 20, 30, 90 → VLAN 40 (Acceso a servidores)
+3. Permitir: VLAN 50 → VLAN 40 (VoIP a PMS)
+4. Denegar: VLAN 80 → Todas las VLANs internas
+5. Permitir: VLAN 99 → Todas las VLANs (Gestión)
+6. Denegar: Cualquier otra comunicación no explícita
+```
+
+## WiFi Seguro
+
+### Red WiFi Corporativa (VLAN 70)
+
+- **Autenticación:** WPA3-Enterprise (802.1X)
+- **Servidor RADIUS:** Para autenticación centralizada
+- **Certificados:** Para dispositivos corporativos
+- **Segmentación:** Por rol de usuario
+
+### Red WiFi Huéspedes (VLAN 80)
+
+- **Autenticación:** Portal cautivo
+- **Aislamiento de clientes:** Habilitado
+- **Límite de ancho de banda:** Por usuario
+- **Filtrado de contenido:** Categorías inapropiadas bloqueadas
+- **Tiempo de sesión:** 24 horas, renovable
+
+## Control de Acceso
+
+### ACLs (Access Control Lists)
+
+**ACL para VLAN 80 (WiFi Huéspedes):**
+```cisco
+ip access-list extended ACL_WIFI_HUESPEDES
+ remark === Bloquear acceso a redes internas ===
+ deny ip 10.20.80.0 0.0.3.255 10.20.0.0 0.0.255.255
+ deny ip 10.20.80.0 0.0.3.255 192.168.100.0 0.0.0.255
+ remark === Permitir DNS ===
+ permit udp 10.20.80.0 0.0.3.255 any eq 53
+ remark === Permitir navegación web ===
+ permit tcp 10.20.80.0 0.0.3.255 any eq 80
+ permit tcp 10.20.80.0 0.0.3.255 any eq 443
+ remark === Denegar todo lo demás ===
+ deny ip any any log
+!
+interface Vlan80
+ ip access-group ACL_WIFI_HUESPEDES in
+```
+
+**ACL para VLAN 60 (Cámaras):**
+```cisco
+ip access-list extended ACL_CCTV
+ remark === Permitir streaming al NVR ===
+ permit tcp 10.20.60.0 0.0.0.255 host 10.20.40.20 eq 554
+ permit udp 10.20.60.0 0.0.0.255 host 10.20.40.20 range 5000 5999
+ remark === Permitir acceso de administración desde VLAN 10 ===
+ permit tcp 10.20.10.0 0.0.0.255 10.20.60.0 0.0.0.255 eq 80
+ permit tcp 10.20.10.0 0.0.0.255 10.20.60.0 0.0.0.255 eq 443
+ remark === Denegar todo lo demás ===
+ deny ip any any log
+!
+interface Vlan60
+ ip access-group ACL_CCTV in
+```
+
+### Autenticación 802.1X
+
+- Implementación en puertos críticos (administración)
+- Servidor RADIUS centralizado
+- Autenticación por usuario y dispositivo
+
+## Gestión Segura
+
+### Acceso a Equipos de Red
+
+- **Protocolo:** SSH (puerto 22) - Telnet deshabilitado
+- **Autenticación:** Cuentas locales + RADIUS/TACACS+
+- **Privilegios:** Niveles de acceso según rol
+- **Logging:** Todos los comandos registrados
+
+```cisco
+! Configuración de acceso seguro SSH
+hostname SW-CORE-HOTEL
+ip domain-name hotel-titicaca.local
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+! Deshabilitar Telnet
+line vty 0 15
+ transport input ssh
+ login local
+ exec-timeout 10 0
+ logging synchronous
+!
+
+! Crear usuario administrador
+username admin privilege 15 secret 4dm1n_H0t3l_2026!
+enable secret 3n4bl3_H0t3l_2026!
+service password-encryption
+```
+
+### Monitoreo y Logging
+
+- **Syslog:** Servidor centralizado para logs
+- **SNMP:** v3 con cifrado para monitoreo
+- **NetFlow:** Análisis de tráfico
+- **Alertas:** Notificaciones de eventos críticos
+
+```cisco
+! Configuración de Syslog
+logging host 10.20.40.17
+logging trap informational
+logging facility local7
+logging source-interface Vlan99
+
+! Configuración de SNMP v3
+snmp-server group SNMP_ADMIN v3 priv
+snmp-server user snmpadmin SNMP_ADMIN v3 auth sha AuthPass123! priv aes 256 PrivPass123!
+snmp-server host 10.20.40.17 version 3 priv snmpadmin
+```
+
+\newpage
+
+# Selección Básica de Equipos
+
+## Router/Firewall de Borde
+
+### Equipo Propuesto: Fortinet FortiGate 100F
+
+**Cantidad:** 1 unidad
+
+**Características:**
+- Throughput: 10 Gbps (Firewall), 1.8 Gbps (IPS)
+- Interfaces: 2x WAN GE, 16x GE LAN, 2x SFP
+- VPN: 2000 túneles IPSec
+- Usuarios concurrentes: 400
+- NGFW con IPS, antivirus, filtrado web
+- SD-WAN integrado
+
+**Justificación:**
+- Capacidad suficiente para 85 usuarios + huéspedes
+- Funciones de seguridad avanzadas integradas
+- Soporte para doble ISP con balanceo
+- VPN robusta para sucursal
+- Relación costo-beneficio adecuada para empresa mediana
+
+**Costo aproximado:** USD 2,500
+
+## Switch Core L3
+
+### Equipo Propuesto: Cisco Catalyst 9300-24P
+
+**Cantidad:** 1 unidad (2 para alta disponibilidad)
+
+**Características:**
+- 24 puertos GE PoE+ (740W)
+- 4 puertos 10G SFP+ uplink
+- Capacidad de switching: 208 Gbps
+- Routing L3 completo
+- Stackable (hasta 8 unidades)
+- PoE+ para APs y teléfonos
+
+**Justificación:**
+- Routing inter-VLAN de alto rendimiento
+- PoE para alimentar APs y teléfonos IP
+- Escalabilidad mediante stacking
+- Gestión centralizada
+- Confiabilidad empresarial
+
+**Costo aproximado:** USD 8,000 (por unidad)
+
+**Alternativa económica:** TP-Link TL-SG3428XMP (USD 600)
+
+## Switches de Acceso
+
+### Equipo Propuesto: Cisco Catalyst 2960-X 24PS
+
+**Cantidad:** 6 unidades
+
+**Características:**
+- 24 puertos GE PoE+ (370W)
+- 2 puertos 10G SFP+ uplink
+- Capacidad: 108 Gbps
+- PoE+ para APs, cámaras, teléfonos
+- Gestión por CLI y web
+
+**Distribución:**
+- Piso 1: 1 switch
+- Piso 2: 1 switch
+- Piso 3-5: 1 switch cada uno
+- Área administrativa: 1 switch
+
+**Justificación:**
+- PoE para dispositivos IP
+- Suficientes puertos por área
+- Uplink 10G al core
+- Confiabilidad probada
+
+**Costo aproximado:** USD 2,000 c/u = USD 12,000 total
+
+**Alternativa económica:** Ubiquiti UniFi Switch 24 PoE (USD 400 c/u)
+
+## Puntos de Acceso WiFi
+
+### Equipo Propuesto: Ubiquiti UniFi AP AC Pro
+
+**Cantidad:** 12 unidades
+
+**Características:**
+- WiFi 5 (802.11ac Wave 2)
+- Dual band (2.4 GHz + 5 GHz)
+- 3x3 MIMO
+- Throughput: 1.3 Gbps
+- PoE powered
+- Gestión centralizada (UniFi Controller)
+
+**Distribución:**
+- Sede principal: 8 APs (2 por piso en áreas comunes)
+- Sede secundaria: 3 APs
+- Sucursal Llachón: 1 AP
+
+**Justificación:**
+- Cobertura adecuada para hotel
+- Soporte para múltiples SSIDs (corporativo + huéspedes)
+- Gestión centralizada simple
+- Excelente relación costo-beneficio
+- Roaming entre APs
+
+**Costo aproximado:** USD 150 c/u = USD 1,800 total
+
+**Alternativa premium:** Cisco Meraki MR36 (USD 800 c/u)
+
+## Cámaras IP
+
+### Equipo Propuesto: Hikvision DS-2CD2143G0-I
+
+**Cantidad:** 20 unidades
+
+**Características:**
+- Resolución: 4MP
+- Visión nocturna: 30m
+- PoE (802.3af)
+- H.265+ compresión
+- Detección de movimiento
+- Almacenamiento en NVR
+
+**Distribución:**
+- Lobby y recepción: 4 cámaras
+- Pasillos: 8 cámaras
+- Estacionamiento: 4 cámaras
+- Áreas de servicio: 4 cámaras
+
+**Justificación:**
+- Calidad de imagen adecuada
+- Bajo consumo de ancho de banda (H.265+)
+- PoE simplifica instalación
+- Marca confiable en seguridad
+
+**Costo aproximado:** USD 150 c/u = USD 3,000 total
+
+### NVR (Grabador de Video en Red)
+
+**Equipo:** Hikvision DS-7732NI-K4
+
+**Características:**
+- 32 canales
+- 4 HDDs (hasta 40TB)
+- Grabación 30 días
+- Acceso remoto
+
+**Costo aproximado:** USD 800
+
+## Sistema de Telefonía IP
+
+### Centralita IP-PBX: 3CX Phone System
+
+**Licencia:** 64 extensiones simultáneas
+
+**Características:**
+- Software-based PBX
+- Soporte para teléfonos SIP
+- IVR y colas de llamadas
+- Grabación de llamadas
+- Integración con PMS
+
+**Costo aproximado:** USD 1,200 (licencia perpetua)
+
+### Teléfonos IP: Yealink T42S
+
+**Cantidad:** 40 unidades
+
+**Características:**
+- 12 líneas SIP
+- PoE
+- Pantalla LCD
+- Calidad HD voice
+
+**Costo aproximado:** USD 100 c/u = USD 4,000 total
+
+## Servidores
+
+### Servidor Principal (Virtualización)
+
+**Equipo:** Dell PowerEdge R450
+
+**Especificaciones:**
+- CPU: Intel Xeon Silver 4310 (12 cores)
+- RAM: 64 GB DDR4
+- Storage: 4x 2TB SAS HDD (RAID 10)
+- 2x PSU redundantes
+- 4x NIC GbE
+
+**Uso:**
+- Hipervisor (VMware ESXi o Proxmox)
+- VMs: PMS, archivos, ERP, DHCP, DNS
+
+**Costo aproximado:** USD 5,000
+
+### Servidor de Respaldo
+
+**Equipo:** Synology RS1221+
+
+**Especificaciones:**
+- 8 bahías
+- 16 TB total (8x 2TB)
+- RAID 6
+- Backup automático
+
+**Costo aproximado:** USD 2,500
+
+## Enlaces de Internet
+
+### ISP Principal: Fibra Óptica Empresarial
+
+**Proveedor:** Claro Empresas / Movistar Negocios
+
+**Características:**
+- Velocidad: 100 Mbps simétrico
+- IP pública estática
+- SLA: 99.5%
+- Soporte 24/7
+
+**Costo mensual:** USD 200
+
+### ISP Respaldo: Fibra Óptica Residencial
+
+**Proveedor:** Diferente al principal (redundancia de ruta)
+
+**Características:**
+- Velocidad: 50 Mbps
+- IP dinámica (para VPN)
+- Backup automático
+
+**Costo mensual:** USD 50
+
+### Enlace Sucursal Llachón
+
+**Proveedor:** Internet inalámbrico o satelital
+
+**Características:**
+- Velocidad: 20 Mbps
+- Para VPN site-to-site
+
+**Costo mensual:** USD 80
+
+## Resumen de Equipos y Costos
+
+| Equipo | Cantidad | Costo Unitario | Costo Total |
+|--------|----------|----------------|-------------|
+| Firewall FortiGate 100F | 1 | USD 2,500 | USD 2,500 |
+| Switch Core Cisco 9300 | 1 | USD 8,000 | USD 8,000 |
+| Switch Acceso Cisco 2960-X | 6 | USD 2,000 | USD 12,000 |
+| AP UniFi AC Pro | 12 | USD 150 | USD 1,800 |
+| Cámaras IP Hikvision | 20 | USD 150 | USD 3,000 |
+| NVR Hikvision | 1 | USD 800 | USD 800 |
+| Centralita 3CX | 1 | USD 1,200 | USD 1,200 |
+| Teléfonos IP Yealink | 40 | USD 100 | USD 4,000 |
+| Servidor Dell R450 | 1 | USD 5,000 | USD 5,000 |
+| NAS Synology | 1 | USD 2,500 | USD 2,500 |
+| Cableado estructurado | - | - | USD 5,000 |
+| Rack y accesorios | - | - | USD 2,000 |
+| **TOTAL CAPEX** | | | **USD 47,800** |
+
+| Servicio | Costo Mensual | Costo Anual |
+|----------|---------------|-------------|
+| Internet Principal (100M) | USD 200 | USD 2,400 |
+| Internet Respaldo (50M) | USD 50 | USD 600 |
+| Internet Llachón (20M) | USD 80 | USD 960 |
+| Soporte técnico | USD 300 | USD 3,600 |
+| **TOTAL OPEX** | **USD 630** | **USD 7,560** |
+
+### Alternativa Económica (Presupuesto Reducido)
+
+| Equipo | Alternativa | Costo |
+|--------|-------------|-------|
+| Switch Core | TP-Link TL-SG3428XMP | USD 600 |
+| Switches Acceso | Ubiquiti UniFi 24 PoE | USD 2,400 |
+| Firewall | pfSense + Hardware | USD 800 |
+| **TOTAL REDUCIDO** | | **USD 28,000** |
+
+\newpage
+
+# Simulación en Packet Tracer
+
+## Topología Simulada
+
+Para demostrar el funcionamiento de la red, se ha creado una simulación parcial en Cisco Packet Tracer que incluye:
+
+### Componentes Simulados
+
+1. **Router de borde** (Cisco 2911)
+   - Conexión a Internet simulada
+   - NAT configurado
+   - ACLs de seguridad
+
+2. **Switch Core L3** (Cisco 3560)
+   - VLANs 10, 20, 40, 50, 80, 99 configuradas
+   - Inter-VLAN routing
+   - SVIs como gateways
+
+3. **Switches de Acceso L2** (Cisco 2960)
+   - Enlaces trunk al core
+   - Puertos de acceso por VLAN
+
+4. **Dispositivos finales**
+   - PCs en VLAN 10 (Administración)
+   - PCs en VLAN 20 (Recepción)
+   - Servidor en VLAN 40
+   - Teléfonos IP en VLAN 50
+   - PCs en VLAN 80 (WiFi Huéspedes)
+
+## Configuraciones Implementadas
+
+### VLANs y Trunk
+
+```cisco
+! Switch Core
+vlan 10
+ name Administracion
+vlan 20
+ name Recepcion
+vlan 40
+ name Servidores
+vlan 50
+ name VoIP
+vlan 80
+ name WiFi-Huespedes
+vlan 99
+ name Gestion
+
+interface range gi0/1-2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,40,50,80,99
+```
+
+### Inter-VLAN Routing
+
+```cisco
+! Switch Core L3
+interface vlan 10
+ ip address 10.20.10.1 255.255.255.0
+interface vlan 20
+ ip address 10.20.20.1 255.255.255.0
+interface vlan 40
+ ip address 10.20.40.1 255.255.255.0
+interface vlan 50
+ ip address 10.20.50.1 255.255.255.0
+interface vlan 80
+ ip address 10.20.80.1 255.255.252.0
+
+ip routing
+```
+
+### DHCP
+
+```cisco
+! DHCP para cada VLAN
+ip dhcp pool VLAN10
+ network 10.20.10.0 255.255.255.0
+ default-router 10.20.10.1
+ dns-server 8.8.8.8
+
+ip dhcp pool VLAN80
+ network 10.20.80.0 255.255.252.0
+ default-router 10.20.80.1
+ dns-server 8.8.8.8
+```
+
+### ACL para WiFi Huéspedes
+
+```cisco
+! Bloquear acceso de huéspedes a red interna
+access-list 100 deny ip 10.20.80.0 0.0.3.255 10.20.0.0 0.0.255.255
+access-list 100 permit ip 10.20.80.0 0.0.3.255 any
+
+interface vlan 80
+ ip access-group 100 in
+```
+
+### OSPF
+
+```cisco
+! Routing dinámico OSPF
+router ospf 1
+ router-id 10.20.99.10
+ network 10.20.0.0 0.0.255.255 area 0
+ passive-interface default
+ no passive-interface gi0/1
+```
+
+## Pruebas Realizadas
+
+### Conectividad Inter-VLAN
+
+✓ PC en VLAN 10 puede hacer ping a servidor en VLAN 40
+✓ PC en VLAN 20 puede acceder a servidor en VLAN 40
+✓ Teléfono IP en VLAN 50 puede comunicarse con servidor PBX
+
+### Aislamiento de WiFi Huéspedes
+
+✓ PC en VLAN 80 NO puede hacer ping a VLAN 10, 20, 40
+✓ PC en VLAN 80 SÍ puede acceder a Internet (simulado)
+
+### Redundancia
+
+✓ Spanning Tree previene loops en topología redundante
+✓ Failover funciona al desconectar enlace principal
+
+## Archivo de Simulación
+
+El archivo `hotel_red_simulacion.pkt` contiene la topología completa con todas las configuraciones aplicadas.
+
+\newpage
+
+# Presentación y Defensa Técnica
+
+## Estructura de la Presentación (10-15 minutos)
+
+### Diapositiva 1: Portada
+- Título del proyecto
+- Integrantes del grupo
+- Fecha
+
+### Diapositiva 2: La Organización
+- Hotel Turístico Lago Titicaca
+- 3 sedes, 85 usuarios
+- Servicios: hospedaje, restaurante, eventos
+
+### Diapositiva 3: Problemática Actual
+- Ancho de banda limitado
+- Red no segmentada
+- Sin redundancia
+- WiFi deficiente
+
+### Diapositiva 4: Necesidades Identificadas
+- Internet corporativo
+- WiFi segmentado (corporativo + huéspedes)
+- Cámaras IP (CCTV)
+- Telefonía IP
+- Servidores (PMS, archivos, ERP)
+- Conexión entre sedes
+
+### Diapositiva 5: Arquitectura Propuesta
+- Diagrama de red de alto nivel
+- Modelo jerárquico: Core/Distribución/Acceso
+- Doble ISP para redundancia
+
+### Diapositiva 6: Plan de VLANs
+- Tabla de VLANs con subredes
+- Justificación de segmentación
+- Seguridad, QoS, organización
+
+### Diapositiva 7: Switching y Routing
+- Inter-VLAN routing en switch L3
+- Enlaces trunk 802.1Q
+- RSTP para alta disponibilidad
+- OSPF para enrutamiento dinámico
+
+### Diapositiva 8: Seguridad
+- Firewall NGFW con zonas
+- WiFi huéspedes aislado
+- VPN IPSec para sucursal
+- VPN SSL para acceso remoto
+- ACLs entre VLANs
+
+### Diapositiva 9: Equipos Seleccionados
+- Firewall FortiGate 100F
+- Switch Core Cisco 9300
+- Switches acceso Cisco 2960-X
+- APs UniFi AC Pro
+- Cámaras Hikvision
+- Servidores Dell
+
+### Diapositiva 10: Costos
+- CAPEX: USD 47,800
+- OPEX: USD 630/mes
+- ROI y beneficios
+
+### Diapositiva 11: Simulación (si aplica)
+- Captura de Packet Tracer
+- Pruebas realizadas
+- Resultados
+
+### Diapositiva 12: Conclusiones
+- Solución escalable y segura
+- Mejora significativa en servicios
+- Preparado para crecimiento futuro
+
+## Distribución de Participación
+
+**Integrante 1 (Jhon Alex Morales Apaza):** Introducción, organización y problemática (3 min)
+**Integrante 2 (Elias Ronald Ticona Callata):** Diseño de red, VLANs y Capa 2 (4 min)
+**Integrante 3 (Luis Fabrizio Camasita Gomez):** Routing, WAN, seguridad y equipos (4 min)
+**Todos:** Preguntas y respuestas (5 min)
+
+## Preguntas Técnicas Esperadas
+
+### ¿Por qué eligieron RSTP en lugar de STP tradicional?
+
+**Respuesta:** RSTP (Rapid Spanning-Tree Protocol - IEEE 802.1w) ofrece tiempos de convergencia menores a 2 segundos, comparado con los 30-50 segundos del STP tradicional (802.1D). Esto es crítico para servicios de tiempo real como VoIP y videovigilancia, donde una interrupción prolongada causaría pérdida de llamadas y gaps en la grabación de video.
+
+### ¿Por qué implementaron OSPF en lugar de rutas estáticas?
+
+**Respuesta:** OSPF proporciona convergencia automática ante cambios de topología, balanceo de carga por rutas de igual costo, y escalabilidad para futuras expansiones. Aunque para dos sitios las rutas estáticas serían suficientes, OSPF prepara la infraestructura para el crecimiento y reduce la administración manual cuando se agreguen más sucursales.
+
+### ¿Cómo garantizan que los huéspedes no accedan a la red corporativa?
+
+**Respuesta:** La VLAN 80 (WiFi Huéspedes) está completamente aislada mediante ACLs que bloquean todo tráfico hacia las redes internas (10.20.0.0/16). Solo se permite tráfico hacia Internet. Además, el aislamiento de clientes está habilitado en los APs para que los huéspedes no se vean entre sí.
+
+### ¿Qué pasa si falla el ISP principal?
+
+**Respuesta:** Tenemos un segundo ISP de respaldo configurado con IP SLA tracking. El router detecta automáticamente la caída del enlace principal mediante pruebas ICMP y conmuta el tráfico al enlace secundario. La VPN hacia la sucursal también tiene túneles redundantes por ambos ISPs.
+
+### ¿Por qué separaron las cámaras en una VLAN dedicada?
+
+**Respuesta:** Por seguridad y rendimiento. Las cámaras IP pueden ser vulnerables a ataques, por lo que aislarlas previene que comprometan otros sistemas. Además, el streaming de video consume ancho de banda constante, y tenerlas en una VLAN separada permite aplicar QoS y reservar ancho de banda específico.
+
+### ¿Cómo priorizan el tráfico de VoIP?
+
+**Respuesta:** Mediante QoS (Quality of Service) configurado en los switches y el firewall. La VLAN 50 (VoIP) tiene prioridad alta (CoS 5, DSCP EF), lo que garantiza baja latencia y jitter para las llamadas. También se reserva ancho de banda mínimo para esta VLAN tanto en la LAN como en los enlaces WAN/MPLS.
+
+### ¿Qué capacidad de crecimiento tiene esta red?
+
+**Respuesta:** El diseño es altamente escalable:
+- El switch core soporta stacking para agregar más switches
+- Las VLANs pueden expandirse con más subredes
+- Los switches de acceso pueden agregarse fácilmente
+- El firewall soporta hasta 400 usuarios concurrentes
+- El direccionamiento IP permite crecimiento (usamos /16 privado)
+- OSPF escala automáticamente con nuevas redes
+
+\newpage
+
+# Conclusiones
+
+1. **Diseño Integral:** Se ha propuesto una arquitectura de red empresarial completa que cubre todas las necesidades del Hotel Turístico Lago Titicaca, desde conectividad básica hasta servicios avanzados como VoIP, CCTV y VPN.
+
+2. **Segmentación Efectiva:** El plan de 11 VLANs permite separar el tráfico por función y nivel de seguridad, mejorando tanto el rendimiento como la protección de datos sensibles.
+
+3. **Alta Disponibilidad de Capa 2:** La implementación de RSTP (Rapid Spanning-Tree Protocol) garantiza convergencia en menos de 2 segundos ante fallos de enlaces, minimizando el impacto en servicios críticos como VoIP y videovigilancia.
+
+4. **Enrutamiento Dinámico:** La configuración de OSPF en el Área 0 proporciona convergencia automática, escalabilidad y preparación para futuras expansiones de la red.
+
+5. **Seguridad Robusta:** La implementación de firewall NGFW, aislamiento de WiFi huéspedes, VPN IPsec cifrada con AES-256 y ACLs entre VLANs garantiza un nivel de seguridad adecuado para una empresa del sector hotelero.
+
+6. **Conectividad WAN Avanzada:** El diseño contempla tanto enlaces MPLS L3VPN para QoS garantizado como túneles VPN IPsec como respaldo, asegurando la conectividad entre sedes.
+
+7. **Acceso Remoto Seguro:** La implementación de VPN SSL/TLS con autenticación de dos factores permite al personal administrativo trabajar de forma remota de manera segura.
+
+8. **Escalabilidad:** El diseño permite crecimiento futuro sin necesidad de rediseño completo. Se puede agregar más switches, APs, cámaras y sucursales fácilmente.
+
+9. **Costo-Beneficio:** Con una inversión inicial de USD 47,800 y costos operativos de USD 630 mensuales, la solución es viable para una empresa mediana del sector turístico.
+
+10. **Experiencia del Cliente:** La red WiFi de alta calidad para huéspedes mejorará significativamente la experiencia del cliente, factor crítico en la industria hotelera.
+
+# Recomendaciones
+
+1. **Implementación por Fases:** Realizar la implementación en etapas para minimizar interrupciones:
+   - Fase 1: Core, switching y conectividad básica
+   - Fase 2: VLANs, RSTP y segmentación
+   - Fase 3: WiFi, VoIP y servicios adicionales
+   - Fase 4: VPN, OSPF y conexión de sucursal
+
+2. **Capacitación:** Invertir en capacitación del personal de TI en las nuevas tecnologías implementadas (switching L3, VLANs, RSTP, OSPF, VPN).
+
+3. **Documentación:** Mantener documentación actualizada de configuraciones, diagramas y procedimientos de troubleshooting.
+
+4. **Monitoreo Proactivo:** Implementar sistema de monitoreo (PRTG, Zabbix, o similar) para detectar problemas antes de que afecten a los usuarios.
+
+5. **Respaldos Regulares:** Establecer política de respaldo automático de configuraciones de equipos de red y datos críticos.
+
+6. **Actualizaciones:** Mantener firmware y software actualizado con parches de seguridad.
+
+7. **Plan de Contingencia:** Documentar procedimientos de recuperación ante desastres y realizar pruebas periódicas.
+
+8. **Migración a WiFi 6:** Considerar actualización a WiFi 6 (802.11ax) en 2-3 años para mayor capacidad y eficiencia.
+
+9. **SD-WAN:** Si se agregan más sucursales, evaluar solución SD-WAN para optimizar tráfico WAN y reducir costos.
+
+10. **Auditoría de Seguridad:** Realizar auditoría de seguridad anual por terceros para identificar vulnerabilidades.
+
+\newpage
+
+# Referencias
+
+1. Cisco Systems. (2024). *Campus Network Design Guide*. Recuperado de https://www.cisco.com/c/en/us/solutions/enterprise-networks/campus-network-design.html
+
+2. Fortinet. (2024). *FortiGate Next-Generation Firewall Datasheet*. Recuperado de https://www.fortinet.com/products/next-generation-firewall
+
+3. IEEE. (2020). *IEEE 802.1Q - Virtual LANs Standard*. IEEE Standards Association.
+
+4. IEEE. (2004). *IEEE 802.1w - Rapid Spanning Tree Protocol*. IEEE Standards Association.
+
+5. Moy, J. (1998). *RFC 2328 - OSPF Version 2*. Internet Engineering Task Force.
+
+6. Kent, S., & Seo, K. (2005). *RFC 4301 - Security Architecture for the Internet Protocol*. Internet Engineering Task Force.
+
+7. Tanenbaum, A. S., & Wetherall, D. J. (2021). *Computer Networks* (6th ed.). Pearson.
+
+8. Odom, W. (2023). *CCNA 200-301 Official Cert Guide Library*. Cisco Press.
+
+9. Ubiquiti Networks. (2024). *UniFi Access Points Specifications*. Recuperado de https://www.ui.com/products/#default
+
+10. Hikvision. (2024). *IP Camera Solutions for Hospitality*. Recuperado de https://www.hikvision.com/
+
+11. 3CX. (2024). *3CX Phone System Documentation*. Recuperado de https://www.3cx.com/docs/
+
+12. NIST. (2023). *Guide to Enterprise Network Security* (SP 800-41 Rev. 1). National Institute of Standards and Technology.
+
+13. Aguilar, L. (2020). *Propuesta de Diseño de una Red Privada de Telecomunicaciones para Accesos a Aplicaciones de una Entidad Bancaria a través de Internet* [Tesis de grado]. Universidad Nacional de Ingeniería.
+
+14. Rosen, E., & Rekhter, Y. (2006). *RFC 4364 - BGP/MPLS IP Virtual Private Networks (VPNs)*. Internet Engineering Task Force.
+
+---
+
+## Anexos
+
+### Anexo A: Configuraciones Detalladas
+
+Ver archivo adjunto: `configuraciones_equipos.txt`
+
+### Anexo B: Diagrama de Red en Draw.io
+
+Ver archivo adjunto: `diagrama_red_hotel.xml`
+
+### Anexo C: Simulación Packet Tracer
+
+Ver archivo adjunto: `hotel_red_simulacion.pkt`
+
+### Anexo D: Cotizaciones de Equipos
+
+Ver archivo adjunto: `cotizaciones_equipos.pdf`
+
+### Anexo E: Cronograma de Implementación
+
+Ver archivo adjunto: `cronograma_proyecto.xlsx`

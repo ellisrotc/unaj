@@ -1,0 +1,181 @@
+---
+title: "Práctica 5.5"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: "top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm"
+    fontsize: 12pt
+    linestretch: 1.5
+    number-sections: true
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    colorlinks: true
+    linkcolor: "blue"
+    keep-tex: false
+    include-in-header:
+      text: |
+        \renewcommand{\maketitle}{}
+        \usepackage{float}
+        \let\origfigure\figure
+        \let\endorigfigure\endfigure
+        \renewenvironment{figure}[1][H]{\origfigure[H]}{\endorigfigure}
+    include-before-body:
+      text: |
+        \begin{titlepage}
+        \centering
+        \vspace*{0.5cm}
+        \begin{minipage}{0.35\textwidth}
+          \centering
+          \includegraphics[width=0.85\textwidth]{UNAJ.png}
+        \end{minipage}
+        \hfill
+        \begin{minipage}{0.35\textwidth}
+          \centering
+          \includegraphics[width=0.75\textwidth]{EPISS.png}
+        \end{minipage}
+        \vspace{0.8cm}
+        \rule{\linewidth}{0.4pt}
+        \vspace{0.3cm}
+        {\large\bfseries UNIVERSIDAD NACIONAL DE JULIACA}\\[0.3cm]
+        {\normalsize ESCUELA PROFESIONAL DE INGENIERÍA DE SOFTWARE Y SISTEMAS}\\[0.2cm]
+        \rule{\linewidth}{0.4pt}
+        \vspace{1.5cm}
+        {\LARGE\bfseries PRÁCTICA 5.5}\\[0.5cm]
+        {\Large Sistema de Atención en Clínica}
+        \vspace{2cm}
+
+        \begin{tabular}{ll}
+          \textbf{Asignatura:}  & Simulación de Sistemas \\[0.4cm]
+          \textbf{Docente:}     & M.Sc. Samuel Quispe Mamani \\[0.4cm]
+          \textbf{Estudiante:}  & Elias Ronal Ticona Callata \\[0.4cm]
+          \textbf{Fecha:}       & \today \\
+        \end{tabular}
+        \vfill
+        {\small Juliaca -- Puno -- Perú}
+        \end{titlepage}
+        \newpage
+  docx:
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+
+# Introducción
+
+El presente informe desarrolla de manera detallada y paso a paso el **Ejercicio 5.5** de simulación utilizando el software **ProModel**. Este ejercicio modela un sistema de atención médica en una clínica, donde se busca determinar el tiempo promedio de espera de un paciente antes de ser atendido por uno de los tres doctores disponibles, simulando la operación durante 30 días (720 horas).
+
+---
+
+# Descripción del Problema
+
+A una clínica llegan todos los días a consulta un promedio de **70 pacientes** con distribución **Poisson**. Los registros históricos muestran un patrón de llegadas variable a lo largo del día.
+
+Las características del sistema son:
+
+- **Tiempo de consulta:** Distribución uniforme entre 25 y 35 minutos — $U(30,5)$.
+- **Médicos disponibles:** 3 doctores para las consultas.
+- **Duración de la simulación:** 30 días (720 horas).
+- **Objetivo:** Encontrar el **tiempo promedio de espera** de un paciente antes de ser atendido.
+
+---
+
+# Desarrollo Paso a Paso en ProModel
+
+## Paso 1: Definición de Locaciones
+
+En este primer paso se crearon los lugares físicos donde se desarrollará la simulación de la clínica. Se configuró la **Zona\_de\_espera\_de\_pacientes**, que es el espacio a donde llegan las personas a registrarse, con capacidad **INFINITA** para que no haya límite en la sala de espera. Luego se definieron los **Consultorios\_Médicos** con el nombre `Doctor`, configurando el sistema con **3 unidades** para representar que hay tres doctores atendiendo al mismo tiempo en paralelo. ProModel genera automáticamente `Doctor.1`, `Doctor.2` y `Doctor.3`.
+
+![Ventana de Locaciones — Zona\_de\_espera\_de\_pacientes con capacidad INFINITA y Doctor con 3 unidades](imgs/paso_07.png){width=95%}
+
+La tabla muestra las locaciones definidas: `Zona_de_espera_de_pacientes` con capacidad INFINITA y 1 unidad, y `Doctor` con capacidad 1 y **3 unidades** (más sus instancias Doctor.1, Doctor.2 y Doctor.3), todas sin restricción de tiempo de movimiento (TMs: Ninguna).
+
+## Paso 2: Definición de Entidades
+
+En este segundo paso se configuró el elemento que se va a mover por todo el sistema, al cual se denominó **Paciente\_clinica**. Se accede desde el menú **Construir → Entidades**.
+
+![Ventana de Entidades — Paciente\_clinica con velocidad de movimiento 150 Ppm](imgs/paso_05.png){width=85%}
+
+Se creó una única entidad `Paciente_clinica` con velocidad de movimiento de **150 unidades por minuto**, que representa la velocidad con la que los pacientes se desplazan entre las locaciones del sistema.
+
+## Paso 3: Definición de Arribos
+
+En este tercer paso se programó la entrada de los pacientes a la clínica. Se indicó que la entidad `Paciente_clinica` ingresará a la locación `Fila_de_pacientes` con una cantidad por arribo de **P(70)** (distribución Poisson con media 70 pacientes), de forma continua e infinita durante toda la simulación. Esto cumple con las condiciones de 70 visitas diarias descritas en el ejercicio.
+
+![Ventana de Arribos — Paciente\_clinica llega a Fila\_de\_pacientes con P(70); Llegadas de forma continua](imgs/paso_03.png){width=95%}
+
+La configuración establece la entidad `Paciente_clinica` llegando a la locación `Fila_de_pacientes` con una distribución Poisson de media 70 pacientes por día, de manera continua durante toda la simulación.
+
+## Paso 4: Definición de Procesos y Rutas
+
+En este cuarto paso se programó la ruta de atención de los pacientes dentro de la clínica. Se indicó que al llegar a la `Fila_de_pacientes` los pacientes pasan directamente a los `Consultorios_Medicos` (locación `Doctor`). En esta estación se asignó un tiempo de atención de **WAIT U(30,5) minutos** para simular de forma exacta las consultas médicas solicitadas por el ejercicio (distribución uniforme entre 25 y 35 minutos). Finalmente el paciente se dirige a la salida del sistema (EXIT).
+
+![Ventana de Procesos — Paciente\_clinica: ruta Fila\_de\_pacientes → Doctor con operación Wait U(30, 5) min](imgs/paso_01.png){width=95%}
+
+La tabla de procesos muestra dos filas: la primera indica que `Paciente_clinica` en `Fila_de_pacientes` no tiene operación y pasa al `Doctor`; la segunda indica que en `Doctor` se ejecuta la operación `Wait U(30, 5) min` y el paciente sale del sistema.
+
+## Paso 5: Configuración del Tiempo de Simulación
+
+En este quinto paso se definió el tiempo total que estará funcionando el modelo. Se accedió al menú **Simulación → Opciones** y en la casilla de tiempo se colocaron **720 horas** (equivalentes a los 30 días completos requeridos por el ejercicio: 30 días × 24 horas/día = 720 horas). La unidad de tiempo por defecto es **HORA**. Esto permite analizar el comportamiento y la atención de la clínica durante todo un mes de trabajo.
+
+![Opciones de Simulación — Tiempo Simul.: 720 horas, precisión del reloj en Minuto, Reporte Estándar](imgs/paso_00.png){width=85%}
+
+El cuadro de configuración muestra el **Tiempo de corrida** configurado como **720** en la casilla `Tiempo Simul.*`, con la unidad de tiempo en **Horas** (según la nota del sistema), la precisión del reloj en **Minuto**, y el reporte de resultados en modo **Estándar**.
+
+## Paso 6: Ejecución de la Simulación
+
+Con la configuración completa, se ejecutó la simulación presionando el botón verde de inicio. El sistema corrió de manera continua hasta completar las **720 horas** de trabajo programadas.
+
+![Animación de la simulación en ejecución — Fila de pacientes con 13 pacientes en espera y los tres consultorios activos](imgs/paso_06.png){width=95%}
+
+Durante la ejecución se observa la animación del sistema: a la izquierda la **Fila de pacientes** (con el edificio de la clínica y la barra azul indicando 13 pacientes en espera en ese momento), y a la derecha los tres consultorios **Doctor.1**, **Doctor.2** y **Doctor.3** con los indicadores de estado (círculos verdes) confirmando que los tres doctores están atendiendo simultáneamente.
+
+![Contador de tiempo durante la ejecución — HR:89 MIN:32](imgs/paso_08.png){width=60%}
+
+El contador de tiempo de simulación muestra el avance en tiempo real de la simulación (HR:89, MIN:32 en este instante), confirmando que el modelo está corriendo correctamente a través de las 720 horas programadas.
+
+Al finalizar, el programa desplegó automáticamente un cuadro de diálogo confirmando el término de la simulación y preguntando si se desea revisar el reporte con los resultados estadísticos.
+
+![Ventana Output Viewer al finalizar la simulación](imgs/paso_04.png){width=85%}
+
+El sistema presenta la ventana de **OUTPUT VIEWER** al concluir las 720 horas, indicando que la simulación terminó exitosamente y los resultados están disponibles para su análisis.
+
+## Paso 7: Análisis de Resultados (Output)
+
+Entrando a **Output** se pueden observar mediante barras de colores los indicadores estadísticos del sistema, incluyendo el porcentaje de tiempo real que los `Consultorios_Medicos` pasaron trabajando, esperando o inactivos.
+
+![Reporte Output — gráficos de estados de entidades, locaciones y resultados estadísticos](imgs/paso_02.png){width=95%}
+
+El reporte de Output muestra los siguientes paneles:
+
+- **Cuadro de indicadores (Baseline):** La entidad `Paciente clínica` registró **513 salidas totales** con un **tiempo promedio en sistema de 79.99 minutos**.
+- **Entidad Estados:** La barra de `Paciente clínica` muestra el porcentaje del tiempo en cada estado (lógica de movimiento, esperando, en operación), evidenciando que una proporción significativa del tiempo total los pacientes permanecen en espera.
+- **Capacidad Individual Location Estados:** Los tres consultorios (`Doctor.1`, `Doctor.2`, `Doctor.3`) y el agregado `Doctor` muestran aproximadamente un **50% de tiempo en operación** (barra verde) y el resto en estado inactivo (barra azul), lo que indica una utilización moderada de los recursos médicos.
+- **Multiple Capacity Locación Estados:** La `Fila de pacientes` muestra que aproximadamente el **60% del tiempo** hay pacientes en espera (% Parte Ocupada en color celeste), confirmando que se generan colas durante los periodos de alta demanda.
+
+---
+
+# Conclusiones
+
+Con base en los resultados obtenidos de la simulación de 30 días (720 horas) del sistema de atención de la clínica con 3 doctores y una demanda de 70 pacientes diarios con distribución Poisson, se concluye:
+
+1. **Tiempo promedio en sistema:** El tiempo promedio total que un paciente permanece en el sistema (espera + consulta) fue de aproximadamente **79.99 minutos**.
+2. **Tiempo promedio de espera:** Descontando el tiempo de consulta promedio de 30 minutos ($U(30,5)$), el **tiempo de espera** antes de ser atendido es de aproximadamente **49.99 minutos**, lo cual es considerable.
+3. **Utilización de médicos:** Los tres consultorios presentan una utilización de aproximadamente el **50%**, lo que sugiere que los recursos no están saturados en promedio, pero los picos de llegada generados por la distribución Poisson provocan colas temporales importantes.
+4. **Comportamiento de la cola:** La fila de pacientes estuvo ocupada aproximadamente el **60% del tiempo**, confirmando que la variabilidad inherente de las llegadas Poisson genera periodos de congestión incluso con capacidad suficiente en promedio.
+5. **Recomendación:** Para reducir el tiempo de espera se sugiere implementar un sistema de citas escalonadas que distribuya las llegadas de forma más uniforme a lo largo del día, o considerar un cuarto doctor durante las horas de mayor demanda.
+
+---
+
+# Referencias
+
+- Banks, J., Carson II, J. S., Nelson, B. L., & Nicol, D. M. (2010). *Discrete-Event System Simulation* (5th ed.). Prentice Hall.
+- García Dunna, E., García Reyes, H., & Cárdenas Barrón, L. E. (2013). *Simulación y Análisis de Sistemas con ProModel* (2.ª ed.). Pearson Educación.
+- Harrell, C., Ghosh, B. K., & Bowden, R. O. (2004). *Simulation Using ProModel* (2nd ed.). McGraw-Hill.
+- Law, A. M. (2015). *Simulation Modeling and Analysis* (5th ed.). McGraw-Hill Education.

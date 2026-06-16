@@ -1,0 +1,159 @@
+---
+title: "Defensa Legal ante Delitos Informáticos: Guía para el Ingeniero de Software en el Perú"
+author: "Elias Ronal Ticona Callata"
+date: "2026-05-20"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    classoption: [10pt, a4paper]
+    geometry: "top=2cm, bottom=2cm, left=2.2cm, right=2.2cm"
+    fontfamily: times
+    linestretch: 1.1
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{titling}
+        \usepackage{titlesec}
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{longtable}
+        \usepackage{enumitem}
+        \usepackage{fancyhdr}
+        \usepackage{microtype}
+        \usepackage{parskip}
+
+        %% Encabezado APA estilo portada
+        \pretitle{\begin{center}\large\bfseries}
+        \posttitle{\end{center}}
+        \preauthor{\begin{center}\normalsize}
+        \postauthor{\end{center}}
+        \predate{\begin{center}\small}
+        \postdate{\end{center}\vspace{-6pt}}
+
+        %% Encabezamiento de página
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyhead[L]{\small\textit{DEFENSA LEGAL -- DELITOS INFORMÁTICOS}}
+        \fancyhead[R]{\small\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+
+        %% Secciones estilo APA (negrita, centrada para nivel 1)
+        \titleformat{\section}{\normalsize\bfseries\centering}{}{0em}{}
+        \titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+        \titleformat{\subsubsection}{\normalsize\bfseries\itshape}{}{0em}{}
+        \titlespacing{\section}{0pt}{6pt}{2pt}
+        \titlespacing{\subsection}{0pt}{4pt}{1pt}
+
+        %% Tablas compactas
+        \renewcommand{\arraystretch}{0.80}
+        \setlength{\tabcolsep}{3.5pt}
+
+        %% Abstract APA
+        \newenvironment{apaabstract}{%
+          \begin{center}\textbf{Resumen}\end{center}%
+          \small\setlength{\parindent}{0pt}%
+        }{\vspace{6pt}}
+
+        %% Metadatos
+        \newcommand{\institucion}{Universidad Nacional de Juliaca}
+        \newcommand{\departamento}{Escuela Profesional de Ingeniería de Software y Sistemas}
+---
+
+\begin{center}
+{\large\bfseries Defensa Legal ante Delitos Informáticos:\\
+Guía para el Ingeniero de Software en el Perú}\\[4pt]
+{\normalsize Elias Ronal Ticona Callata}\\
+{\small Universidad Nacional de Juliaca\\
+Escuela Profesional de Ingeniería de Software y Sistemas\\
+20 de mayo de 2026}
+\end{center}
+
+\begin{apaabstract}
+El ingeniero de software en cargos de responsabilidad en entidades bancarias,
+municipalidades o empresas privadas enfrenta exposición ante la Ley N.° 30096 (Ley de
+Delitos Informáticos) y normas conexas del ordenamiento peruano. Este documento sintetiza
+los tipos penales aplicables, las entidades persecutorias, los documentos de cargo y
+descargo, los actores procesales y las estrategias defensivas disponibles según el tipo
+de contrato y rango jerárquico, con el objetivo de que el profesional TI conozca sus
+derechos y herramientas legales ante una imputación en el Perú.
+
+\textit{Palabras clave}: delitos informáticos, Ley 30096, defensa penal, ingeniería de software, Perú
+\end{apaabstract}
+
+# Marco Legal — Ley N.° 30096 y Normas Conexas
+
+La **Ley N.° 30096** (modificada por Ley N.° 30171, 2014) es la norma principal: exige
+que el acto sea *deliberado e ilegítimo*, protegiendo al ingeniero que actúa dentro de
+su función. El **D.Leg. N.° 1273** incorporó los Arts. 207-A al 207-D al Código Penal.
+Normativa sectorial adicional: Res. SBS N.° 504-2021 (banca), D.Leg. N.° 1412 y
+NTP-ISO/IEC 27001 (Estado), Ley N.° 29733 (datos personales) y el Convenio de Budapest,
+ratificado por Perú mediante R.L. N.° 30913 (2019).
+
+| Norma | Conducta tipificada | Pena |
+|:---|:---|:---|
+| Art. 2 Ley 30096 | Acceso ilícito a sistema o dato | 1–4 a.; agrav. 3–6 |
+| Art. 3 Ley 30096 | Atentado a integridad de datos (borrar, alterar) | 3–6 años |
+| Art. 4 Ley 30096 | Atentado a integridad del sistema | 3–6 años |
+| Art. 7 Ley 30096 | Fraude informático con beneficio económico | 3–8 años |
+| Art. 10 Ley 30096 | Tráfico ilegal de datos personales | 3–5 años |
+| Art. 207-D CP | Agravante: sistema bancario o estatal | Hasta 10 años |
+| Art. 154-A CP | Violación de datos personales (CP) | 2–5 años |
+| Art. 196-A CP | Fraude informático (Código Penal) | 3–8 años |
+| Art. 387/398 CP | Peculado / corrupción (servidor público TI) | 4–8 años |
+
+: Tipos penales frecuentes para el ingeniero de software
+
+# Actores del Proceso Penal
+
+| Actor | Institución | Función clave |
+|:---|:---|:---|
+| Fiscal especializado | FECOD – Ministerio Público | Dirige investigación, formula acusación, solicita pericias |
+| Perito oficial | DIVINDAT – PNP | Análisis forense, emite Informe Técnico Policial (ITP) |
+| Juez de investigación (JIP) | Poder Judicial | Autoriza allanamientos, prisión preventiva, nulidades |
+| Juez / Sala Penal | Poder Judicial | Dirige juicio oral y dicta sentencia |
+| Procurador Público | Estado agraviado | Representa al Estado, solicita medidas cautelares |
+| Abogado defensor | Privado | Estrategia, contra-pericia, recursos, excepciones |
+| Perito de parte | Experto contratado | Contra-pericia técnica; declara en audiencia como testigo |
+| Agraviado / actor civil | Empresa o entidad | Denuncia, aporta logs y auditorías, reclama reparación civil |
+
+: Actores del proceso penal por delito informático
+
+# Documentos de Cargo (Acusación) y de Defensa
+
+| # | Tipo | Documento | Generado por |
+|:-:|:---|:---|:---|
+| 1 | Cargo | Denuncia formal + Acta PNP | Agraviado / DIVINDAT |
+| 2 | Cargo | Informe Técnico Policial (ITP) — hallazgos forenses | DIVINDAT – PNP |
+| 3 | Cargo | Dictamen pericial oficial (ISO/IEC 27037) | Perito fiscal/juzgado |
+| 4 | Cargo | Acta de incautación de equipos y servidores | Fiscal + PNP |
+| 5 | Cargo | Cadena de custodia digital (hash MD5/SHA-256) | Fiscal / DIVINDAT |
+| 6 | Cargo | Registros de acceso: logs (SIEM, AD, VPN, DB) | Empresa agraviada |
+| 7 | Cargo | Imagen forense bit-a-bit del disco del imputado | DIVINDAT |
+| 8 | Cargo | Contratos y políticas TI firmadas por el imputado | Empresa |
+| 9 | Cargo | Pericia contable — cuantificación del daño económico | Perito fiscal |
+| 10 | Cargo | Acusación fiscal escrita (cargos, pena, rep. civil) | Fiscal FECOD |
+| 11 | Defensa | Contra-pericia informática de parte | Perito contratado |
+| 12 | Defensa | Tickets de cambio / autorizaciones (JIRA, ServiceNow) | Imputado / defensor |
+| 13 | Defensa | Manual de funciones, contrato y evaluaciones laborales | Imputado |
+| 14 | Defensa | Excepción de naturaleza de acción o prescripción | Abogado defensor |
+| 15 | Defensa | Solicitud de nulidad — Art. 159 NCPP | Abogado defensor |
+| 16 | Defensa | Habeas corpus / Apelación / Casación | Abogado defensor |
+
+: Documentos del proceso penal por delito informático
+
+# Estrategias de Defensa y Recomendaciones
+
+**E1 — Demostrar autorización del acceso.** La Ley 30171 exige acto *ilegítimo*. Tickets de cambio, correos del superior y el manual de funciones eliminan el elemento normativo del tipo penal.
+
+**E2 — Cuestionar la pericia oficial.** Verificar cumplimiento de ISO/IEC 27037:2016, integridad de hashes y uso de write-blocker. Un quiebre en la cadena de custodia habilita la exclusión de la prueba por Art. 159 NCPP (*fruto del árbol envenenado*).
+
+**E3 — Ausencia de dolo.** Si el ingeniero actuó por instrucción sin conocer la ilicitud: error de tipo (Art. 14 CP). Aplica especialmente a ingenieros junior o contratistas sin acceso a la política completa de seguridad de la organización.
+
+**E4 — Atribuir autoría a tercero.** Acceso desde IP inusual, horario fuera del registro físico de ingreso o rastros de malware en el equipo del imputado debilitan la atribución técnica de la fiscalía.
+
+**E5 — Impugnar el monto del daño.** Una contra-pericia contable puede reducir la pena y la reparación civil si el perjuicio real fue menor al alegado o ya fue cubierto por un seguro corporativo (póliza D&O).
+
+**E6 — Principio de oportunidad / terminación anticipada.** Para delitos con pena ≤ 4 años (Art. 2 NCPP): archivar mediante pago de reparación civil acordado con el fiscal. En delitos mayores, explorar terminación anticipada con rebaja de hasta 1/6 de pena (Art. 468 NCPP).
+
+**Recomendaciones preventivas:** (1) documentar toda autorización antes de ejecutar acciones con privilegios elevados (correo, ticket en ITSM); (2) conservar copia personal del contrato, manual de funciones y políticas TI firmadas; (3) al cesar en el cargo, exigir por escrito la desactivación inmediata de credenciales; (4) ante una brecha de seguridad, reportar formalmente de inmediato — el que reporta está protegido; (5) ante una incautación, no resistir, exigir copia del acta de inventario y contactar a un abogado de inmediato; (6) en cargos directivos o de jefe de sistemas, contratar una póliza D&O (Directores y Funcionarios) como medida de protección patrimonial.

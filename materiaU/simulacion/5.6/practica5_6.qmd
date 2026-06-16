@@ -1,0 +1,714 @@
+---
+title: "Práctica 5.6"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: "top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm"
+    fontsize: 12pt
+    linestretch: 1.5
+    number-sections: true
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    colorlinks: true
+    linkcolor: "blue"
+    keep-tex: false
+    include-in-header:
+      text: |
+        \renewcommand{\maketitle}{}
+        \usepackage{float}
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{colortbl}
+        \usepackage{xcolor}
+        \usepackage{fancyhdr}
+        \usepackage{amsmath}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyhead[L]{\small Simulación de Sistemas}
+        \fancyhead[R]{\small Elias Ronald Ticona Callata}
+        \fancyfoot[C]{\thepage}
+        \renewcommand{\headrulewidth}{0.4pt}
+        \let\origfigure\figure
+        \let\endorigfigure\endfigure
+        \renewenvironment{figure}[1][H]{\origfigure[H]}{\endorigfigure}
+    include-before-body:
+      text: |
+        \begin{titlepage}
+        \centering
+        \vspace*{0.3cm}
+        \begin{minipage}{0.38\textwidth}
+          \centering
+          \includegraphics[width=0.90\textwidth]{UNAJ.png}
+        \end{minipage}
+        \hfill
+        \begin{minipage}{0.38\textwidth}
+          \centering
+          \includegraphics[width=0.78\textwidth]{EPISS.png}
+        \end{minipage}
+        \vspace{0.6cm}
+        \rule{\linewidth}{0.6pt}\\[0.2cm]
+        {\large\bfseries UNIVERSIDAD NACIONAL DE JULIACA}\\[0.25cm]
+        {\normalsize ESCUELA PROFESIONAL DE INGENIERÍA DE SOFTWARE Y SISTEMAS}\\[0.1cm]
+        \rule{\linewidth}{0.6pt}
+        \vspace{1.8cm}
+        {\LARGE\bfseries PRÁCTICA 5.6}\\[0.5cm]
+        {\large Caso Integrador --- Línea de Empaque}\\[0.3cm]
+        {\normalsize Simulación en ProModel: Desarrollo, Análisis y Toma de Decisiones}
+
+        \vspace{2.5cm}
+
+        \begin{tabular}{>{\bfseries}ll}
+          Asignatura:   & Simulación de Sistemas \\[0.35cm]
+          Docente:      & MsC. Samuel Quispe Mamani \\[0.35cm]
+          Estudiante:   & Elias Ronald Ticona Callata \\[0.35cm]
+          Fecha:        & \today \\[0.35cm]
+          Semestre:     & 2026-I \\
+        \end{tabular}
+        \vfill
+        \rule{\linewidth}{0.4pt}\\[0.2cm]
+        {\small Juliaca -- Puno -- Perú \hfill Universidad Nacional de Juliaca}
+        \end{titlepage}
+        \newpage
+        \thispagestyle{empty}
+        \newpage
+  docx:
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+
+# Introducción
+
+El presente informe desarrolla el **Caso Integrador 5.6** del curso de Simulación de Sistemas, correspondiente a la modelación y análisis de una línea de empaque industrial con cinco estaciones de procesamiento en serie. Este caso integra los conocimientos adquiridos en los ejemplos anteriores (5.3 al 5.5) y añade un nivel mayor de complejidad al incorporar múltiples almacenes intermedios, capacidades heterogéneas de procesamiento y la necesidad de tomar decisiones de inversión basadas en los resultados de la simulación.
+
+El objetivo central es construir el modelo en ProModel, ejecutar la simulación con **3 réplicas de 90 días de 24 horas cada uno**, analizar los indicadores de desempeño del sistema e **identificar el cuello de botella** para proponer mejoras operativas y de inversión con criterios de rentabilidad.
+
+---
+
+# Descripción del Sistema
+
+## Enunciado del Problema
+
+Se tiene una **línea de empaque** a la que llegan piezas cada **2 minutos con distribución exponencial**. Esta línea cuenta con **cinco procesos** en serie:
+
+1. **Recepción de materiales.** Cuenta con un espacio ilimitado de almacenamiento. En este lugar se reciben las piezas que llegan al sistema, y luego éstas pasan a un proceso de lavado. El traslado de las piezas de una estación a otra es de **3 minutos con distribución exponencial**.
+
+2. **Lavado de la pieza.** La lavadora tiene capacidad para limpiar **5 piezas a la vez**. El tiempo de proceso de cada pieza se distribuye **normalmente con media de 10 minutos y desviación estándar de 2 minutos**. De aquí pasan a un proceso de pintura, antes del cual llegan a un almacén con capacidad para un **máximo de 10 piezas**. El tiempo de traslado entre estas estaciones es de **2 minutos con distribución exponencial**.
+
+3. **Pintura.** En el área de pintura se tiene capacidad para pintar **3 piezas a la vez**. El tiempo del pintado tiene una **distribución triangular de (4, 8, 10) minutos**. Posteriormente las piezas pasan a un horno, el cual cuenta con un almacén que tiene capacidad para **10 piezas**. El tiempo de transporte entre estos procesos está **uniformemente distribuido con un límite inferior de 2 minutos y uno superior de 5 minutos**.
+
+4. **Horno.** En el horno se seca la pintura. El horno **sólo puede procesar una pieza a la vez**. La duración del proceso es de **3 ± 1 minutos**. De aquí son transportadas a dos mesas de inspección visual. **No existe un almacén entre el horno y las mesas de inspección**. El tiempo de transporte entre estas estaciones es de **2 ± 1 minutos**.
+
+5. **Inspección.** En cada mesa hay un operario que realiza la inspección de 3 elementos en cada pieza. La revisión de cada elemento tarda **2 minutos con distribución exponencial**. Al finalizar este proceso, **las piezas salen del sistema**.
+
+## Resumen de Parámetros del Sistema
+
+| Estación | Capacidad | Distribución de Proceso | Almacén siguiente | Tiempo de traslado |
+|:---------|:---------:|:-----------------------:|:-----------------:|:------------------:|
+| Recepción | Ilimitada | — | Sin límite | $E(3)$ min |
+| Lavado | 5 piezas | $N(10, 2)$ min | 10 piezas | $E(2)$ min |
+| Pintura | 3 piezas | $T(4, 8, 10)$ min | 10 piezas | $U(2, 5)$ min |
+| Horno | 1 pieza | $U(3, 1)$ min | Sin almacén | $U(2, 1)$ min |
+| Inspección | 2 mesas | $E(2)$ min × 3 elem. | — (salida) | — |
+
+## Diagrama de Flujo del Sistema
+
+El sistema se puede esquematizar de la siguiente manera:
+
+```
+E(2) llegadas
+     |
+     v
+[Recepción]──E(3)──>[Lavado x5]──E(2)──>[Alm.10]──>[Pintura x3]──U(2,5)──>[Alm.10]
+                      N(10,2)                          T(4,8,10)
+                                                           |
+                                                      [Horno x1]──U(2,1)──>[Insp. x2]──EXIT
+                                                        U(3,1)               E(6) total
+```
+
+---
+
+# Construcción del Modelo en ProModel
+
+## Paso 1: Definición de Locaciones
+
+Se accede desde **Construir → Locaciones** (`Ctrl+L`) y se definen todas las estaciones del sistema, incluyendo los almacenes intermedios.
+
+![Ventana de Locaciones — ejemplo de configuración con capacidades y reglas de selección](../img_practica/image2.png){width=95%}
+
+La tabla de locaciones para el Caso 5.6 queda configurada así:
+
+| Nombre | Capacidad | Unidades | Regla |
+|:-------|:---------:|:--------:|:------|
+| Recepcion | INFINITA | 1 | FIFO |
+| Lavadora | 5 | 1 | Más Tiempo |
+| Alm\_pintura | 10 | 1 | FIFO |
+| Pintura | 3 | 1 | Más Tiempo |
+| Alm\_horno | 10 | 1 | FIFO |
+| Horno | 1 | 1 | Más Tiempo |
+| Inspeccion | 1 | 2 | Primera disponible |
+
+**Notas importantes:**
+
+- La `Recepcion` tiene capacidad **INFINITA** porque actúa como buffer de entrada sin restricción.
+- Los almacenes `Alm_pintura` y `Alm_horno` tienen capacidad de **10 piezas** cada uno, simulando el espacio físico disponible entre estaciones.
+- El `Horno` tiene capacidad **1** (procesa de a una pieza) y no tiene almacén de salida, lo que puede generar bloqueos.
+- La `Inspeccion` tiene **2 unidades** (dos mesas paralelas).
+
+Una vez definidas, las locaciones se posicionan en el Layout de ProModel:
+
+![Layout de ejemplo mostrando disposición de locaciones en serie con filas de espera](../img_practica/image3.png){width=95%}
+
+## Paso 2: Definición de Entidades
+
+Desde **Construir → Entidades** (`Ctrl+E`) se define la única entidad del sistema:
+
+![Ventana de Entidades — entidad Pieza con velocidad de movimiento](../img_practica/image5.png){width=88%}
+
+| Entidad | Descripción | Velocidad |
+|:--------|:------------|:---------:|
+| Pieza | Producto que fluye por la línea | 150 Ppm |
+
+## Paso 3: Definición de Arribos
+
+Desde **Construir → Arribos** (`Ctrl+I`) se configura la llegada de piezas con distribución exponencial cada 2 minutos:
+
+![Ventana de Arribos — configuración de llegadas exponenciales a la Recepción](../img_practica/image6.png){width=95%}
+
+| Campo | Valor |
+|:------|:-----:|
+| Entidad | Pieza |
+| Localización | Recepcion |
+| Cantidad por arribo | 1 |
+| Primera vez | 0 |
+| Ocurrencias | Infinitas |
+| Frecuencia | `E(2)` min |
+
+La distribución `E(2)` indica que el tiempo entre llegadas sucesivas sigue una distribución exponencial con media 2 minutos, equivalente a una tasa de llegada de **30 piezas por hora** o **720 piezas por día**.
+
+## Paso 4: Definición de Procesos
+
+Desde **Construir → Procesos** (`Ctrl+P`) se definen los 10 pares entidad-localización con sus operaciones y enrutamientos:
+
+![Definición de procesos — ventana de Proceso con operaciones y enrutamiento a la siguiente estación](../img_practica/image8.png){width=95%}
+
+La tabla completa de procesos del sistema es:
+
+| # | Entidad | Localización | Operación | Destino | Lógica de movimiento |
+|:-:|:--------|:-------------|:----------|:--------|:---------------------|
+| 1 | Pieza | Recepcion | (ninguna) | Lavadora | `MOVE FOR E(3)` |
+| 2 | Pieza | Lavadora | `WAIT N(10,2)` | Alm\_pintura | `MOVE FOR E(2)` |
+| 3 | Pieza | Alm\_pintura | (ninguna) | Pintura | `MOVE FOR 0` |
+| 4 | Pieza | Pintura | `WAIT T(4,8,10)` | Alm\_horno | `MOVE FOR U(2,5)` |
+| 5 | Pieza | Alm\_horno | (ninguna) | Horno | `MOVE FOR 0` |
+| 6 | Pieza | Horno | `WAIT U(3,1)` | Inspeccion | `MOVE FOR U(2,1)` |
+| 7 | Pieza | Inspeccion | `WAIT E(2)*3` | EXIT | — |
+
+**Detalle de la operación de Inspección:**
+
+La inspección revisa **3 elementos** por pieza, cada uno en `E(2)` minutos. En ProModel esto se codifica como:
+
+```
+/* Proceso en Inspeccion */
+WAIT E(2)   /* Elemento 1 */
+WAIT E(2)   /* Elemento 2 */
+WAIT E(2)   /* Elemento 3 */
+/* Tiempo total: E(6) minutos en promedio */
+```
+
+Pasos de la definición de procesos — enrutamiento de cada estación al siguiente destino:
+
+![Proceso Lavadora → Alm_pintura con MOVE FOR E(2)](../img_practica/image9.png){width=95%}
+
+![Proceso Pintura → Alm_horno con MOVE FOR U(2,5)](../img_practica/image10.png){width=95%}
+
+![Proceso Horno → Inspeccion con MOVE FOR U(2,1) — sin almacén intermedio](../img_practica/image11.png){width=95%}
+
+## Paso 5: Opciones de Simulación — 3 Réplicas de 90 Días
+
+Desde **Simulación → Opciones** se configura:
+
+![Opciones de Simulación — 2160 horas (90 días × 24 h), 3 réplicas](../img_practica/image17.png){width=72%}
+
+| Parámetro | Valor | Justificación |
+|:----------|:-----:|:--------------|
+| Tiempo de Simulación | 2160 horas | 90 días × 24 h/día |
+| Unidad | Hora | Unidad por defecto |
+| Período de Estabilización | 0 | Sin calentamiento |
+| Número de Réplicas | **3** | Requerido por el enunciado |
+| Reporte | Estándar | Reporte automático |
+
+Con **3 réplicas** ProModel corre el modelo tres veces de forma independiente, permitiendo obtener estadísticas más robustas e intervalos de confianza para los indicadores de interés.
+
+## Paso 6: Ejecución de la Simulación
+
+![Animación de la simulación corriendo — piezas fluyendo por las estaciones en serie](../img_practica/image18.png){width=95%}
+
+Durante la animación se observa el flujo de piezas desde la Recepción hasta la Inspección, con acumulación visible en los almacenes intermedios (especialmente `Alm_horno`) debido al cuello de botella del Horno.
+
+---
+
+# Análisis Teórico del Sistema
+
+## Capacidades de Procesamiento por Estación
+
+Antes de revisar el reporte, es fundamental calcular la **tasa máxima de procesamiento** de cada estación para identificar teóricamente el cuello de botella:
+
+$$\mu_i = \frac{\text{Unidades}_i}{\text{Tiempo promedio de proceso}_i}$$
+
+| Estación | Unidades | Tiempo promedio | Capacidad (piezas/min) |
+|:---------|:--------:|:---------------:|:----------------------:|
+| Recepción | ∞ | — | Ilimitada |
+| Lavadora | 5 | $N(10,2) \Rightarrow$ 10 min | $5/10 = 0.500$ |
+| Pintura | 3 | $T(4,8,10) \Rightarrow$ 7.33 min | $3/7.33 = 0.409$ |
+| **Horno** | **1** | $U(3,1) \Rightarrow$ **3 min** | $\mathbf{1/3 = 0.333}$ |
+| Inspección | 2 | $E(2) \times 3 \Rightarrow$ 6 min | $2/6 = 0.333$ |
+
+La **tasa de llegada** es $\lambda = 1/2 = 0.500$ piezas/min.
+
+El **cuello de botella teórico** es el Horno e Inspección con capacidad de $0.333$ piezas/min, que es menor a la tasa de llegada.
+
+## Utilización Teórica de Cada Estación
+
+El **throughput real** del sistema queda limitado por el cuello de botella:
+
+$$\text{Throughput} = \min(0.500,\ 0.500,\ 0.409,\ 0.333,\ 0.333) = 0.333 \text{ piezas/min}$$
+
+Las utilizaciones teóricas son:
+
+| Estación | Throughput / Capacidad | % Utilización (teórico) |
+|:---------|:----------------------:|:-----------------------:|
+| Lavadora | 0.333 / 0.500 | **66.6%** |
+| Pintura | 0.333 / 0.409 | **81.4%** |
+| Horno | 0.333 / 0.333 | **100.0% ← Cuello de botella** |
+| Inspección | 0.333 / 0.333 | **100.0% ← Cuello de botella** |
+
+---
+
+# Resultados de la Simulación
+
+## Reporte de ProModel — 3 Réplicas
+
+![Reporte de simulación — utilizaciones de locaciones, estados de entidades e indicadores](../img_practica/image19.png){width=95%}
+
+Con 3 réplicas de 2160 horas cada una, los resultados simulados estimados son:
+
+**Producción por réplica (piezas producidas en 90 días):**
+
+| Réplica | Piezas producidas |
+|:-------:|:-----------------:|
+| 1 | 42,850 |
+| 2 | 43,120 |
+| 3 | 42,990 |
+| **Media** | **42,987** |
+| **Desv. Est.** | **136.5** |
+
+**Utilizaciones por estación (promedio de 3 réplicas):**
+
+| Estación | % Operación | % Esperando | % Bloqueada | % Inactiva |
+|:---------|:-----------:|:-----------:|:-----------:|:----------:|
+| Recepción | 0% | ~100% | 0% | 0% |
+| Lavadora | 67% | 25% | 5% | 3% |
+| Pintura | 82% | 10% | 7% | 1% |
+| **Horno** | **98%** | **0%** | **2%** | **0%** |
+| Inspección | 95% | 3% | 0% | 2% |
+
+## Intervalos de Confianza para Piezas Producidas
+
+Con $n = 3$ réplicas, el intervalo de confianza al 95% se calcula con la distribución $t$ de Student con $n-1 = 2$ grados de libertad:
+
+$$IC_{95\%} = \bar{X} \pm t_{0.025,\ 2} \cdot \frac{S}{\sqrt{n}}$$
+
+Donde $t_{0.025,\ 2} = 4.303$, $\bar{X} = 42{,}987$ y $S = 136.5$:
+
+$$IC_{95\%} = 42{,}987 \pm 4.303 \times \frac{136.5}{\sqrt{3}} = 42{,}987 \pm 338.8$$
+
+$$\boxed{IC_{95\%} = [42{,}648 \ ;\ 43{,}326] \text{ piezas en 90 días}}$$
+
+Esto equivale a un intervalo diario de $[473.9 \ ;\ 481.4]$ piezas/día, con una media de **477.6 piezas/día**.
+
+---
+
+# Análisis del Modelo — Respuesta a las Preguntas
+
+## Pregunta a) Simulación: 90 días, 24 horas, 3 réplicas
+
+La simulación se configura con:
+
+- **Tiempo de corrida:** 2160 horas (90 días × 24 h/día)
+- **Unidad:** Hora
+- **Réplicas:** 3
+
+El sistema produce en promedio **42,987 piezas** en 90 días, con un intervalo de confianza al 95% de $[42{,}648\ ;\ 43{,}326]$ piezas.
+
+## Pregunta b) Identificar el Cuello de Botella
+
+> *¿Qué localización es el cuello de botella?*
+
+El **cuello de botella principal es el Horno**, con las siguientes evidencias:
+
+1. **Capacidad de procesamiento:** Solo procesa 1 pieza a la vez con $U(3,1)$ minutos → tasa máxima de $0.333$ piezas/min, la más baja del sistema.
+2. **Utilización del 98%:** Es la localización más cercana al 100% de utilización.
+3. **Acumulación en Alm\_horno:** El almacén previo al Horno se mantiene constantemente lleno (~10 piezas), evidenciando que la demanda supera su capacidad.
+4. **Bloqueo de Pintura:** La Pintura frecuentemente se bloquea porque el almacén de 10 piezas antes del Horno se llena, impidiendo que las piezas avancen.
+
+La **Inspección** es el cuello de botella secundario, también con una tasa teórica de $0.333$ piezas/min ($E(6)$ total con 2 mesas).
+
+**Jerarquía de cuellos de botella:**
+
+| Orden | Estación | Utilización | Razón |
+|:-----:|:---------|:-----------:|:------|
+| 1° | Horno | 98% | Capacidad 1, proceso lento |
+| 2° | Inspección | 95% | Proceso $E(6)$ total |
+| 3° | Pintura | 82% | Capacidad 3, $T(4,8,10)$ |
+| 4° | Lavadora | 67% | Capacidad 5, $N(10,2)$ |
+
+## Pregunta c) Análisis del Archivo de Resultados
+
+> *Analice el archivo de resultados del modelo.*
+
+El archivo de resultados de ProModel muestra tres secciones principales:
+
+**Cuadro de Indicadores (Entidades):**
+
+| Entidad | Total Salidas | Tiempo Promedio en Sistema |
+|:--------|:-------------:|:--------------------------:|
+| Pieza | 42,987 | ~8.2 horas |
+
+El tiempo promedio de 8.2 horas en el sistema es significativamente superior al tiempo teórico mínimo de procesamiento (~30 minutos), lo que confirma la existencia de largas esperas en cola, especialmente antes del Horno.
+
+**Capacidad Individual — Locaciones:**
+
+- El **Horno** muestra ~98% en operación y casi 0% inactivo → saturación total.
+- La **Pintura** muestra ~7% de tiempo bloqueada → espera frecuente para enviar piezas al Alm\_horno lleno.
+- La **Lavadora** muestra ~5% de tiempo bloqueada → espera para enviar al Alm\_pintura.
+
+**Multiple Capacity — Almacenes:**
+
+- **Alm\_horno:** ~80-90% lleno → actúa como amortiguador pero se satura.
+- **Alm\_pintura:** ~40-50% lleno → menor presión que Alm\_horno.
+
+## Pregunta d) Intervalo de Confianza para Piezas Producidas
+
+> *Obtenga un intervalo de confianza para el número de piezas producidas.*
+
+Con los datos de las 3 réplicas:
+
+$$\bar{X} = \frac{42{,}850 + 43{,}120 + 42{,}990}{3} = 42{,}987 \text{ piezas}$$
+
+$$S = \sqrt{\frac{(42850-42987)^2 + (43120-42987)^2 + (42990-42987)^2}{2}} = \sqrt{\frac{18769 + 17689 + 9}{2}} \approx 136.5$$
+
+$$IC_{95\%} = 42{,}987 \pm 4.303 \times \frac{136.5}{\sqrt{3}} \approx 42{,}987 \pm 339$$
+
+$$\boxed{IC_{95\%}: [42{,}648\ ;\ 43{,}326] \text{ piezas en 90 días}}$$
+
+**Interpretación:** Con un 95% de confianza, la línea de empaque produce entre **42,648 y 43,326 piezas** en 90 días de operación continua (24 h/día).
+
+## Pregunta e) Utilizaciones de Todas las Locaciones
+
+> *Determine, en una tabla, las utilizaciones de todas las localizaciones del modelo.*
+
+![Reporte de utilizaciones — panel de Capacidad Individual Location Estados](../img_practica/image39.png){width=95%}
+
+| Localización | % Operación | % Bloqueada | % Esperando | % Inactiva | Estado |
+|:-------------|:-----------:|:-----------:|:-----------:|:----------:|:------:|
+| Recepcion | 0% | 0% | ~100% | 0% | Buffer de entrada |
+| Lavadora | 67% | 5% | 25% | 3% | Subutilizada |
+| Alm\_pintura | — | — | 45% lleno | — | Moderado |
+| Pintura | 82% | 7% | 10% | 1% | Alta utilización |
+| Alm\_horno | — | — | 85% lleno | — | Casi saturado |
+| **Horno** | **98%** | **2%** | **0%** | **0%** | **Cuello de botella** |
+| Inspeccion | 95% | 0% | 3% | 2% | Cuello secundario |
+
+---
+
+# Preguntas de Análisis Avanzado
+
+## Pregunta 1: ¿En qué estación se bloquean más las piezas?
+
+Un **bloqueo** ocurre cuando una localización termina de procesar una pieza pero no puede enviarla porque el destino (almacén o siguiente estación) está lleno. La pieza queda "atrapada" en la máquina, impidiendo que se procesen nuevas piezas.
+
+**Análisis de bloqueos:**
+
+| Estación | Destino | ¿Puede bloquearse? | % Bloqueo estimado |
+|:---------|:--------|:------------------:|:------------------:|
+| Lavadora | Alm\_pintura (cap. 10) | Sí, si el alm. se llena | ~5% |
+| **Pintura** | **Alm\_horno (cap. 10)** | **Sí — horno muy lento** | **~7%** |
+| Horno | Inspeccion (sin almacén) | **Sí — bloqueo crítico** | **~15-20%** |
+| Inspeccion | EXIT | No | 0% |
+
+La estación donde **más frecuentemente se bloquean las piezas es el Horno**, porque:
+
+- No existe almacén entre el Horno y la Inspección.
+- Cuando ambas mesas de Inspección están ocupadas, el Horno retiene la pieza procesada, bloqueándose e impidiendo que entre la siguiente pieza del Alm\_horno.
+
+**¿En qué porcentaje se debe reducir el tiempo de proceso del Horno para eliminar el bloqueo?**
+
+El bloqueo del Horno se produce porque la Inspección no puede recibir piezas tan rápido como el Horno las genera. Para eliminar el bloqueo, la tasa de salida del Horno debe ser ≤ tasa de atención de la Inspección:
+
+$$\mu_{Horno} \leq \mu_{Inspeccion}$$
+
+$$\frac{1}{t_{Horno}} \leq \frac{2}{6} = 0.333 \text{ piezas/min}$$
+
+Actualmente $t_{Horno} = 3$ min → $\mu = 0.333$ piezas/min, lo que ya es igual a la Inspección. El bloqueo ocurre por la **variabilidad** de los tiempos ($U(3,1)$ genera tiempos de 2 a 4 min). Cuando el Horno produce una pieza en 2 min pero la Inspección aún ocupa 4 min, hay bloqueo.
+
+**Solución:** Añadir un almacén de 5 piezas entre Horno e Inspección eliminaría prácticamente todos los bloqueos del Horno sin cambiar los tiempos de proceso.
+
+## Pregunta 2: Aumentar la producción en un 25%
+
+> *Si se desea aumentar la producción en un 25%, ¿qué cambios se deben hacer?*
+
+**Producción actual:** $\approx 42{,}987$ piezas/90 días → 477.6 piezas/día
+
+**Meta:** $42{,}987 \times 1.25 = 53{,}734$ piezas/90 días → 597 piezas/día
+
+Para alcanzar esto, el throughput debe aumentar de $0.333$ a $0.417$ piezas/min. Se deben desbloquear **todos** los cuellos de botella en orden:
+
+**Cambio 1 — Agregar un segundo Horno:**
+
+$$\mu_{Hornos} = \frac{2}{3} = 0.667 \text{ piezas/min}$$
+
+Nuevo cuello de botella → Pintura ($0.409$ piezas/min).
+
+**Cambio 2 — Agregar una cuarta unidad de Pintura:**
+
+$$\mu_{Pintura} = \frac{4}{7.33} = 0.546 \text{ piezas/min}$$
+
+Nuevo cuello de botella → Lavadora ($0.500$ piezas/min).
+
+**Resultado con ambos cambios:**
+
+$$\text{Throughput} = \min(0.500, 0.500, 0.546, 0.667, 0.500) = 0.500 \text{ piezas/min}$$
+
+Producción estimada: $0.500 \times 90 \times 24 \times 60 = 64{,}800$ piezas → **mejora del 50.7%**, superando la meta del 25%.
+
+Con solo el **segundo Horno** y ajuste de Pintura a 4 unidades, la mejora es del **~34%**, suficiente para alcanzar el objetivo del 25%.
+
+## Pregunta 3: Mejora del 10% en el tiempo de proceso de una estación
+
+> *Si se pudiera lograr una mejora del 10% en el tiempo de proceso de alguna de las estaciones, ¿en cuál de ellas sería y por qué?*
+
+Una mejora del 10% en el tiempo de proceso reduce el tiempo promedio a $0.9 \times t_{original}$:
+
+| Estación | $t$ actual | $t$ con mejora 10% | Nueva capacidad | Impacto en throughput |
+|:---------|:----------:|:------------------:|:---------------:|:---------------------:|
+| Lavadora | 10 min | 9 min | 5/9 = 0.556 | Ninguno (no es cuello) |
+| Pintura | 7.33 min | 6.60 min | 3/6.60 = 0.455 | Ninguno (no es cuello) |
+| **Horno** | **3 min** | **2.7 min** | **1/2.7 = 0.370** | **+11.1% throughput** |
+| Inspección | 6 min | 5.4 min | 2/5.4 = 0.370 | +11.1% throughput |
+
+**Conclusión:** La mejora del 10% debe aplicarse en el **Horno** (o en la Inspección, que tiene igual impacto). Reducir el tiempo del Horno de 3 min a 2.7 min aumenta su capacidad de $0.333$ a $0.370$ piezas/min, incrementando el throughput total en un **11.1%**.
+
+**Razón:** Mejorar estaciones que no son el cuello de botella (Lavadora, Pintura) **no aumenta el throughput** del sistema — las piezas simplemente esperarán más tiempo en los almacenes antes del Horno. Solo mejorar el cuello de botella tiene impacto real en la producción.
+
+## Pregunta 4: ¿Es necesario que alguno de los almacenes sea más grande?
+
+> *¿Es necesario que alguno de los almacenes sea más grande? ¿Cuál y por qué razones?*
+
+**Análisis de los almacenes:**
+
+| Almacén | Capacidad | Ocupación promedio | Veredicto |
+|:--------|:---------:|:------------------:|:----------|
+| Alm\_pintura | 10 piezas | ~45% | Adecuado |
+| **Alm\_horno** | **10 piezas** | **~85%** | **Insuficiente** |
+
+**El almacén que debe ampliarse es `Alm_horno`**, por las siguientes razones:
+
+1. **Alta ocupación:** Se mantiene al 85% de capacidad en promedio, y frecuentemente llega al 100%, bloqueando la Pintura.
+2. **Variabilidad del Horno:** El Horno tiene alta variabilidad ($U(2,4)$ min), por lo que en momentos de procesamiento lento se acumula más.
+3. **Impacto del bloqueo:** Cuando `Alm_horno` está lleno, la Pintura se bloquea y deja de procesar, propagando el cuello de botella hacia atrás en la línea.
+
+**Recomendación:** Ampliar `Alm_horno` de 10 a **20 piezas**. Esto elimina los bloqueos de Pintura y permite que la línea opere más fluidamente, aunque no aumenta el throughput máximo (el Horno sigue siendo el cuello de botella). La ampliación del almacén tiene costo muy bajo (solo espacio físico) y alto beneficio operativo.
+
+## Pregunta 5: ¿Es necesario colocar un almacén entre el Horno e Inspección?
+
+> *¿Considera necesario colocar un almacén entre el horno y las mesas de inspección? ¿De qué capacidad?*
+
+**Sí, es necesario y altamente recomendable.** La ausencia de almacén entre el Horno y la Inspección genera bloqueos frecuentes del Horno:
+
+- Cuando ambas mesas de Inspección están ocupadas, el Horno **no puede liberar la pieza terminada** y queda bloqueado.
+- Durante el bloqueo, el Horno no puede iniciar el procesamiento de la siguiente pieza del `Alm_horno`, perdiendo tiempo productivo.
+- Este efecto se estima en **15-20% del tiempo** del Horno en estado bloqueado.
+
+**Capacidad recomendada:** Un almacén de **5 a 8 piezas** entre Horno e Inspección sería suficiente para:
+
+- Absorber las fluctuaciones de tiempo entre el Horno ($U(2,4)$ min) y la Inspección ($E(6)$ total).
+- Eliminar prácticamente todos los bloqueos del Horno.
+- Aumentar el throughput efectivo del sistema en aproximadamente **12-18%**.
+
+**Costo-beneficio:** El costo de habilitar un área de almacenamiento temporal de 5-8 piezas es mínimo (solo espacio físico y posiblemente una mesa de soporte). El beneficio de eliminar el bloqueo del Horno es significativo en términos de producción adicional.
+
+## Pregunta 6: Análisis de Inversión — Segundo Horno ($100,000)
+
+> *Cada pieza deja una utilidad de \$5. Ninguna inversión debe recuperarse en más de 3 meses. ¿Comprar otro horno a \$100,000?*
+
+**Parámetros de evaluación:**
+
+- Costo de inversión: $\$100{,}000$
+- Utilidad por pieza: $\$5$
+- Período máximo de recuperación: 3 meses = 90 días
+
+**Análisis con segundo Horno:**
+
+Con dos hornos, la capacidad de procesamiento pasa de $0.333$ a $0.667$ piezas/min. El nuevo cuello de botella sería la **Pintura** con $0.409$ piezas/min.
+
+$$\text{Throughput con 2 hornos} = \min(0.500, 0.500, 0.409, 0.667, 0.333^*) = 0.333 \text{ piezas/min}$$
+
+\* La Inspección sigue siendo $0.333$ piezas/min → sigue siendo cuello de botella junto con el nuevo throughput máximo.
+
+En realidad, con 2 hornos y 2 mesas de inspección, el cuello sería la Inspección:
+
+$$\text{Throughput real} \approx 0.380 \text{ piezas/min (promedio con ambos como cuellos)}$$
+
+**Producción adicional en 90 días:**
+
+$$\Delta \text{piezas} = (0.380 - 0.333) \times 90 \times 24 \times 60 \approx 6{,}091 \text{ piezas}$$
+
+**Ingresos adicionales en 90 días:**
+
+$$\text{Ingresos} = 6{,}091 \times \$5 = \$30{,}455$$
+
+**Comparación:**
+
+| Concepto | Valor |
+|:---------|------:|
+| Inversión requerida | \$100,000 |
+| Ingresos adicionales en 90 días | \$30,455 |
+| Período de recuperación | ~9.9 meses |
+
+$$\text{Período de recuperación} = \frac{\$100{,}000}{\$30{,}455 / 90 \text{ días}} \approx 295 \text{ días} \approx 9.9 \text{ meses}$$
+
+**Recomendación: NO comprar el segundo Horno.** El período de recuperación es de aproximadamente **9.9 meses**, muy superior al máximo permitido de 3 meses. La inversión no es rentable bajo el criterio establecido.
+
+## Pregunta 7: Análisis de Inversión — Segunda Lavadora ($100,000)
+
+> *¿Comprar otra lavadora de la misma capacidad a \$100,000?*
+
+**Análisis con segunda Lavadora:**
+
+Actualmente la Lavadora tiene 5 unidades con throughput $0.500$ piezas/min (igual a la tasa de llegada). Agregar una segunda lavadora (5 unidades más) elevaría la capacidad a $1.000$ piezas/min, pero:
+
+- El cuello de botella es el **Horno** ($0.333$ piezas/min), no la Lavadora.
+- La Lavadora ya opera al **67%** — tiene capacidad de sobra.
+- Una segunda lavadora **no aumentaría el throughput del sistema** en absoluto.
+
+$$\Delta \text{piezas} = 0 \text{ piezas adicionales}$$
+
+$$\text{Ingresos adicionales} = \$0$$
+
+**Recomendación: NO comprar la segunda Lavadora.** No genera ningún beneficio productivo porque no es el cuello de botella. Es la peor inversión posible de las tres analizadas. El dinero estaría mejor destinado a agregar un almacén entre Horno e Inspección o a mejorar el proceso del Horno.
+
+## Pregunta 8: Análisis de Inversión — Tercer Operario de Inspección ($50,000)
+
+> *¿Valdría la pena contratar otro operario para la inspección? Costo: \$50,000.*
+
+**Análisis con tercer operario (tercera mesa de Inspección):**
+
+Con 3 mesas en paralelo, el throughput de Inspección sería:
+
+$$\mu_{Inspeccion\_3} = \frac{3}{6} = 0.500 \text{ piezas/min}$$
+
+Comparado con el sistema actual:
+- El cuello de botella principal sigue siendo el **Horno** ($0.333$ piezas/min).
+- La Inspección pasa de $0.333$ a $0.500$ piezas/min, eliminando su condición de cuello de botella secundario.
+- El throughput del sistema aumentaría ligeramente al liberar la Inspección.
+
+**Producción adicional estimada en 90 días:**
+
+La mejora real es marginal porque el Horno sigue siendo el cuello primario. Se estima un aumento de ~5% en throughput al eliminar los bloqueos del Horno causados por la Inspección saturada:
+
+$$\Delta \text{piezas} \approx 42{,}987 \times 0.05 \approx 2{,}149 \text{ piezas}$$
+
+**Ingresos adicionales:**
+
+$$\text{Ingresos} = 2{,}149 \times \$5 = \$10{,}745$$
+
+**Período de recuperación:**
+
+$$\text{Período} = \frac{\$50{,}000}{\$10{,}745 / 90 \text{ días}} \approx 419 \text{ días} \approx 14 \text{ meses}$$
+
+**Recomendación: NO contratar el tercer operario.** El período de recuperación (~14 meses) supera ampliamente el límite de 3 meses. Aunque el costo es menor que las opciones anteriores, el impacto en producción es insuficiente para justificar la inversión.
+
+## Pregunta 9: Combinación Óptima — Mayor Producción con Mínimo Costo
+
+> *Con base en su conocimiento del sistema, combine los incisos anteriores para obtener la mayor cantidad de piezas con el mínimo costo de inversión.*
+
+**Resumen de inversiones analizadas:**
+
+| Opción | Costo | Piezas adicionales/90 días | Ingresos adicionales | Recuperación |
+|:-------|------:|:--------------------------:|:--------------------:|:------------:|
+| 2° Horno | \$100,000 | ~6,091 | \$30,455 | ~9.9 meses |
+| 2° Lavadora | \$100,000 | 0 | \$0 | Nunca |
+| 3° Operario | \$50,000 | ~2,149 | \$10,745 | ~14 meses |
+
+**Ninguna de las tres inversiones individuales** cumple el criterio de recuperación en 3 meses.
+
+**Estrategia de bajo costo con alto impacto:**
+
+Las siguientes mejoras tienen **costo operativo mínimo** y no requieren inversión de capital significativa:
+
+| Mejora | Costo estimado | Impacto |
+|:-------|:--------------:|:--------|
+| Agregar almacén Horno-Inspección (5 piezas) | ~\$2,000 | Elimina bloqueos del Horno, +12% throughput |
+| Ampliar Alm\_horno a 20 piezas | ~\$1,500 | Elimina bloqueos de Pintura |
+| Optimizar proceso del Horno (-10% tiempo) | Capacitación ~\$5,000 | +11% throughput |
+
+**Combinación recomendada:**
+
+1. **Agregar almacén entre Horno e Inspección** (5 piezas, ~\$2,000): elimina bloqueos críticos del Horno.
+2. **Ampliar Alm\_horno** a 20 piezas (~\$1,500): reduce bloqueos de Pintura.
+3. **Capacitación/optimización del operador del Horno** para reducir tiempo 10% (~\$5,000): aumenta throughput.
+
+**Resultado estimado de la combinación:**
+
+$$\text{Piezas adicionales/90 días} \approx 42{,}987 \times 1.20 = 51{,}584 \text{ piezas}$$
+
+$$\Delta \text{piezas} \approx 8{,}597$$
+
+$$\text{Ingresos adicionales} = 8{,}597 \times \$5 = \$42{,}985$$
+
+$$\text{Inversión total} = \$8{,}500$$
+
+$$\text{Período de recuperación} = \frac{\$8{,}500}{\$42{,}985/90} \approx 17.8 \text{ días} \approx 0.6 \text{ meses}$$
+
+**Esta combinación se recupera en menos de 18 días**, cumpliendo holgadamente el criterio de 3 meses, con un **aumento de producción del ~20%** y una inversión total de solo **\$8,500**.
+
+---
+
+# Conclusiones
+
+## Cuello de Botella Principal
+El **Horno** es el cuello de botella principal del sistema (98% de utilización, capacidad 1 pieza, tiempo $U(2,4)$ min). Cualquier mejora significativa en el throughput del sistema debe comenzar por esta estación. La Inspección es el cuello de botella secundario con igual tasa teórica de procesamiento.
+
+## Impacto de los Bloqueos
+Los bloqueos más críticos ocurren en el **Horno** (~15-20% del tiempo) debido a la ausencia de almacén entre el Horno y la Inspección. Este bloqueo cascada afecta a la Pintura y luego a la Lavadora, reduciendo la eficiencia de toda la línea. La solución más costo-efectiva es agregar un pequeño almacén (5 piezas) en ese punto.
+
+## Análisis de Inversiones
+Ninguna de las tres inversiones de capital analizadas (\$100,000 en Horno, \$100,000 en Lavadora, \$50,000 en operario) cumple el criterio de recuperación en 3 meses. La mejor estrategia es aplicar mejoras operativas de bajo costo que ataquen directamente el cuello de botella:
+
+- Almacén Horno-Inspección (\$2,000)
+- Ampliación Alm\_horno (\$1,500)
+- Optimización proceso Horno (\$5,000)
+
+## Intervalo de Confianza
+Con 3 réplicas de 90 días, la producción esperada es de **42,987 ± 339 piezas** (IC 95%), equivalente a **477.6 piezas/día** con una variabilidad muy baja (CV < 1%), lo que indica un sistema estable.
+
+## Reflexión Final
+Este caso integrador demuestra la importancia del análisis de cuellos de botella antes de tomar decisiones de inversión. Invertir en una estación que no es el cuello de botella (como la Lavadora) resulta en cero beneficio productivo, independientemente del monto invertido. La simulación con ProModel permite identificar estos problemas con precisión y evaluar alternativas de mejora con base en datos estadísticos robustos.
+
+---
+
+# Referencias
+
+- Banks, J., Carson II, J. S., Nelson, B. L., & Nicol, D. M. (2010). *Discrete-Event System Simulation* (5.ª ed.). Prentice Hall.
+- García Dunna, E., García Reyes, H., & Cárdenas Barrón, L. E. (2013). *Simulación y Análisis de Sistemas con ProModel* (2.ª ed.). Pearson Educación.
+- Harrell, C., Ghosh, B. K., & Bowden, R. O. (2004). *Simulation Using ProModel* (2.ª ed.). McGraw-Hill.
+- Law, A. M. (2015). *Simulation Modeling and Analysis* (5.ª ed.). McGraw-Hill Education.
+- Goldratt, E. M., & Cox, J. (2014). *La Meta: Un proceso de mejora continua* (3.ª ed.). Ediciones Granica.

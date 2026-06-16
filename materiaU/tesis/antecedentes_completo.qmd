@@ -1,0 +1,499 @@
+---
+title: "Antecedentes Bibliográficos"
+subtitle: "Modelo predictivo basado en deep learning para anticipar la saturación de camas UCI en el Perú"
+date: "Mayo 2026"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    geometry: "margin=2cm, a4paper"
+    fontsize: 10pt
+    toc: true
+    toc-title: "Contenido"
+    number-sections: false
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{array}
+        \usepackage{xcolor}
+        \usepackage{colortbl}
+        \usepackage{pdflscape}
+        \usepackage{tabularx}
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \rhead{\small Antecedentes Bibliográficos}
+        \lhead{\small Tesis I · 2026}
+        \cfoot{\thepage}
+        \definecolor{headerblue}{RGB}{31,73,125}
+        \definecolor{rowgray}{RGB}{242,242,242}
+        \definecolor{propuesta}{RGB}{255,255,153}
+  docx:
+    toc: true
+    toc-title: "Contenido"
+    number-sections: false
+---
+
+\newpage
+
+# 1. Matriz de Antecedentes — Cuadro Resumen
+
+**Tabla 1.** Antecedentes bibliográficos relacionados a la investigación.
+
+\begin{landscape}
+\small
+\begin{longtable}{|c|p{2.8cm}|p{3.2cm}|c|p{3cm}|p{2.2cm}|p{3cm}|p{2.5cm}|p{3cm}|}
+\hline
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{N°}} & \textcolor{white}{\textbf{Autor(es) y año}} & \textcolor{white}{\textbf{Estudio}} & \textcolor{white}{\textbf{ML vs DL}} & \textcolor{white}{\textbf{Dataset / Base de datos}} & \textcolor{white}{\textbf{Origen / Lugar}} & \textcolor{white}{\textbf{Metodología}} & \textcolor{white}{\textbf{Performance}} & \textcolor{white}{\textbf{Aporte}} \\
+\hline
+\endhead
+\rowcolor{rowgray}
+1 & Houfani et al. (2022) & Predicción de ingreso a UCI en pacientes COVID-19 & \checkmark & Dataset clínico COVID-19 (Algeria) & Algeria — Internacional & TabNet (ML/DL híbrido) vs SVM, RF, XGBoost & TabNet supera a todos los modelos clásicos & Clasificación de riesgo UCI con TabNet sobre datos tabulares clínicos \\
+\hline
+2 & Paduri et al. (2021) & Predicción de camas UCI y hospitalización COVID-19 en Telangana & $\times$ & Datos COVID-19 del gobierno de Telangana, India & India — Internacional & Epidemic modeling + ARIMA + series de tiempo & RMSE por tipo de cama (UCI, O$_2$, aislamiento) & Primera estimación cuantitativa de demanda de camas UCI durante pandemia en India \\
+\hline
+\rowcolor{rowgray}
+3 & Shwetha AN et al. (2025) & Sistema IA para routing de ambulancias y predicción de disponibilidad de camas UCI & $\times$ & Datos hospitalarios de Bengaluru, India & India — Internacional & Redes neuronales + metaheurísticas; tiempo real & Mejora en routing y predicción de camas UCI & Framework IA integrado para gestión hospitalaria de emergencias en tiempo real \\
+\hline
+4 & Gao et al. (2022) & Pronóstico de altas hospitalarias en Singapur & \checkmark & Datos históricos de altas hospitalarias — Singapur & Singapur — Internacional & Ensemble DL (RVFL) vs ML clásico (ARIMA, Prophet) & Ranking 1.875 — superior a todos los benchmarks & Framework ensemble DL para pronóstico hospitalario; comparación directa ML vs DL \\
+\hline
+\rowcolor{rowgray}
+5 & Seo et al. (2024) & Pronóstico de ocupación de camas por sala y habitación & \checkmark & 54.6 M registros horarios — Asan Medical Center (2020–2022) & Corea del Sur — Internacional & BiLSTM y LSTM + attention; ventanas de 3, 7 y 30 días & BiLSTM: MAE=0.067, RMSE=0.094, R$^2$=0.544 (7 días) & BiLSTM supera a LSTM en predicción de ocupación UCI; valida horizonte de 7 días \\
+\hline
+6 & Aguilar et al. (2021) & Pronóstico de casos SARS-CoV-2 en regiones del Perú con TCN & $\times$ & Datos abiertos MINSA (mar 2020 – mar 2021); 25 regiones & Perú, Trujillo — Nacional & TCN + optimización bayesiana; horizonte 15 días & MAE=14.53, RMSLE=0.047 & Primer modelo DL (TCN) para demanda sanitaria regional con datos abiertos MINSA-Perú \\
+\hline
+\rowcolor{rowgray}
+7 & Navarro-Vega et al. (2022) & Pronóstico de casos COVID-19 en Madre de Dios con LSTM & $\times$ & Datos COVID-19 MINSA — departamento Madre de Dios & Perú, Madre de Dios — Nacional & LSTM (ventana 5 días) para series de tiempo diarias & Accuracy: 94.67\% (entren.), 92.31\% (prueba) & LSTM para predicción epidemiológica en región amazónica del Perú; metodología replicable \\
+\hline
+8 & Mayta Avalos et al. (2021) & Predicción de mortalidad por COVID-19 en Perú con RNA & $\times$ & Datos mortalidad COVID-19 — MINSA Perú & Perú, Tacna — Nacional & Redes Neuronales Artificiales (ANN) para series de tiempo & MSE=0.0037; Loss=0.048 & ANN para pronóstico de mortalidad COVID-19 con datos abiertos MINSA; evidencia nacional \\
+\hline
+\rowcolor{rowgray}
+9 & Ccopa Mamani y Chavez Viza (2015) & Modelo predictivo con minería de datos — H. R. Manuel Núñez Butrón & $\times$ & Registros del Hospital Regional Manuel Núñez Butrón, Puno & Perú, Puno — Local & Minería de datos (regresión lineal); CRISP-DM; Weka & Mejora del 91.97\% en indicadores del área de Cirugía & Primer modelo predictivo local con datos hospitalarios de Puno; línea base para modelos avanzados \\
+\hline
+\rowcolor{propuesta}
+\textbf{10} & \textbf{[Autor] (2026)} & \textbf{Modelo DL para anticipar saturación de camas UCI en el Perú} & \textbf{\checkmark} & \textbf{Registro F500.2 SUSALUD (329 660 registros · 25 regiones · 582 días)} & \textbf{Perú — Nacional} & \textbf{LSTM, BiLSTM, Transformer vs ARIMA, Prophet; horizontes 7 y 14 días} & \textbf{Se evaluará: RMSE, MAE, MAPE por región} & \textbf{Primer modelo DL para saturación UCI con datos SUSALUD; comparación completa ML vs DL en contexto peruano} \\
+\hline
+\end{longtable}
+\end{landscape}
+
+\newpage
+
+# 2. Fichas Detalladas por Antecedente
+
+---
+
+## Antecedente N° 1 — Internacional
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 1 — Internacional}}} \\
+\hline
+\textbf{Autores} & Houfani, D.; Slatnia, S.; Kazar, O.; Saouli, H.; Salah Eddine, H.; Remadna, I.; Zouai, M. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2022 \\
+\hline
+\textbf{Título} & TabNet Based Prediction Model for ICU Admission in Covid-19 Patients \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Evento} & 2022 International Symposium on iNnovative Informatics of Biskra (ISNIB) — IEEE \\
+\hline
+\textbf{DOI} & \texttt{10.1109/ISNIB57382.2022.10075767} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://ieeexplore.ieee.org/document/10075767} \\
+\hline
+\textbf{País / Lugar} & Algeria — Universidad Mohamed Khider de Biskra / Universidad de los Emiratos Árabes Unidos \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & Durante la pandemia COVID-19, los sistemas de salud de Algeria enfrentaron una alta demanda de camas UCI. La imposibilidad de identificar a tiempo qué pacientes requerirían cuidados intensivos generó colapso hospitalario. Se busca una herramienta de clasificación temprana basada en datos clínicos. \\
+\hline
+\textbf{Objetivo} & Desarrollar un modelo de clasificación basado en TabNet (híbrido ML/DL) para predecir la admisión a UCI de pacientes hospitalizados con COVID-19, y compararlo con modelos de Machine Learning clásicos (SVM, RF, XGBoost). \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos clínicos de pacientes hospitalizados con COVID-19 en Algeria. Variables: edad, sexo, comorbilidades, signos vitales, resultados de laboratorio. Dataset tabular de carácter clínico, de fuente hospitalaria local. \\
+\hline
+\textbf{Metodología} & TabNet (modelo DL basado en atención para datos tabulares) comparado con SVM, Random Forest y XGBoost. Validación cruzada para evaluación de rendimiento. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & TabNet supera a todos los modelos clásicos en clasificación de riesgo de ingreso a UCI. Métricas de accuracy, precisión, recall y F1 reportadas. \\
+\hline
+\textbf{Aporte a la tesis} & Demuestra la viabilidad de modelos DL/ML para clasificar riesgo UCI con datos tabulares clínicos. Justifica el uso de modelos avanzados frente a métodos clásicos en el contexto de gestión hospitalaria crítica. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 2 — Internacional
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 2 — Internacional}}} \\
+\hline
+\textbf{Autores} & Paduri, A. R.; GM, M.; Darapaneni, N.; Konanki, V.; Talupuri, S. K.; Tondapu, C. H.; Galande, S. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2021 \\
+\hline
+\textbf{Título} & Predicting Hospital Beds Utilization for COVID-19 in Telangana India \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Evento} & 2021 IEEE International IOT, Electronics and Mechatronics Conference (IEMTRONICS) — IEEE \\
+\hline
+\textbf{DOI} & \texttt{10.1109/IEMTRONICS52119.2021.9422598} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://ieeexplore.ieee.org/document/9422598} \\
+\hline
+\textbf{País / Lugar} & India — Great Learning, Pune / Hyderabad / Northwestern University, Illinois, EE. UU. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & El estado de Telangana (India) enfrentó saturación hospitalaria durante la pandemia COVID-19. Los sistemas de salud no contaban con herramientas para anticipar la demanda de camas UCI, de oxígeno y de aislamiento, lo que derivó en crisis de gestión hospitalaria. \\
+\hline
+\textbf{Objetivo} & Predecir la cantidad necesaria de camas UCI, de oxígeno y de aislamiento en hospitales públicos y privados de Telangana para pacientes COVID-19, usando modelos de series de tiempo y modelado epidémico. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos abiertos del gobierno de Telangana sobre casos diarios de COVID-19, hospitalizaciones y tipo de cama requerida. Series de tiempo diarias para el periodo 2020–2021. Cobertura regional del estado de Telangana. \\
+\hline
+\textbf{Metodología} & Modelado epidémico (tipo SEIR) + análisis de series de tiempo + ARIMA. Proyecciones a corto y mediano plazo por tipo de cama hospitalaria. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & RMSE calculado por tipo de cama (UCI, oxígeno, aislamiento). Los modelos de series de tiempo capturan adecuadamente la dinámica de demanda durante olas pandémicas. \\
+\hline
+\textbf{Aporte a la tesis} & Establece el enfoque de predicción de demanda de camas UCI como problema de series de tiempo durante pandemia. Valida el uso de datos abiertos gubernamentales para modelos de gestión hospitalaria, metodología análoga a la propuesta con datos SUSALUD. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 3 — Internacional
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 3 — Internacional}}} \\
+\hline
+\textbf{Autores} & Shwetha, A. N.; Sreejith, S.; Manoj, P.; Poornima, P.; Khan, P. H. A. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2025 \\
+\hline
+\textbf{Título} & AI-Based Smart Healthcare System for Optimized Ambulance Routing and Predictive ICU Bed Availability \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Evento} & 2025 9th International Conference on Computational System and Information Technology for Sustainable Solutions (CSITSS) — IEEE \\
+\hline
+\textbf{DOI} & \texttt{10.1109/CSITSS67709.2025.11294080} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://ieeexplore.ieee.org/document/11294080} \\
+\hline
+\textbf{País / Lugar} & India — New Horizon College of Engineering, Bengaluru (Karnataka) \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & En ciudades de India con alta densidad poblacional como Bengaluru, los tiempos de respuesta de ambulancias y la falta de información en tiempo real sobre disponibilidad de camas UCI provocan muertes evitables. La gestión hospitalaria tradicional no cuenta con herramientas predictivas integradas. \\
+\hline
+\textbf{Objetivo} & Desarrollar un sistema IA integrado que optimice en tiempo real el enrutamiento de ambulancias y prediga la disponibilidad futura de camas UCI en hospitales, reduciendo demoras en la atención de emergencias. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos hospitalarios de establecimientos de Bengaluru: registros históricos de ocupación de camas UCI, rutas de emergencia y tiempos de respuesta. Dataset de fuente hospitalaria local, con cobertura urbana de Bengaluru. \\
+\hline
+\textbf{Metodología} & Redes neuronales multicapa (MLP) combinadas con algoritmos evolutivos y metaheurísticos para optimización de rutas. Predicción de disponibilidad UCI mediante redes neuronales en tiempo real. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & Mejora significativa en tiempos de routing de ambulancias y en la precisión de predicción de disponibilidad de camas UCI. Resultados cuantitativos reportados para el sistema integrado. \\
+\hline
+\textbf{Aporte a la tesis} & Referente de aplicación práctica de IA para gestión hospitalaria en tiempo real. Demuestra que la predicción de disponibilidad UCI es un problema relevante y abordable con redes neuronales modernas. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 4 — Internacional
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 4 — Internacional}}} \\
+\hline
+\textbf{Autores} & Gao, R.; Cheng, W. X.; Suganthan, P. N.; Yuen, K. F. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2022 \\
+\hline
+\textbf{Título} & Inpatient Discharges Forecasting for Singapore Hospitals by Machine Learning \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Revista} & IEEE Journal of Biomedical and Health Informatics, Vol. 26, N° 10, pp. 4966–4977 \\
+\hline
+\textbf{DOI} & \texttt{10.1109/JBHI.2022.3183027} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://ieeexplore.ieee.org/document/9793535} \\
+\hline
+\textbf{País / Lugar} & Singapur — Nanyang Technological University (NTU) \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & Los hospitales de Singapur necesitan planificar con anticipación la capacidad de camas para gestionar admisiones, asignar personal y reducir tiempos de espera. Pronosticar el número de altas diarias permite estimar la disponibilidad futura de camas con precisión. \\
+\hline
+\textbf{Objetivo} & Pronosticar el número de altas hospitalarias diarias en hospitales públicos de Singapur usando múltiples algoritmos de ML y DL, y demostrar la superioridad del ensemble DL propuesto sobre métodos estadísticos clásicos. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Series de tiempo de altas hospitalarias diarias de hospitales públicos de Singapur. Datos históricos longitudinales con patrones temporales, estacionalidad y tendencia. Fuente: sistema nacional de salud de Singapur (MOH). \\
+\hline
+\textbf{Metodología} & Ensemble DL basado en Random Vector Functional Links (RVFL), optimizado de forma greedy por capas, comparado contra ARIMA, Prophet, Random Forest, SVM y otros métodos de referencia. Tests estadísticos de ranking para comparación. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & El modelo propuesto alcanza un ranking estadístico de 1.875, estadísticamente superior a todos los benchmarks. Métricas: RMSE, MAE, MAPE reportadas para cada modelo comparado. \\
+\hline
+\textbf{Aporte a la tesis} & Metodología de referencia directa para comparación ML vs DL en pronóstico hospitalario. El mismo esquema comparativo (modelos clásicos vs DL) y las mismas métricas (RMSE, MAE, MAPE) son adoptados en nuestra propuesta. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 5 — Internacional
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 5 — Internacional}}} \\
+\hline
+\textbf{Autores} & Seo, H.; Ahn, I.; Gwon, H.; Kang, H.; Kim, Y.; Choi, H.; Kim, M.; Han, J.; Kee, G.; Park, S.; Ko, S.; Jung, H.; Kim, B.; Oh, J.; Jun, T. J.; Kim, Y.-H. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2024 \\
+\hline
+\textbf{Título} & Forecasting Hospital Room and Ward Occupancy Using Static and Dynamic Information Concurrently: Retrospective Single-Center Cohort Study \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Revista} & JMIR Medical Informatics, Vol. 12, Art. e53400 \\
+\hline
+\textbf{DOI} & \texttt{10.2196/53400} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://medinform.jmir.org/2024/1/e53400} \\
+\hline
+\textbf{País / Lugar} & Corea del Sur — Asan Medical Center, Seúl / Universidad de Ulsan \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & Los hospitales de alta complejidad en Corea necesitan anticipar la ocupación de camas a nivel de sala y habitación para asignar personal y recursos con horas de anticipación. La combinación de información estática del paciente (diagnóstico, edad, sexo) con registros dinámicos de ocupación hourly abre una nueva capacidad predictiva. \\
+\hline
+\textbf{Objetivo} & Pronosticar la ocupación de camas a nivel de sala y habitación combinando información estática de pacientes e información dinámica horaria de ocupación, comparando LSTM y BiLSTM con distintos horizontes temporales (3, 7 y 30 días). \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & 54.6 millones de registros horarios del Asan Medical Center (Seúl) del 27 de mayo de 2020 al 21 de noviembre de 2022. Cubre 57 salas, 1 411 habitaciones y 4 990 camas. Dataset de fuente hospitalaria única (single-center), de alta granularidad temporal. \\
+\hline
+\textbf{Metodología} & 12 modelos BiLSTM y LSTM con mecanismo de atención, entrenados con ventanas temporales de 3, 7 y 30 días para predicción a nivel de sala y de habitación. Información estática (diagnóstico de admisión, edad, sexo) e información dinámica (ocupación horaria) combinadas. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & Mejor modelo (BiLSTM, 7 días, sala): MAE=0.067, MSE=0.009, RMSE=0.094, R²=0.544. BiLSTM supera consistentemente a LSTM en todas las configuraciones. \\
+\hline
+\textbf{Aporte a la tesis} & Referente más directo de la propuesta: usa BiLSTM para predecir ocupación hospitalaria en horizonte de 7 días, exactamente el mismo modelo y horizonte planteado. Proporciona benchmarks de performance comparables para evaluar nuestros resultados con datos SUSALUD. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 6 — Nacional (Perú)
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 6 — Nacional (Perú)}}} \\
+\hline
+\textbf{Autores} & Aguilar, L.; Ibáñez-Reluz, M.; Aguilar, J. C. Z.; Zavaleta-Aguilar, E. W.; Aguilar, L. A. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2021 \\
+\hline
+\textbf{Título} & Forecasting SARS-CoV-2 in the Peruvian Regions: A Deep Learning Approach Using Temporal Convolutional Neural Networks \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Revista} & Selecciones Matemáticas, Vol. 8, N° 1, pp. 12–26 — Universidad Nacional de Trujillo \\
+\hline
+\textbf{DOI} & No registrado \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://revistas.unitru.edu.pe/index.php/SSMM/article/view/3698} \\
+\hline
+\textbf{País / Lugar} & Perú — Universidad Nacional de Trujillo (UNT), Departamento Académico de Matemáticas, La Libertad \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & Durante la pandemia COVID-19, el sistema de salud peruano careció de herramientas de pronóstico regional que permitieran anticipar picos de demanda sanitaria. Los datos abiertos del MINSA sobre casos confirmados por región constituían una fuente sin explotar para modelos predictivos de DL. \\
+\hline
+\textbf{Objetivo} & Pronosticar el número de casos confirmados de SARS-CoV-2 a 15 días para cada una de las 25 regiones del Perú, aplicando redes neuronales convolucionales temporales (TCN) con optimización bayesiana sobre datos abiertos del MINSA. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos abiertos del MINSA-Perú: casos confirmados diarios de COVID-19 por región, periodo marzo 2020 – marzo 2021 (13 meses). Cobertura: 25 regiones del Perú. Fuente: plataforma de datos abiertos del Ministerio de Salud del Perú. \\
+\hline
+\textbf{Metodología} & Red Neuronal Convolucional Temporal (TCN) de 5 capas. Optimización bayesiana de hiperparámetros. Enfoque holdout para train/validación. Horizonte de pronóstico: 15 días. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & MAE=14.534, RMSLE=0.047 en validación. Pronóstico generado para las 25 regiones del periodo 17–31 de marzo de 2021. \\
+\hline
+\textbf{Aporte a la tesis} & Primer modelo DL aplicado a demanda sanitaria regional con datos abiertos del MINSA-Perú. Demuestra que las redes neuronales temporales son viables para pronosticar variables de salud pública peruana a nivel regional, metodología que la presente tesis adapta al contexto de camas UCI con datos SUSALUD. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 7 — Nacional (Perú)
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 7 — Nacional (Perú)}}} \\
+\hline
+\textbf{Autores} & Navarro-Vega, J. C.; Ulloa-Gallardo, N. J.; Paz-Bustamante, D. R.; Zegarra-Conde, D. G.; Nina-Choquehuayta, W. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2022 \\
+\hline
+\textbf{Título} & Análisis de Datos y Pronóstico de Casos de la COVID-19 en el Departamento de Madre de Dios de Perú Utilizando Técnicas LSTM \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Revista} & Revista Amazonía Digital, Vol. 1, N° 2 — Universidad Nacional Amazónica de Madre de Dios \\
+\hline
+\textbf{DOI} & \texttt{10.55873/rad.v1i2.195} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://revistas.unamad.edu.pe/index.php/rad/article/view/195} \\
+\hline
+\textbf{País / Lugar} & Perú — Universidad Nacional Amazónica de Madre de Dios (UNAMAD) / Universidad Tecnológica del Perú (UTP), Lima \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & El departamento de Madre de Dios, región amazónica del Perú con alta vulnerabilidad sanitaria, registró un crecimiento acelerado de casos COVID-19 sin contar con herramientas locales de pronóstico. La distancia geográfica y la limitada infraestructura de salud hacían crítica la capacidad de anticipación. \\
+\hline
+\textbf{Objetivo} & Analizar la evolución de casos COVID-19 en el departamento de Madre de Dios y generar pronósticos de corto plazo usando redes LSTM (Long Short-Term Memory), con el fin de apoyar la toma de decisiones sanitarias regionales. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos abiertos COVID-19 del MINSA-Perú para el departamento de Madre de Dios, periodo 2020–2021. Variables: fecha, departamento, provincia, distrito, casos confirmados diarios. Ventana temporal de 5 días para el modelo LSTM. \\
+\hline
+\textbf{Metodología} & LSTM (Long Short-Term Memory) para pronóstico de series de tiempo diarias. Ventana de entrada de 5 días. Entrenamiento y validación sobre datos COVID-19 departamentales del MINSA. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & Accuracy: 94.67\% en entrenamiento, 92.31\% en prueba. Modelo con buen comportamiento predictivo para la dinámica de casos en una región amazónica con patrones de transmisión distintos al promedio nacional. \\
+\hline
+\textbf{Aporte a la tesis} & Confirma que la arquitectura LSTM es efectiva para pronosticar variables de salud pública con datos abiertos del MINSA en el contexto peruano. El mismo modelo LSTM es uno de los tres arquitecturas que la presente tesis evalúa para la predicción de saturación UCI con datos SUSALUD. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 8 — Nacional (Perú)
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 8 — Nacional (Perú)}}} \\
+\hline
+\textbf{Autores} & Mayta Avalos, C.; Valdivia Mamani, J. C.; Rosales Castilla, F.; Gines Colana, M. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2021 \\
+\hline
+\textbf{Título} & Predicción de Mortalidad a Causa del COVID-19 en Perú Utilizando Redes Neuronales Artificiales \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente / Revista} & Innovación y Software, N° 6 — Universidad La Salle, Arequipa \\
+\hline
+\textbf{DOI} & \texttt{10.48168/innosoft.s6.a43} \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{https://revistas.ulasalle.edu.pe/innosoft/article/view/43} \\
+\hline
+\textbf{País / Lugar} & Perú — Universidad Nacional Jorge Basadre Grohmann (UNJBG), Tacna \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & El Perú registró una de las tasas de mortalidad por COVID-19 más altas del mundo. La falta de modelos predictivos de mortalidad limitó la capacidad del gobierno para anticipar el colapso hospitalario y planificar recursos críticos (ventiladores, camas UCI, personal). \\
+\hline
+\textbf{Objetivo} & Predecir el número de fallecidos diarios por COVID-19 en el Perú mediante redes neuronales artificiales aplicadas a series de tiempo de mortalidad, usando datos abiertos del MINSA como única fuente. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Datos de mortalidad COVID-19 del MINSA Perú (datos abiertos). Series de tiempo diarias de fallecidos a nivel nacional. Fuente: plataforma de datos abiertos del Ministerio de Salud del Perú. \\
+\hline
+\textbf{Metodología} & Redes Neuronales Artificiales (ANN) entrenadas sobre series de tiempo de mortalidad diaria. Modelado secuencial para capturar tendencias y patrones temporales de la pandemia. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & MSE=0.0037; Loss=0.048 en el conjunto de prueba. El modelo logra una buena aproximación a la curva real de mortalidad diaria con baja pérdida. \\
+\hline
+\textbf{Aporte a la tesis} & Evidencia nacional del uso de redes neuronales (DL) sobre datos abiertos del MINSA para pronóstico de variables críticas de salud pública en el Perú. Demuestra la viabilidad técnica y la disponibilidad de datos para este tipo de modelos en el contexto peruano, precedente directo de la presente propuesta. \\
+\hline
+\end{longtable}
+
+\vspace{1cm}
+
+## Antecedente N° 9 — Local (Puno)
+
+\begin{longtable}{|p{4cm}|p{11cm}|}
+\hline
+\rowcolor{headerblue}
+\multicolumn{2}{|l|}{\textcolor{white}{\textbf{Antecedente N° 9 — Local (Puno)}}} \\
+\hline
+\textbf{Autores} & Ccopa Mamani, Marizell; Chavez Viza, Sonia Verónica \\
+\hline
+\rowcolor{rowgray}
+\textbf{Año} & 2015 \\
+\hline
+\textbf{Título} & Modelo Predictivo Basado en Minería de Datos para la Mejora en la Toma de Decisiones del Departamento de Cirugía del Hospital Regional Manuel Núñez Butrón \\
+\hline
+\rowcolor{rowgray}
+\textbf{Fuente} & Tesis de pregrado — Escuela Profesional de Ingeniería de Sistemas, Universidad Nacional del Altiplano (UNAP), Puno \\
+\hline
+\textbf{DOI} & No registrado \\
+\hline
+\rowcolor{rowgray}
+\textbf{URL} & \texttt{http://repositorio.unap.edu.pe/handle/20.500.14082/1911} \\
+\hline
+\textbf{País / Lugar} & Perú — Universidad Nacional del Altiplano (UNAP), Puno / Hospital Regional Manuel Núñez Butrón, Puno \\
+\hline
+\rowcolor{rowgray}
+\textbf{Contexto} & El Hospital Regional Manuel Núñez Butrón de Puno carecía de herramientas digitales y predictivas para monitorear y proyectar los indicadores hospitalarios del área de Cirugía. Los registros se llevaban en papel, lo que impedía el análisis sistemático y la toma de decisiones basada en datos. \\
+\hline
+\textbf{Objetivo} & Desarrollar un modelo predictivo basado en minería de datos para mejorar la toma de decisiones en el departamento de Cirugía del Hospital Regional Manuel Núñez Butrón de Puno, digitalizando los registros hospitalarios y aplicando regresión lineal mediante la metodología CRISP-DM. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Dataset} & Registros hospitalarios del departamento de Cirugía del Hospital Regional Manuel Núñez Butrón (Puno). Datos previamente en papel, digitalizados para la investigación. Variables: indicadores hospitalarios del área de Cirugía (camas ocupadas, altas, intervenciones). Cobertura: establecimiento de salud de la región Puno. \\
+\hline
+\textbf{Metodología} & Minería de datos aplicando regresión lineal como modelo predictivo. Metodología CRISP-DM para estructurar el proceso de modelado. Implementación con herramienta Weka. Sistema de información desarrollado a medida para la digitalización de registros. \\
+\hline
+\rowcolor{rowgray}
+\textbf{Performance} & Mejora del 91.97\% en la calidad de la toma de decisiones para el indicador hospitalario monitoreado en el área de Cirugía, según la medición propia del estudio. \\
+\hline
+\textbf{Aporte a la tesis} & Único antecedente identificado con datos hospitalarios reales de la región Puno. Establece la línea base para la aplicación de modelos predictivos en establecimientos de salud de la región. La presente tesis escala este enfoque local hacia modelos DL de mayor complejidad y cobertura nacional, con datos de SUSALUD. \\
+\hline
+\end{longtable}
+
+\newpage
+
+# 3. Referencias Bibliográficas (APA 7)
+
+## Internacionales
+
+1. Houfani, D., Slatnia, S., Kazar, O., Saouli, H., Salah Eddine, H., Remadna, I., & Zouai, M. (2022). TabNet based prediction model for ICU admission in Covid-19 patients. *2022 International Symposium on iNnovative Informatics of Biskra (ISNIB)*, 1–6. https://doi.org/10.1109/ISNIB57382.2022.10075767
+
+2. Paduri, A. R., GM, M., Darapaneni, N., Konanki, V., Talupuri, S. K., Tondapu, C. H., & Galande, S. (2021). Predicting hospital beds utilization for COVID-19 in Telangana India. *2021 IEEE International IOT, Electronics and Mechatronics Conference (IEMTRONICS)*, 1–6. https://doi.org/10.1109/IEMTRONICS52119.2021.9422598
+
+3. Shwetha, A. N., Sreejith, S., Manoj, P., Poornima, P., & Khan, P. H. A. (2025). AI-based smart healthcare system for optimized ambulance routing and predictive ICU bed availability. *2025 9th International Conference on Computational System and Information Technology for Sustainable Solutions (CSITSS)*, 1–7. https://doi.org/10.1109/CSITSS67709.2025.11294080
+
+4. Gao, R., Cheng, W. X., Suganthan, P. N., & Yuen, K. F. (2022). Inpatient discharges forecasting for Singapore hospitals by machine learning. *IEEE Journal of Biomedical and Health Informatics*, *26*(10), 4966–4977. https://doi.org/10.1109/JBHI.2022.3183027
+
+5. Seo, H., Ahn, I., Gwon, H., Kang, H., Kim, Y., Choi, H., … Kim, Y.-H. (2024). Forecasting hospital room and ward occupancy using static and dynamic information concurrently: Retrospective single-center cohort study. *JMIR Medical Informatics*, *12*, e53400. https://doi.org/10.2196/53400
+
+## Nacionales (Perú)
+
+6. Aguilar, L., Ibáñez-Reluz, M., Aguilar, J. C. Z., Zavaleta-Aguilar, E. W., & Aguilar, L. A. (2021). Forecasting SARS-CoV-2 in the Peruvian regions: A deep learning approach using temporal convolutional neural networks. *Selecciones Matemáticas*, *8*(1), 12–26. https://revistas.unitru.edu.pe/index.php/SSMM/article/view/3698
+
+7. Navarro-Vega, J. C., Ulloa-Gallardo, N. J., Paz-Bustamante, D. R., Zegarra-Conde, D. G., & Nina-Choquehuayta, W. (2022). Análisis de datos y pronóstico de casos de la COVID-19 en el departamento de Madre de Dios de Perú utilizando técnicas LSTM. *Revista Amazonía Digital*, *1*(2). https://doi.org/10.55873/rad.v1i2.195
+
+8. Mayta Avalos, C., Valdivia Mamani, J. C., Rosales Castilla, F., & Gines Colana, M. (2021). Predicción de mortalidad a causa del COVID-19 en Perú utilizando redes neuronales artificiales. *Innovación y Software*, (6). https://doi.org/10.48168/innosoft.s6.a43
+
+## Local (Puno)
+
+9. Ccopa Mamani, M., & Chavez Viza, S. V. (2015). *Modelo predictivo basado en minería de datos para la mejora en la toma de decisiones del departamento de Cirugía del Hospital Regional Manuel Núñez Butrón* [Tesis de pregrado, Universidad Nacional del Altiplano]. Repositorio Institucional UNAP. http://repositorio.unap.edu.pe/handle/20.500.14082/1911

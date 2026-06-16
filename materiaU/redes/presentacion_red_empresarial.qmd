@@ -1,0 +1,388 @@
+---
+title: "Diseño de Red Empresarial"
+subtitle: "Hotel Turístico Lago Titicaca S.A.C. — Redes II"
+author: 
+  - "Jhon Alex Morales Apaza"
+  - "Elias Ronald Ticona Callata"
+  - "Luis Fabrizio Camasita Gomez"
+date: "Junio 2026"
+format:
+  pptx:
+    slide-level: 2
+lang: es
+---
+
+## Integrantes
+
+- **Jhon Alex Morales Apaza**
+- **Elias Ronald Ticona Callata**
+- **Luis Fabrizio Camasita Gomez**
+
+**Curso:** Redes II — 8.° Semestre  
+**Docente:** Leibnihtz Abrahan Ayamamani Choque  
+**Universidad Nacional de Juliaca**
+
+# La Organización
+
+## Hotel Turístico Lago Titicaca S.A.C.
+
+**Rubro:** Hotelería y Turismo — Región Puno, Perú
+
+| Sede | Ubicación | Usuarios |
+|------|-----------|----------|
+| Principal | Jr. Lima 342, Puno (5 pisos) | 50 |
+| Secundaria | Av. Costanera 156, Puno | 20 |
+| Sucursal | Comunidad de Llachón, Capachica | 15 |
+
+**Total:** ~85 usuarios permanentes · 80 habitaciones
+
+## Servicios del Hotel
+
+- 🏨 Hospedaje (80 habitaciones)
+- 🍽️ Restaurante y bar
+- 🎪 Centro de eventos y conferencias
+- 🚤 Tours turísticos
+- 💆 Spa y recreación
+- 🌐 Reservas online
+
+# Problemática Actual
+
+## Problemas Identificados
+
+1. **Conectividad limitada** — 10 Mbps compartido para todos
+2. **Red no segmentada** — Todos los dispositivos en la misma red
+3. **Sin redundancia** — Caída del enlace deja sin servicio
+4. **WiFi deficiente** — Cobertura limitada, quejas de huéspedes
+5. **Sin monitoreo** — Sin visibilidad del estado de la red
+6. **Seguridad básica** — Sin firewall robusto ni políticas
+
+# Necesidades de Red
+
+## Servicios Requeridos
+
+- 🌐 **Internet Corporativo** — Reservas online, correo, agencias
+- 📶 **WiFi Segmentado** — Administrativo, Huéspedes, Operaciones
+- 📷 **CCTV IP** — 20 cámaras, grabación 30 días
+- ☎️ **Telefonía IP (VoIP)** — Extensiones + habitaciones
+- 🖥️ **Servidores** — PMS, archivos, ERP, backup, intranet
+- 🔗 **Conexión entre Sedes** — VPN/MPLS Puno ↔ Llachón
+
+# Arquitectura Propuesta
+
+## Modelo Jerárquico de Tres Capas
+
+```
+Internet (ISP1 Principal + ISP2 Respaldo)
+              |
+        [Firewall NGFW]
+              |
+       [Switch Core L3] ──── [Servidores DMZ]
+              |
+   ┌──────────┼──────────┬──────────┐
+   │          │          │          │
+[SW Piso 1][SW Piso 2][SW Admin][SW Operaciones]
+```
+
+- **Core/Distribución:** Switch L3 central con routing inter-VLAN
+- **Acceso:** Switches L2 por piso/área con PoE
+- **Perímetro:** Firewall NGFW + doble ISP
+
+## Conexión WAN a Sucursal
+
+```
+[Sede Principal — Puno]
+         |
+  VPN IPSec / MPLS L3VPN
+         |
+[Sucursal — Llachón]
+```
+
+- **Opción principal:** MPLS L3VPN con QoS garantizado
+- **Respaldo:** Túnel VPN IPsec sobre Internet
+- **Failover automático** mediante IP SLA tracking
+
+# Plan de VLANs
+
+## Esquema de VLANs (1/2)
+
+| VLAN | Nombre | Subred | Uso |
+|------|--------|--------|-----|
+| 10 | Administración | 10.20.10.0/24 | PCs admin, gerencia |
+| 20 | Recepción | 10.20.20.0/24 | Front desk, check-in |
+| 30 | Operaciones | 10.20.30.0/24 | Housekeeping, mantenimiento |
+| 40 | Servidores | 10.20.40.0/24 | PMS, archivos, ERP |
+| 50 | VoIP | 10.20.50.0/24 | Teléfonos IP, centralita |
+| 60 | Cámaras | 10.20.60.0/24 | Sistema CCTV |
+
+## Esquema de VLANs (2/2)
+
+| VLAN | Nombre | Subred | Uso |
+|------|--------|--------|-----|
+| 70 | WiFi-Corporativo | 10.20.70.0/23 | WiFi empleados |
+| 80 | WiFi-Huéspedes | 10.20.80.0/22 | WiFi clientes (aislado) |
+| 90 | POS | 10.20.90.0/24 | Puntos de venta |
+| 99 | Gestión | 10.20.99.0/24 | Switches, routers, APs |
+| 100 | DMZ | 192.168.100.0/24 | Servidor web público |
+
+## Justificación de Segmentación
+
+**Seguridad:**
+
+- VLAN 80 (Huéspedes) — Aislada, solo acceso a Internet
+- VLAN 60 (Cámaras) — Separada para evitar compromisos
+- VLAN 99 (Gestión) — Solo personal de TI
+
+**Calidad de Servicio (QoS):**
+
+- VLAN 50 (VoIP) — Prioridad alta, baja latencia
+- VLAN 60 (Cámaras) — Ancho de banda reservado
+
+# Capa 2: Switching y Alta Disponibilidad
+
+## IEEE 802.1Q — Trunking
+
+**¿Qué es?** Etiquetado de tramas Ethernet para múltiples VLANs en un enlace físico.
+
+**Etiqueta 802.1Q (4 bytes):**
+
+| Campo | Tamaño | Descripción |
+|-------|--------|-------------|
+| TPID | 2 bytes | 0x8100 — identifica trama etiquetada |
+| PCP | 3 bits | Prioridad (CoS 0-7) |
+| DEI | 1 bit | Elegibilidad de descarte |
+| VID | 12 bits | ID de VLAN (1-4094) |
+
+**Configuración:** VLAN nativa 999 (no usada) · DTP deshabilitado
+
+## RSTP — Rapid Spanning-Tree Protocol
+
+**Problema:** Topologías redundantes generan bucles de Capa 2 (broadcast storms).
+
+| Característica | STP (802.1D) | RSTP (802.1w) |
+|----------------|--------------|---------------|
+| Convergencia | 30-50 segundos | **< 2 segundos** |
+| Estados | 5 estados | 3 estados |
+| Mecanismo | Timers | Propuesta/Acuerdo |
+
+**¿Por qué RSTP?** VoIP y CCTV requieren alta disponibilidad — 30 seg de interrupción es inaceptable.
+
+# Capa 3: Enrutamiento
+
+## Inter-VLAN Routing con SVIs
+
+**Switch Virtual Interfaces (SVI):** Interfaces lógicas que actúan como gateway de cada VLAN.
+
+**Ventajas del Switch L3:**
+
+- ⚡ Enrutamiento en hardware (wire-speed)
+- 🔧 Un dispositivo maneja switching + routing
+- 📈 Escalable: agregar VLAN = crear nueva SVI
+- 💰 Elimina routers dedicados para inter-VLAN
+
+**Comando clave:** `ip routing` en el Switch Core L3
+
+## OSPF — Open Shortest Path First
+
+**Protocolo de enrutamiento dinámico** (RFC 2328) — Área 0 (Backbone)
+
+**Ventajas sobre rutas estáticas:**
+
+- 🔄 Convergencia automática ante cambios
+- ⚖️ Balanceo de carga (ECMP)
+- 📡 Propagación automática de ruta por defecto
+- 🏗️ Escalable para futuras sucursales
+
+**Costo OSPF** (ref. 10 Gbps):
+
+| Enlace | Costo |
+|--------|-------|
+| 10 GbE | 1 |
+| GbE | 10 |
+| FastEthernet | 100 |
+
+# Conectividad WAN y Seguridad
+
+## MPLS L3VPN
+
+**Tecnología de "Capa 2.5"** — Conmutación por etiquetas
+
+| Característica | Descripción |
+|----------------|-------------|
+| Aislamiento | VRFs separan tráfico del hotel |
+| QoS | Ancho de banda garantizado por clase |
+| SLA | Disponibilidad garantizada por ISP |
+| Escalabilidad | Agregar sede = nuevo acceso al ISP |
+
+**Mapeo QoS sobre MPLS:**
+
+- VoIP → EXP 5 (DSCP EF) — Máxima prioridad
+- CCTV → EXP 4 (DSCP AF41)
+- Datos críticos → EXP 3 (DSCP AF31)
+
+## VPN IPsec Site-to-Site
+
+**Parámetros de seguridad del túnel:**
+
+| Parámetro | Fase 1 (IKE) | Fase 2 (IPsec) |
+|-----------|--------------|----------------|
+| Cifrado | AES-256 | AES-256 |
+| Integridad | SHA-256 | SHA-256 |
+| Grupo DH | 14 (2048-bit) | 14 (2048-bit) |
+| Lifetime | 86400 seg | 3600 seg |
+| PFS | Habilitado | Grupo 14 |
+
+**Protocolo:** IKEv2 + ESP (Encapsulating Security Payload)
+
+## VPN de Acceso Remoto (SSL/TLS)
+
+**Solución:** Cisco AnyConnect / OpenConnect sobre FortiGate 100F
+
+**Características:**
+
+- 🔒 TLS 1.3 con AES-256-GCM
+- 🔑 Autenticación de dos factores (FortiToken)
+- 🌐 Puerto 443 — atraviesa firewalls fácilmente
+- 💻 Compatible: Windows, macOS, Linux, iOS, Android
+
+**Usuarios remotos:** Gerente, Contador, Admin. Sistemas
+
+# Seguridad de Red
+
+## Zonas de Seguridad
+
+| Zona | VLANs | Nivel |
+|------|-------|-------|
+| Confiable | 10 (Admin), 40 (Servidores) | Alto |
+| Operativa | 20, 30, 90 | Medio |
+| Restringida | 50 (VoIP), 60 (CCTV) | Específico |
+| No Confiable | 80 (WiFi Huéspedes) | Bajo |
+| DMZ | 100 | Público |
+| Gestión | 99 | Solo TI |
+
+## Políticas de Firewall
+
+**Desde Internet:**
+
+- ✅ HTTPS (443) → DMZ
+- ✅ VPN IPSec (UDP 500, 4500) → Firewall
+- ❌ Todo lo demás → DENY
+
+**Inter-VLAN:**
+
+- ✅ VLAN 10 → Todas (Administración)
+- ✅ VLAN 20, 30, 90 → VLAN 40 (Servidores)
+- ❌ VLAN 80 → Redes internas (Huéspedes aislados)
+
+# Equipos Seleccionados
+
+## Equipos Principales
+
+| Equipo | Modelo | Cantidad | Costo |
+|--------|--------|----------|-------|
+| Firewall NGFW | FortiGate 100F | 1 | USD 2,500 |
+| Switch Core L3 | Cisco Catalyst 9300-24P | 1 | USD 8,000 |
+| Switch Acceso | Cisco Catalyst 2960-X | 6 | USD 12,000 |
+| AP WiFi | Ubiquiti UniFi AC Pro | 12 | USD 1,800 |
+| Cámaras IP | Hikvision DS-2CD2143G0-I | 20 | USD 3,000 |
+
+## Equipos Complementarios
+
+| Equipo | Modelo | Costo |
+|--------|--------|-------|
+| NVR | Hikvision DS-7732NI-K4 | USD 800 |
+| IP-PBX | 3CX (64 extensiones) | USD 1,200 |
+| Teléfonos IP | Yealink T42S (×40) | USD 4,000 |
+| Servidor | Dell PowerEdge R450 | USD 5,000 |
+| NAS Backup | Synology RS1221+ | USD 2,500 |
+| Cableado + Rack | — | USD 7,000 |
+
+# Costos del Proyecto
+
+## Inversión Inicial (CAPEX)
+
+| Categoría | Costo |
+|-----------|-------|
+| Equipos de red (firewall, switches, APs) | USD 24,300 |
+| Cámaras y NVR | USD 3,800 |
+| Telefonía IP | USD 5,200 |
+| Servidores y almacenamiento | USD 7,500 |
+| Cableado estructurado y rack | USD 7,000 |
+| **TOTAL CAPEX** | **USD 47,800** |
+
+## Costos Operativos (OPEX)
+
+| Servicio | Mensual | Anual |
+|----------|---------|-------|
+| Internet Principal (100M) | USD 200 | USD 2,400 |
+| Internet Respaldo (50M) | USD 50 | USD 600 |
+| Internet Llachón (20M) | USD 80 | USD 960 |
+| Soporte técnico | USD 300 | USD 3,600 |
+| **TOTAL OPEX** | **USD 630** | **USD 7,560** |
+
+**Alternativa económica disponible:** USD 28,000 (TP-Link + Ubiquiti + pfSense)
+
+# Simulación en Packet Tracer
+
+## Topología Simulada
+
+**Componentes implementados:**
+
+- Router de borde (Cisco 2911) con NAT y ACLs
+- Switch Core L3 (Cisco 3560) con 6 VLANs
+- 2 Switches de Acceso L2 (Cisco 2960)
+- PCs en VLAN 10, 20, 80 · Servidor VLAN 40 · Teléfonos VLAN 50
+
+## Pruebas Realizadas
+
+**Conectividad Inter-VLAN:**
+
+- ✅ PC VLAN 10 → ping Servidor VLAN 40
+- ✅ PC VLAN 20 → acceso Servidor VLAN 40
+- ✅ Teléfono VLAN 50 → Servidor PBX
+
+**Aislamiento WiFi Huéspedes:**
+
+- ✅ PC VLAN 80 **NO** puede hacer ping a VLAN 10, 20, 40
+- ✅ PC VLAN 80 **SÍ** puede acceder a Internet
+
+**Redundancia:**
+
+- ✅ RSTP previene loops en topología redundante
+- ✅ Failover funciona al desconectar enlace principal
+
+# Conclusiones
+
+## Conclusiones del Proyecto
+
+1. **Diseño integral** que cubre todas las necesidades del hotel
+2. **11 VLANs** para segmentación por función y seguridad
+3. **RSTP** garantiza convergencia < 2 seg para VoIP y CCTV
+4. **OSPF** proporciona enrutamiento dinámico y escalable
+5. **Firewall NGFW** + VPN IPsec + ACLs = seguridad robusta
+6. **MPLS L3VPN** + VPN IPsec de respaldo para conectividad WAN
+7. **VPN SSL/TLS** con 2FA para acceso remoto seguro
+8. **Escalable** — sin rediseño para futuras expansiones
+9. **Inversión:** USD 47,800 CAPEX + USD 630/mes OPEX
+10. **WiFi de calidad** mejora experiencia del huésped
+
+## Recomendaciones
+
+- 📋 **Implementación por fases** — minimizar interrupciones
+- 🎓 **Capacitación** del personal de TI en nuevas tecnologías
+- 📊 **Monitoreo proactivo** con Zabbix o PRTG
+- 💾 **Respaldos automáticos** de configuraciones y datos
+- 🔒 **Auditoría de seguridad** anual por terceros
+- 📶 **Migración a WiFi 6** en 2-3 años
+- 🌐 **SD-WAN** si se agregan más sucursales
+
+## ¡Gracias!
+
+**Preguntas y Respuestas**
+
+---
+
+**Jhon Alex Morales Apaza**  
+**Elias Ronald Ticona Callata**  
+**Luis Fabrizio Camasita Gomez**
+
+*Redes II — Universidad Nacional de Juliaca — Junio 2026*

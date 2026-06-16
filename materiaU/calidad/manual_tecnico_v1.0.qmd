@@ -1,0 +1,725 @@
+---
+title: "Manual Técnico del Sistema ECOTEC"
+shorttitle: "Manual Técnico ECOTEC"
+author:
+  - name: Grupo C
+    corresponding: true
+    email: ellisrotc@gmail.com
+    affiliations:
+      - name: Universidad Nacional de Juliaca
+        department: Curso de Calidad de Software
+author-note:
+  status-changes:
+    affiliation-change: ~
+    deceased: ~
+  disclosures:
+    study-registration: ~
+    data-sharing: ~
+    related-report: ~
+    conflict-of-interest: ~
+    financial-support: ~
+    gratitude: ~
+    authorship-agreements: ~
+abstract: |
+  Este documento constituye el manual técnico del Sistema ECOTEC, plataforma web
+  desarrollada para el monitoreo y registro de la segregación de residuos sólidos en
+  las instalaciones universitarias. El manual está dirigido al personal de Tecnologías
+  de la Información (TI) responsable de la instalación, configuración, mantenimiento
+  y evolución del sistema. Se describen la arquitectura tecnológica, los requisitos de
+  hardware y software, el procedimiento completo de despliegue, la documentación de
+  los endpoints de la API REST, el modelo de datos y las directrices para realizar
+  cambios o extensiones al sistema. Adicionalmente, se incluye la gestión formal de
+  alcance y expectativas de la entrega correspondiente a la fase de levantamiento de
+  observaciones, con indicación explícita de entregables, criterios de aceptación,
+  fechas comprometidas y condiciones de garantía.
+keywords: [manual técnico, ECOTEC, NestJS, Angular, segregación de residuos, API REST, despliegue]
+lang: es
+floatsintext: true
+numbered-lines: false
+mainfont: "Liberation Serif"
+sansfont: "Liberation Sans"
+monofont: "Liberation Mono"
+format:
+  apaquarto-pdf:
+    documentmode: man
+    keep-tex: false
+    include-in-header:
+      text: |
+        \newlength{\cslhangindent}
+        \setlength{\cslhangindent}{1.5em}
+        \newenvironment{CSLReferences}[2]{\setlength{\parindent}{0pt}\everypar{\setlength{\hangindent}{\cslhangindent}}\ignorespaces}{\par}
+---
+
+# Introducción
+
+El Sistema ECOTEC es una aplicación web institucional orientada al monitoreo de la segregación de residuos sólidos en las sedes universitarias. La plataforma permite a estudiantes registrar verificaciones de segregación en pilas específicas, al personal de limpieza registrar los kilogramos recolectados por tipo de residuo, y a los administradores obtener reportes consolidados de desempeño ambiental por sede, edificio y periodo.
+
+Este manual técnico está dirigido exclusivamente al personal de TI responsable de la administración del sistema. Para instrucciones de uso cotidiano, consultar el *Manual de Usuario Voluntarios* y el *Manual de Usuario Administrador*, entregados previamente al cliente.
+
+## Propósito del Documento
+
+El presente manual tiene como finalidad:
+
+1. Describir el stack tecnológico empleado y cómo realizar cambios o extensiones al sistema.
+2. Proveer una guía completa de instalación y despliegue en entornos de desarrollo y producción.
+3. Especificar los requisitos mínimos y recomendados de hardware y software.
+4. Documentar todos los endpoints de la API REST, incluyendo autenticación, parámetros y respuestas.
+5. Gestionar formalmente el alcance de la entrega presente, con criterios de aceptación, fechas y condiciones de soporte.
+
+# Stack Tecnológico y Arquitectura del Sistema
+
+## Descripción General de la Arquitectura
+
+ECOTEC sigue una arquitectura cliente-servidor de dos capas:
+
+- **Backend (API REST):** Servicio Node.js que expone endpoints HTTP bajo el prefijo `/api`. Gestiona la autenticación, lógica de negocio y acceso a base de datos.
+- **Frontend (SPA):** Aplicación de página única compilada en Angular que se comunica exclusivamente con el backend a través de llamadas HTTP.
+- **Base de datos:** Instancia relacional PostgreSQL gestionada mediante migraciones con Sequelize CLI.
+
+## Backend — `api-ecotec`
+
+| Componente | Tecnología | Versión | Costo |
+|---|---|---|---|
+| Runtime | Node.js LTS | v20+ | Gratuito |
+| Framework web | NestJS | ^10.0 | Gratuito |
+| ORM | Sequelize + sequelize-typescript | ^6 | Gratuito |
+| Base de datos | PostgreSQL | 14+ | Gratuito |
+| Autenticación | Passport.js + JWT | passport-jwt ^4 | Gratuito |
+| Hashing | bcrypt | ^5 | Gratuito |
+| Validación | class-validator + class-transformer | — | Gratuito |
+| Seguridad HTTP | helmet | ^8 | Gratuito |
+| Rate limiting | nestjs/throttler | ^6 | Gratuito |
+| Exportación Excel | exceljs | ^4 | Gratuito |
+| Gestión cookies | cookie-parser | ^1 | Gratuito |
+
+: Dependencias del backend {#tbl-backend}
+
+> **Nota:** Todas las dependencias del backend son de código abierto y uso gratuito. No se emplean servicios de pago en la capa de aplicación. La única excepción posible es la base de datos en producción si se utiliza Amazon RDS (servicio de pago en AWS), aunque puede sustituirse por una instancia PostgreSQL autoalojada sin costo adicional.
+
+## Frontend — `web-ecotec`
+
+| Componente | Tecnología | Versión | Costo |
+|---|---|---|---|
+| Framework SPA | Angular | v18+ | Gratuito |
+| Biblioteca UI | PrimeNG + PrimeIcons | v17+ | Gratuito |
+| Gráficos | Chart.js | ^4 | Gratuito |
+| Efectos visuales | tsparticles | ^3 | Gratuito |
+| Exportación Excel | xlsx (SheetJS) | ^0.18 | Gratuito (CE) |
+| Gestión de estado | RxJS | ^7 | Gratuito |
+
+: Dependencias del frontend {#tbl-frontend}
+
+## Módulos del Backend
+
+El backend está organizado en módulos NestJS con responsabilidades bien delimitadas:
+
+- **`AuthModule`:** Autenticación con JWT (access token de 1 hora) y refresh token almacenado en cookie HttpOnly (30 días). Endpoints de login, refresh, logout y perfil.
+- **`UsersModule`:** Gestión de usuarios, cambio de contraseña, bloqueo de cuenta por intentos fallidos.
+- **`RolesModule`:** Roles del sistema: `admin`, `personal`, `estudiante`, `gestor-ubicaciones`.
+- **`SedesModule`:** Sedes universitarias (La Capilla - Académico, La Capilla - Administrativo, Santa Catalina, Ayabacas).
+- **`EdificiosModule`:** Edificios asociados a cada sede.
+- **`PilasModule`:** Puntos de segregación (pilas) dentro de cada edificio, con código identificador (ej. `EDF-A-P01`).
+- **`RegistrosModule`:** Submódulos para registros de estudiantes, personal y el reporte consolidado de segregación.
+- **`DatabaseModule`:** Configuración de conexión a PostgreSQL mediante `SequelizeModule`.
+- **`ConfigModule`:** Variables de entorno vía `@nestjs/config`.
+
+## Modelo de Datos
+
+El esquema de base de datos consta de las siguientes tablas principales:
+
+- **`roles`** (`id UUID`, `name VARCHAR(50)`)
+- **`sedes`** (`id UUID`, `nombre VARCHAR`)
+- **`edificios`** (`id UUID`, `nombre`, `sede_id FK`)
+- **`pilas`** (`id UUID`, `codigo VARCHAR(50)`, `edificio_id FK`, `deleted_at` — borrado lógico)
+- **`users`** (`id UUID`, `nombres`, `apellidos`, `telefono`, `identifier`, `identifier_type`, `clave`, `role_id FK`, `sede_id FK`, `edificio_id FK`, `protegido`, `failed_login_attempts`, `account_locked_until`, `deleted_at`)
+- **`registros_estudiante`** (`id UUID`, `user_id FK`, `pila_id FK`, `fecha_verificacion`, campos booleanos para 6 tipos de residuos, `segregacion_correcta`, `observaciones`)
+- **`registros_personal`** (`id UUID`, `user_id FK`, `fecha_registro`, `tipo_recoleccion ENUM`, campos DECIMAL para kg de cada residuo)
+
+Las migraciones se encuentran en `src/database/migrations/` y se ejecutan con Sequelize CLI.
+
+# Requisitos de Hardware y Software
+
+## Servidor de Aplicación (Backend)
+
+### Requisitos Mínimos
+
+| Recurso | Especificación mínima |
+|---|---|
+| Procesador | 2 núcleos (x86-64) |
+| Memoria RAM | 2 GB |
+| Almacenamiento | 10 GB libres |
+| Sistema operativo | Ubuntu 20.04 LTS / Debian 11 / Windows Server 2019 |
+| Conectividad | Puerto 3000 accesible (o configurado detrás de proxy) |
+
+: Requisitos mínimos del servidor {#tbl-min}
+
+### Requisitos Recomendados
+
+| Recurso | Especificación recomendada |
+|---|---|
+| Procesador | 4 núcleos (x86-64) |
+| Memoria RAM | 4 GB |
+| Almacenamiento | 30 GB SSD |
+| Sistema operativo | Ubuntu 22.04 LTS |
+| Conectividad | HTTPS habilitado (puerto 443) con certificado TLS |
+
+: Requisitos recomendados del servidor {#tbl-rec}
+
+## Servidor de Base de Datos
+
+| Recurso | Especificación |
+|---|---|
+| Motor | PostgreSQL 14 o superior |
+| Memoria RAM | 2 GB mínimo |
+| Almacenamiento | 20 GB+ según volumen de registros |
+| Puerto | 5432 (configurable) |
+| Opción cloud | Amazon RDS (PostgreSQL), compatible en producción con SSL habilitado automáticamente |
+
+: Requisitos de base de datos {#tbl-db}
+
+## Software Prerrequisito (Servidor)
+
+| Software | Versión | Propósito | Costo |
+|---|---|---|---|
+| Node.js LTS | v20.x o superior | Runtime del backend | Gratuito |
+| npm | v9+ (incluido con Node.js) | Gestión de paquetes | Gratuito |
+| PostgreSQL | 14+ | Base de datos relacional | Gratuito |
+| PM2 | última estable | Gestor de procesos en producción | Gratuito |
+| Nginx | 1.18+ | Reverse proxy y serving del frontend | Gratuito |
+| Git | 2.x | Clonación del repositorio | Gratuito |
+
+: Software prerrequisito en el servidor {#tbl-sw}
+
+## Estación de Desarrollo
+
+Para realizar cambios o extensiones al código se requiere adicionalmente:
+
+| Software | Versión | Propósito |
+|---|---|---|
+| Node.js LTS | v20.x | Runtime y herramientas de build |
+| Angular CLI | v18+ (`npm install -g @angular/cli`) | Compilación y desarrollo del frontend |
+| Sequelize CLI | v6+ (`npm install -g sequelize-cli`) | Ejecución de migraciones |
+| Editor de código | VS Code (recomendado) | Desarrollo |
+| Cliente PostgreSQL | pgAdmin 4 o DBeaver | Inspección de base de datos |
+
+: Software para desarrollo {#tbl-dev}
+
+# Guía de Instalación y Configuración
+
+## Instalación en Entorno de Desarrollo Local
+
+### Paso 1: Clonar los repositorios
+
+```bash
+# Backend
+git clone <url-repositorio-api-ecotec> api-ecotec
+cd api-ecotec
+npm install
+
+# Frontend
+git clone <url-repositorio-web-ecotec> web-ecotec
+cd web-ecotec
+npm install
+```
+
+### Paso 2: Crear la base de datos PostgreSQL
+
+```sql
+-- Conectarse como superusuario de PostgreSQL
+CREATE DATABASE "ecotec-db";
+CREATE USER ecotec_user WITH ENCRYPTED PASSWORD 'contraseña_segura';
+GRANT ALL PRIVILEGES ON DATABASE "ecotec-db" TO ecotec_user;
+```
+
+### Paso 3: Configurar variables de entorno del backend
+
+Copiar el archivo de ejemplo y completar los valores:
+
+```bash
+cp .env.example .env
+```
+
+Editar el archivo `.env`:
+
+```ini
+# Base de datos
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=ecotec_user
+DB_PASSWORD=contraseña_segura
+DB_DATABASE=ecotec-db
+
+# JWT
+JWT_SECRET=clave_secreta_minimo_32_caracteres_random
+JWT_EXPIRATION=1h
+
+# Aplicación
+PORT=3000
+NODE_ENV=development
+```
+
+### Paso 4: Ejecutar migraciones y seeders
+
+```bash
+cd api-ecotec
+
+# Ejecutar todas las migraciones
+npm run db:migrate
+
+# Cargar datos iniciales (roles, sedes, edificios, usuario admin)
+npm run db:seed
+```
+
+### Paso 5: Iniciar en modo desarrollo
+
+```bash
+# Backend (puerto 3000)
+cd api-ecotec
+npm run start:dev
+
+# Frontend (puerto 4200 por defecto)
+cd web-ecotec
+ng serve
+```
+
+El frontend queda accesible en `http://localhost:4200` y la API en `http://localhost:3000/api`.
+
+## Instalación en Entorno de Producción
+
+### Paso 1: Preparar el servidor
+
+```bash
+# Actualizar paquetes del sistema (Ubuntu/Debian)
+sudo apt update && sudo apt upgrade -y
+
+# Instalar Node.js v20 LTS
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Instalar PM2 globalmente
+sudo npm install -g pm2
+
+# Instalar Nginx
+sudo apt install -y nginx
+
+# Instalar PostgreSQL
+sudo apt install -y postgresql postgresql-contrib
+```
+
+### Paso 2: Configurar la base de datos de producción
+
+```bash
+sudo -u postgres psql
+```
+
+```sql
+CREATE DATABASE "ecotec-db";
+CREATE USER ecotec_prod WITH ENCRYPTED PASSWORD '<contraseña_fuerte>';
+GRANT ALL PRIVILEGES ON DATABASE "ecotec-db" TO ecotec_prod;
+\q
+```
+
+### Paso 3: Clonar y configurar el backend
+
+```bash
+git clone <url-repositorio-api-ecotec> /var/www/api-ecotec
+cd /var/www/api-ecotec
+npm install --omit=dev
+```
+
+Crear el archivo `.env` de producción:
+
+```ini
+DB_HOST=localhost          # o endpoint de AWS RDS
+DB_PORT=5432
+DB_USERNAME=ecotec_prod
+DB_PASSWORD=<contraseña_fuerte>
+DB_DATABASE=ecotec-db
+
+JWT_SECRET=<clave_aleatoria_64_caracteres>
+JWT_EXPIRATION=1h
+
+PORT=3000
+NODE_ENV=production
+
+ALLOWED_ORIGINS=https://tu-dominio.com
+
+ADMIN_EMAIL=admin@tudominio.com
+ADMIN_PASSWORD=<contraseña_admin_inicial>
+ADMIN_FIRSTNAME=Admin
+ADMIN_LASTNAME=Sistema
+```
+
+### Paso 4: Ejecutar migraciones y seeders en producción
+
+```bash
+cd /var/www/api-ecotec
+npm run db:migrate
+npm run db:seed
+```
+
+### Paso 5: Iniciar el backend con PM2
+
+```bash
+cd /var/www/api-ecotec
+pm2 start dist/main.js --name "ecotec-api"
+pm2 save
+pm2 startup  # Habilitar inicio automático al reiniciar el servidor
+```
+
+> **Para compilar antes de iniciar con PM2:**
+> ```bash
+> npm run build
+> pm2 start dist/main.js --name "ecotec-api"
+> ```
+
+### Paso 6: Compilar y desplegar el frontend
+
+```bash
+cd web-ecotec
+npm install
+ng build --configuration=production
+# Los archivos compilados quedan en dist/web-ecotec/browser/
+sudo cp -r dist/web-ecotec/browser/* /var/www/html/ecotec/
+```
+
+### Paso 7: Configurar Nginx
+
+Crear el archivo `/etc/nginx/sites-available/ecotec`:
+
+```nginx
+server {
+    listen 80;
+    server_name tu-dominio.com;
+
+    # Frontend SPA
+    root /var/www/html/ecotec;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Proxy inverso a la API
+    location /api {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/ecotec /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+## Cómo Realizar Cambios al Sistema
+
+### Cambios en el Backend
+
+1. Modificar el código fuente en `src/`.
+2. Si el cambio implica modificaciones al esquema de base de datos, crear una nueva migración:
+   ```bash
+   npx sequelize-cli migration:generate --name descripcion-del-cambio
+   ```
+3. Ejecutar `npm run db:migrate` para aplicar la migración.
+4. Compilar: `npm run build`.
+5. Reiniciar el proceso: `pm2 restart ecotec-api`.
+
+### Cambios en el Frontend
+
+1. Modificar el código en `src/`.
+2. Recompilar: `ng build --configuration=production`.
+3. Copiar los archivos compilados a la carpeta de Nginx:
+   ```bash
+   sudo cp -r dist/web-ecotec/browser/* /var/www/html/ecotec/
+   ```
+
+### Rollback de Migraciones
+
+```bash
+# Deshacer la última migración
+npm run db:migrate:undo
+
+# Deshacer todas las migraciones
+npm run db:reset
+```
+
+> **Advertencia:** `db:reset` elimina todos los datos. Realizar respaldo de la base de datos antes de ejecutarlo en producción.
+
+# Documentación de la API REST
+
+La API REST de ECOTEC expone todos sus endpoints bajo el prefijo `/api`. La autenticación se realiza mediante JWT (Bearer token en el encabezado `Authorization`) obtenido al hacer login. El refresh token se gestiona automáticamente mediante cookie HttpOnly.
+
+## Autenticación — `/api/auth`
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| POST | `/api/auth/login` | Público | Iniciar sesión. Retorna `access_token`. Establece cookie `refresh_token`. |
+| POST | `/api/auth/refresh` | Público (cookie) | Renueva el access token usando el refresh token de la cookie. |
+| POST | `/api/auth/logout` | Autenticado | Cierra sesión y limpia la cookie. |
+| GET | `/api/auth/profile` | Autenticado | Retorna el perfil del usuario autenticado. |
+
+: Endpoints de autenticación {#tbl-auth}
+
+**Cuerpo de login:**
+```json
+{
+  "identifier": "usuario@email.com",
+  "password": "contraseña"
+}
+```
+
+**Respuesta de login exitoso:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "uuid",
+    "nombres": "Juan",
+    "apellidos": "Pérez",
+    "role": "admin"
+  }
+}
+```
+
+## Edificios — `/api/edificios`
+
+| Método | Endpoint | Roles permitidos | Descripción |
+|---|---|---|---|
+| GET | `/api/edificios?sedeId={uuid}` | Todos | Lista edificios, con filtro opcional por sede. |
+| GET | `/api/edificios/:id` | admin, gestor-ubicaciones | Detalle de un edificio. |
+| POST | `/api/edificios` | admin, gestor-ubicaciones | Crear edificio. |
+| PATCH | `/api/edificios/:id` | admin, gestor-ubicaciones | Actualizar edificio. |
+| DELETE | `/api/edificios/:id` | admin, gestor-ubicaciones | Eliminar edificio. |
+
+: Endpoints de edificios {#tbl-edificios}
+
+## Pilas (Puntos de Segregación) — `/api/pilas`
+
+| Método | Endpoint | Roles permitidos | Descripción |
+|---|---|---|---|
+| GET | `/api/pilas/mi-edificio` | estudiante | Pilas del edificio asignado al estudiante. |
+| GET | `/api/pilas` | Todos | Lista todas las pilas. |
+| GET | `/api/pilas/:id` | Todos | Detalle de una pila. |
+| POST | `/api/pilas` | admin, gestor-ubicaciones | Crear pila con `codigo` y `edificioId`. |
+| PATCH | `/api/pilas/:id` | admin, gestor-ubicaciones | Actualizar pila. |
+| DELETE | `/api/pilas/:id` | admin, gestor-ubicaciones | Borrado lógico de la pila. |
+
+: Endpoints de pilas {#tbl-pilas}
+
+## Registros Estudiante — `/api/registros/estudiante`
+
+| Método | Endpoint | Roles permitidos | Descripción |
+|---|---|---|---|
+| POST | `/api/registros/estudiante` | estudiante | Crear un registro de verificación de segregación. |
+| GET | `/api/registros/estudiante/historial?page=1&limit=10` | estudiante | Historial paginado del estudiante. |
+| PATCH | `/api/registros/estudiante/cambiar-password` | estudiante | Cambiar contraseña del estudiante. |
+
+: Endpoints de registros de estudiante {#tbl-reg-est}
+
+**Cuerpo del registro de estudiante:**
+```json
+{
+  "pilaId": "uuid-de-la-pila",
+  "plasticoSegregado": true,
+  "organicoSegregado": false,
+  "vidrioSegregado": null,
+  "metalSegregado": true,
+  "papelCartonSegregado": true,
+  "noAprovechableSegregado": false,
+  "observaciones": "Texto libre opcional"
+}
+```
+
+> **Nota:** Los campos booleanos pueden ser `true` (segregado correctamente), `false` (segregado incorrectamente) o `null` (no hay tacho de ese tipo en la pila).
+
+## Registros Personal — `/api/registros/personal`
+
+| Método | Endpoint | Roles permitidos | Descripción |
+|---|---|---|---|
+| POST | `/api/registros/personal` | personal | Crear registro de recolección de residuos. |
+| GET | `/api/registros/personal/historial?page=1&limit=10` | personal | Historial paginado del personal. |
+| PATCH | `/api/registros/personal/cambiar-password` | personal | Cambiar contraseña. |
+| GET | `/api/registros/personal/estadisticas?startDate=&endDate=&sedeId=&edificioId=` | admin | Estadísticas agregadas. |
+| GET | `/api/registros/personal/export?startDate=&endDate=&sedeId=&edificioId=` | admin | Exportar reporte en formato Excel (.xlsx). |
+
+: Endpoints de registros de personal {#tbl-reg-per}
+
+**Tipos de recolección (`tipo_recoleccion`):**
+
+- `pilas`: Registro por tipo de residuo (plástico, orgánico, vidrio, metal, papel/cartón, no aprovechable) en kilogramos.
+- `canastillas`: Registro de botellas en kilogramos.
+- `papel_oficina`: Registro de papel de oficina en kilogramos.
+
+## Reporte de Segregación — `/api/registros/segregation-report`
+
+| Método | Endpoint | Roles permitidos | Descripción |
+|---|---|---|---|
+| GET | `/api/registros/segregation-report?sedeId=&edificioId=&fecha=` | admin | Reporte consolidado JSON de segregación por filtros. |
+| GET | `/api/registros/segregation-report/export?sedeId=&edificioId=&fecha=` | admin | Exportar reporte consolidado en formato Excel (.xlsx). |
+
+: Endpoints del reporte de segregación {#tbl-seg-report}
+
+## Códigos de Respuesta HTTP
+
+| Código | Significado |
+|---|---|
+| 200 | Éxito |
+| 201 | Recurso creado |
+| 400 | Error de validación (datos incorrectos) |
+| 401 | No autenticado |
+| 403 | Sin permisos para el recurso |
+| 404 | Recurso no encontrado |
+| 429 | Demasiadas solicitudes (rate limit: 100 req/min) |
+| 500 | Error interno del servidor |
+
+: Códigos de respuesta de la API {#tbl-http}
+
+## Seguridad de la API
+
+- **Headers HTTP:** gestionados por `helmet` (X-Content-Type-Options, X-Frame-Options, etc.).
+- **CORS:** configurado para aceptar el origen del frontend declarado en `ALLOWED_ORIGINS`.
+- **Rate limiting:** máximo 100 solicitudes por minuto por cliente.
+- **Contraseñas:** almacenadas con `bcrypt` (salt rounds = 10).
+- **Bloqueo de cuenta:** tras intentos fallidos de login consecutivos se bloquea temporalmente la cuenta.
+- **JWT:** access token con expiración de 1 hora; refresh token en cookie `HttpOnly`, `SameSite=Strict`, válido 30 días.
+
+# Gestión de Alcance y Expectativas — Fase de Levantamiento de Observaciones
+
+## 4.1 Entregables de Esta Fase
+
+La presente entrega formal corresponde al **levantamiento de observaciones** identificadas por el evaluador en la comunicación previa. Los entregables concretos de esta fase son:
+
+1. **Manual Técnico ECOTEC v1.0** (este documento, `manual_tecnico_v1.0.pdf`): levanta las observaciones 3.3, 3.5, 3.6 y 3.7 de la dimensión "Contenido técnico y entregables".
+2. **Sección de Gestión de Alcance** (incluida en este documento): levanta todas las observaciones de la dimensión 4 "Gestión de alcance y expectativas" (ítems 4.1 al 4.7).
+
+No se adjunta una nueva versión del software, dado que las observaciones detectadas corresponden únicamente a ausencias en la documentación técnica, no a defectos funcionales del sistema. El software previamente entregado permanece vigente sin modificaciones.
+
+## 4.2 Elementos Fuera del Alcance de Esta Fase
+
+Los siguientes elementos quedan **explícitamente excluidos** de la presente entrega:
+
+- Nuevas funcionalidades o cambios al código fuente del sistema.
+- Correcciones de errores no reportados formalmente.
+- Migración o traslado de datos históricos.
+- Capacitación presencial o sesiones de formación adicionales a las ya realizadas.
+- Documentación de pruebas (unitarias, de integración o UAT), dado que corresponde a una dimensión evaluada por separado (dimensión 5).
+- Soporte técnico reactivo fuera de las condiciones establecidas en la sección 4.7.
+
+Cualquier solicitud fuera de este alcance deberá gestionarse como un cambio formal de alcance (ver sección 4.4).
+
+## 4.3 Referencia al Documento Base del Proyecto
+
+El presente trabajo de desarrollo e implementación del Sistema ECOTEC se enmarca en el **Proyecto Final del Curso de Calidad de Software**, Universidad Nacional de Juliaca, ciclo académico 2025-II. El acuerdo rector del trabajo es el acta de conformación de grupos y asignación de proyecto aprobada al inicio del curso por el docente a cargo. Todas las funcionalidades implementadas corresponden a los requerimientos establecidos en dicho acuerdo y a las iteraciones acordadas durante el desarrollo del semestre.
+
+## 4.4 Gestión de Cambios de Alcance
+
+Durante el ciclo de desarrollo del Sistema ECOTEC **no se registraron solicitudes formales de cambio de alcance (Change Requests)**. Las funcionalidades entregadas corresponden íntegramente al alcance original acordado. En consecuencia:
+
+- **CR-001 a CR-N:** Sin registro. Estado: N/A.
+
+Para futuros cambios, el procedimiento será:
+
+1. El cliente emite una solicitud escrita con identificador `CR-XXX` y descripción del cambio.
+2. El equipo evalúa impacto en plazo, costo y funcionalidad en un plazo máximo de 5 días hábiles.
+3. Ambas partes firman el acta de aprobación del cambio antes de iniciar la implementación.
+
+## 4.5 Fechas de Entrega Comprometidas
+
+| Hito | Fecha comprometida | Estado |
+|---|---|---|
+| Entrega de manuales de usuario (voluntarios y admin) | Ciclo académico 2025-II | Completado |
+| Levantamiento de observaciones (este entregable) | 15 de mayo de 2026 | **En curso** |
+| Cierre formal del proyecto | 22 de mayo de 2026 | Pendiente |
+
+: Hitos de entrega del proyecto {#tbl-hitos}
+
+La presente entrega (manual técnico + gestión de alcance) se realiza el **15 de mayo de 2026**, dentro del plazo establecido para el levantamiento de observaciones del curso.
+
+## 4.6 Criterios de Aceptación
+
+El presente entregable se considerará **aceptado** cuando se verifiquen todas las condiciones siguientes:
+
+1. El documento `manual_tecnico_v1.0.pdf` contiene una descripción del stack tecnológico con indicación de costos (ítem 3.7).
+2. El documento incluye un procedimiento paso a paso de instalación y despliegue para entornos de desarrollo y producción (ítem 3.5).
+3. El documento especifica requisitos mínimos y recomendados de hardware y software (ítem 3.6).
+4. El documento documenta todos los endpoints de la API REST con método, ruta, roles, descripción y ejemplos de cuerpo de solicitud/respuesta (ítems 3.7 y 3.3).
+5. El documento incluye esta sección de gestión de alcance con los siete sub-ítems completos (ítems 4.1 al 4.7).
+6. El documento es coherente con el código fuente del sistema entregado.
+7. El documento está correctamente formateado en APA y es legible en formato PDF.
+
+En caso de que el evaluador identifique algún criterio incumplido, el equipo dispondrá de **3 días hábiles** para subsanar la observación específica.
+
+## 4.7 Condiciones de Garantía y Soporte Post-Entrega
+
+### Período de Garantía
+
+El equipo de desarrollo ofrece un período de garantía de **30 días calendarios** a partir de la fecha de aceptación formal del entregable (cierre del proyecto académico). Durante este período:
+
+- Se atenderán exclusivamente defectos funcionales del software que sean **reproducibles** y **no causados** por modificaciones realizadas por el cliente o terceros.
+- Las correcciones se entregarán en un plazo máximo de **5 días hábiles** desde la confirmación del defecto.
+
+### Fuera de Garantía
+
+Los siguientes casos quedan fuera de cobertura de garantía:
+
+- Fallas causadas por cambios en la infraestructura del cliente (actualización de PostgreSQL, migración de servidor, etc.).
+- Solicitudes de nuevas funcionalidades.
+- Problemas derivados de credenciales comprometidas o mala configuración por parte del cliente.
+
+### Canales de Soporte
+
+Durante el período de garantía, el cliente puede reportar incidencias mediante:
+
+- **Correo electrónico:** ellisrotc@gmail.com
+- **Asunto del correo:** `[ECOTEC-SOPORTE] Descripción breve del problema`
+- **Tiempo de respuesta:** máximo 2 días hábiles para confirmar recepción y clasificación del reporte.
+- **Horario de atención:** lunes a viernes, 8:00 a 18:00 horas (hora de Perú, UTC-5).
+
+### Soporte Post-Garantía
+
+Finalizado el período de garantía, cualquier soporte o mantenimiento correctivo/evolutivo deberá acordarse formalmente como un nuevo contrato o encargo de servicio.
+
+# Glosario de Términos Técnicos
+
+**API REST:** Interfaz de Programación de Aplicaciones que sigue el estilo arquitectónico REST (Representational State Transfer), que permite la comunicación entre el frontend y el backend mediante solicitudes HTTP estándar.
+
+**Angular:** Framework de desarrollo frontend desarrollado por Google para la construcción de aplicaciones web de página única (SPA).
+
+**bcrypt:** Función de hashing criptográfico diseñada específicamente para almacenar contraseñas de manera segura mediante salt automático y costo adaptable.
+
+**cookie HttpOnly:** Cookie cuyo atributo `HttpOnly` impide su acceso desde JavaScript del navegador, reduciendo el riesgo de robo mediante ataques XSS.
+
+**JWT (JSON Web Token):** Estándar abierto (RFC 7519) para la transmisión segura de información entre partes como un objeto JSON firmado digitalmente.
+
+**Migración de base de datos:** Script controlado por versiones que modifica el esquema de la base de datos de forma reproducible y reversible.
+
+**NestJS:** Framework de Node.js para la construcción de aplicaciones backend escalables y mantenibles, basado en TypeScript y en principios de inyección de dependencias.
+
+**ORM (Object-Relational Mapper):** Capa de abstracción que permite interactuar con la base de datos relacional mediante objetos del lenguaje de programación en lugar de sentencias SQL directas.
+
+**PM2:** Gestor de procesos para Node.js en producción que garantiza que la aplicación se reinicie automáticamente en caso de fallo y al reiniciar el servidor.
+
+**Pila:** En el contexto de ECOTEC, punto de segregación física de residuos dentro de un edificio, identificado por un código único (ej. `EDF-A-P01`).
+
+**PostgreSQL:** Sistema de gestión de bases de datos relacional de código abierto, de alto rendimiento y con soporte para características avanzadas como UUID nativo y borrado lógico.
+
+**Rate limiting:** Mecanismo que limita el número de solicitudes que un cliente puede realizar en un período de tiempo dado, para proteger la API contra abusos.
+
+**Refresh token:** Token de larga duración utilizado para obtener nuevos access tokens sin requerir que el usuario vuelva a autenticarse.
+
+**SPA (Single Page Application):** Aplicación web que carga una única página HTML y actualiza el contenido dinámicamente sin recargar la página completa.
+
+**SSL/TLS:** Protocolos de cifrado que aseguran la comunicación entre el cliente y el servidor mediante HTTPS.
+
+**Sequelize:** ORM para Node.js compatible con PostgreSQL, MySQL, SQLite y otros motores de bases de datos.
+
+**Seed:** Script de base de datos que inserta datos iniciales necesarios para el funcionamiento del sistema (roles, sedes, usuario administrador).
+---

@@ -1,0 +1,145 @@
+---
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontfamily: mathptmx
+    fontsize: 12pt
+    geometry:
+      - top=3cm
+      - bottom=3cm
+      - left=3cm
+      - right=3cm
+    linestretch: 1.5
+    number-sections: true
+    colorlinks: true
+    include-in-header:
+      text: |
+        \usepackage{fancyhdr}
+        \usepackage{xcolor}
+        \usepackage{mdframed}
+        \definecolor{warningbg}{RGB}{255, 243, 205}
+        \definecolor{warningborder}{RGB}{255, 193, 7}
+        \definecolor{okbg}{RGB}{212, 237, 218}
+        \definecolor{okborder}{RGB}{40, 167, 69}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyfoot[R]{\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+lang: es
+---
+
+# CORRECCIONES PENDIENTES — INFORME FINAL DE PRÁCTICA PREPROFESIONAL
+
+**Practicante:** Elias Ronald Ticona Callata
+**Archivo principal:** `informe_final.qmd`
+**Fecha de elaboración:** junio de 2026
+
+Este documento lista todas las secciones del informe final que contienen información inventada, incompleta o que requiere verificación. Revisa cada ítem y corrige el archivo `informe_final.qmd` antes de presentarlo.
+
+---
+
+## PORTADA
+
+| # | Elemento | Estado | Qué hacer |
+|---|---|---|---|
+| 1 | **Logo de la UNAJ** | FALTA | Agregar el logo oficial de la UNAJ en la portada. En el archivo hay una línea comentada: `% \includegraphics[width=4cm]{logo_unaj.png}`. Descarga el logo oficial, guárdalo como `logo_unaj.png` en la misma carpeta y descomenta esa línea. |
+| 2 | **Fecha final de la portada** | VERIFICAR | La portada dice "julio de 2026". Confirma que sea el mes en que entregas el informe. |
+
+---
+
+## SECCIÓN II — ASPECTOS GENERALES
+
+| # | Campo | Estado | Qué hacer |
+|---|---|---|---|
+| 3 | **2.3 Jefe de la institución** | VERIFICAR | Se puso a Nélida Jocabeth Mamani Mamani como Jefe de la institución porque se mencionó que es la Gerente General ("la señora Nelly"). Confirma que su cargo formal sea Gerente General. |
+| 4 | **2.4 Jefe de la Coordinación** | VERIFICAR | Se puso a Nélida Jocabeth Mamani Mamani. Verifica si el "Jefe de Coordinación" en el formato de la UNAJ se refiere a alguien en la empresa o en la universidad. Si es alguien diferente (por ejemplo, Merlin Emerson Nina Mamani), corregir. |
+| 5 | **2.6 Teléfono de la empresa** | FALTA | Solo se tiene la página web (nellmodal.com). Agregar el número de teléfono de la empresa si lo tienes. |
+| 6 | **2.9 Horario (días)** | VERIFICAR | Se asumió "lunes a viernes". Confirma si también trabajabas los sábados u otros días. |
+
+---
+
+## SECCIÓN III — ANTECEDENTES DE LA INSTITUCIÓN
+
+| # | Campo | Estado | Qué hacer |
+|---|---|---|---|
+| 7 | **3.2 Misión** | INVENTADA | La misión fue redactada por Claude. Verifica con la empresa si tienen una misión oficial y reemplaza el texto. Si no tienen, puedes dejar esta versión o adaptarla. |
+| 8 | **3.2 Visión** | INVENTADA | La visión fue redactada por Claude. Igual que la misión: verifica con la empresa y corrige. |
+| 9 | **3.4 Recursos con que cuenta** | INCOMPLETA | Se redactó de forma general. Si puedes obtener datos más específicos de la empresa (número de empleados, número de máquinas, montos de financiamiento, etc.), agrega esa información. |
+| 10 | **3.5 Estructura orgánica** | INCOMPLETA | Solo se conoce a la Gerente General (Nélida) y al área de TI (Merlin). Si la empresa tiene un organigrama más completo (área de ventas, área de producción, contabilidad, etc.), reemplazar el diagrama simplificado del informe. |
+
+---
+
+## SECCIÓN VI — CRONOGRAMA
+
+| # | Campo | Estado | Qué hacer |
+|---|---|---|---|
+| 11 | **Actividad: "Capacitación al personal"** | VERIFICAR | Se marcó como "No concluida". Si esto es correcto, dejar como está. Si de alguna forma se realizó parcialmente, ajustar la descripción. |
+
+---
+
+## SECCIÓN VII — RESULTADOS
+
+| # | Campo | Estado | Qué hacer |
+|---|---|---|---|
+| 12 | **7.1 Logros — módulos del frontend** | VERIFICAR | El informe dice que se implementaron "todos los módulos de interfaz". Confirma que esto sea preciso. Si algunos módulos quedaron incompletos (solo el de asistencia fue probado con backend), ajusta la redacción para ser más exacto. |
+
+---
+
+## SECCIÓN X — BIBLIOGRAFÍA
+
+| # | Campo | Estado | Qué hacer |
+|---|---|---|---|
+| 13 | **Bibliografía completa** | VERIFICAR | Las referencias fueron generadas por Claude con datos reales. Verifica que los enlaces y datos sean correctos antes de presentar. Si el docente pide un formato diferente (APA, Vancouver, etc.), ajustar. El formato actual es APA 7. |
+
+---
+
+## SECCIÓN XI — ANEXOS
+
+| # | Anexo | Estado | Qué hacer |
+|---|---|---|---|
+| 14 | **Anexo 1: Carta de presentación** | FALTA | Escanear o adjuntar la copia de la carta de presentación emitida por la Escuela Profesional (Formato Anexo 6 del reglamento). |
+| 15 | **Anexo 2: Ficha de evaluación (Anexo 4)** | FALTA | Obtener de la empresa la Ficha de Evaluación del Practicante firmada y sellada por el Jefe inmediato (Merlin Emerson Nina Mamani). Escanear y adjuntar. |
+| 16 | **Anexo 3: Constancia/Certificado de prácticas** | FALTA | Solicitar a NELL MODAL S.A.C. la constancia o certificado de adiestramiento laboral que acredite las 480 horas de práctica. Escanear y adjuntar. |
+| 17 | **Anexo 4: Evidencias fotográficas** | FALTA | Agregar: capturas de pantalla del prototipo en Figma, del frontend en Angular, del diseño PCB en EasyEDA, fotografías del proceso de fabricación de la PCB (planchado + ácido férrico), y fotografías del módulo ESP32 + RFID funcionando. |
+
+---
+
+## RESUMEN DE PRIORIDADES
+
+```{=latex}
+\begin{mdframed}[backgroundcolor=warningbg, linecolor=warningborder, linewidth=2pt]
+\textbf{URGENTE antes de presentar:}
+\begin{itemize}
+  \item Logo de la UNAJ en la portada (ítem 1)
+  \item Ficha de evaluación firmada por la empresa (ítem 15)
+  \item Constancia/certificado de prácticas de NELL MODAL (ítem 16)
+  \item Carta de presentación emitida por la escuela (ítem 14)
+  \item Evidencias fotográficas (ítem 17)
+\end{itemize}
+\end{mdframed}
+```
+
+```{=latex}
+\begin{mdframed}[backgroundcolor=okbg, linecolor=okborder, linewidth=2pt]
+\textbf{PUEDE DEJARSE CON REVISIÓN POSTERIOR:}
+\begin{itemize}
+  \item Misión y Visión de la empresa (ítems 7 y 8) — corregir si la empresa tiene versión oficial
+  \item Estructura orgánica completa (ítem 10)
+  \item Recursos de la institución con datos específicos (ítem 9)
+  \item Verificación del horario y días de práctica (ítem 6)
+\end{itemize}
+\end{mdframed}
+```
+
+---
+
+## CÓMO COMPILAR EL INFORME
+
+Desde la terminal, en la carpeta `materiaU/practicas/`, ejecutar:
+
+```bash
+quarto render informe_final.qmd
+```
+
+Esto generará el archivo `informe_final.pdf` listo para imprimir y anillar.

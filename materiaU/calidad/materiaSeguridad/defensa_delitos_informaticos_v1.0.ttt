@@ -1,0 +1,143 @@
+\begin{table*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+
+{\caption{{Tipos penales frecuentes para el ingeniero de
+software}{\label{tbl-tipos}}}}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Norma
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Conducta tipificada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pena
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Art. 2 Ley 30096 & Acceso ilícito a sistema o dato & 1--4 a.; agrav.
+3--6 \\
+Art. 3 Ley 30096 & Atentado a integridad de datos (borrar, alterar) &
+3--6 años \\
+Art. 4 Ley 30096 & Atentado a integridad del sistema & 3--6 años \\
+Art. 7 Ley 30096 & Fraude informático con beneficio & 3--8 años \\
+Art. 10 Ley 30096 & Tráfico ilegal de datos personales & 3--5 años \\
+Art. 207-D CP & Agravante: sistema bancario o estatal & Hasta 10 años \\
+Art. 154-A CP & Violación de datos personales & 2--5 años \\
+Art. 196-A CP & Fraude informático (CP) & 3--8 años \\
+Art. 387/398 CP & Peculado/corrupción (servidor público TI) & 4--8
+años \\
+\end{longtable}
+}
+
+\end{table*}
+\efloatseparator
+ 
+\begin{table*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+
+{\caption{{Actores procesales}{\label{tbl-actores}}}}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Actor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Institución
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Función clave
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fiscal especializado & FECOD -- Ministerio Público & Dirige
+investigación, formula acusación, solicita pericias \\
+Perito oficial & DIVINDAT -- PNP & Análisis forense, emite Informe
+Técnico Policial (ITP) \\
+Juez de investigación & Poder Judicial (JIP) & Autoriza allanamientos,
+prisión preventiva, nulidades \\
+Juez / Sala Penal & Poder Judicial & Dirige juicio oral y dicta
+sentencia \\
+Procurador Público & Estado agraviado & Representa al Estado; solicita
+medidas cautelares \\
+Abogado defensor & Privado & Estrategia, contra-pericia, recursos,
+excepciones \\
+Perito de parte & Experto contratado & Contra-pericia técnica; declara
+en audiencia \\
+Agraviado / actor civil & Empresa o entidad & Denuncia, aporta logs,
+reclama reparación civil \\
+\end{longtable}
+}
+
+\end{table*}
+\efloatseparator
+ 
+\begin{table*}[hbt]
+\ifnextchar[{\eatarg}{}
+
+
+{\caption{{Documentos del proceso penal por delito
+informático}{\label{tbl-docs}}}}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Documento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Quién lo genera
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Cargo & Denuncia formal + Acta PNP & Agraviado / DIVINDAT \\
+2 & Cargo & Informe Técnico Policial (ITP) & DIVINDAT -- PNP \\
+3 & Cargo & Dictamen pericial oficial & Perito fiscal/juzgado \\
+4 & Cargo & Acta de incautación de equipos & Fiscal + PNP \\
+5 & Cargo & Cadena de custodia digital & Fiscal / DIVINDAT \\
+6 & Cargo & Registros de acceso --- logs (SIEM, AD, VPN, DB) & Empresa
+agraviada \\
+7 & Cargo & Imagen forense bit-a-bit (hash MD5/SHA-256) & DIVINDAT \\
+8 & Cargo & Contratos y políticas TI firmadas por el imputado &
+Empresa \\
+9 & Cargo & Pericia contable / cuantificación del daño & Perito
+fiscal \\
+10 & Cargo & Acusación fiscal escrita (cargos, pena, rep. civil) &
+Fiscal FECOD \\
+11 & Defensa & Contra-pericia informática (ISO/IEC 27037) & Perito de
+parte \\
+12 & Defensa & Tickets de cambio y autorizaciones (JIRA, ServiceNow) &
+Imputado/defensor \\
+13 & Defensa & Manual de funciones y contrato laboral & Imputado \\
+14 & Defensa & Excepción de naturaleza de acción / prescripción &
+Abogado defensor \\
+15 & Defensa & Solicitud de nulidad --- Art. 159 NCPP & Abogado
+defensor \\
+16 & Defensa & Habeas corpus / Apelación / Casación & Abogado
+defensor \\
+\end{longtable}
+}
+
+\end{table*}

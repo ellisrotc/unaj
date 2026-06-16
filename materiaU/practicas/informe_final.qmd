@@ -1,0 +1,483 @@
+---
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontfamily: mathptmx
+    fontsize: 12pt
+    geometry:
+      - top=3cm
+      - bottom=3cm
+      - left=3cm
+      - right=3cm
+    linestretch: 1.5
+    toc: false
+    number-sections: false
+    colorlinks: false
+    include-in-header:
+      text: |
+        \usepackage{fancyhdr}
+        \usepackage{graphicx}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{array}
+        \usepackage{multirow}
+        \usepackage{setspace}
+        \usepackage{parskip}
+        \setlength{\parskip}{6pt}
+        \setlength{\parindent}{0pt}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyfoot[R]{\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+        \renewcommand{\footrulewidth}{0pt}
+        \fancypagestyle{plain}{
+          \fancyhf{}
+          \fancyfoot[R]{\thepage}
+          \renewcommand{\headrulewidth}{0pt}
+        }
+lang: es
+---
+
+```{=latex}
+\begin{titlepage}
+\begin{center}
+
+\vspace*{0.5cm}
+
+% Aquí va el logo de la UNAJ
+% \includegraphics[width=4cm]{logo_unaj.png}
+
+{\large\bfseries UNIVERSIDAD NACIONAL DE JULIACA}\\[0.2cm]
+{\normalsize ``Universidad Pública de Calidad''}\\[0.5cm]
+{\large\bfseries ESCUELA PROFESIONAL DE INGENIERÍA DE SOFTWARE Y SISTEMAS}\\[2cm]
+
+{\LARGE\bfseries INFORME FINAL DE PRÁCTICA PREPROFESIONAL}\\[3cm]
+
+\begin{flushleft}
+{\normalsize\bfseries PRACTICANTE:}\\[0.2cm]
+{\normalsize Elias Ronald Ticona Callata}\\[0.5cm]
+
+{\normalsize\bfseries EMPRESA/INSTITUCIÓN PATROCINADORA:}\\[0.2cm]
+{\normalsize NELL MODAL S.A.C.}\\[0.5cm]
+
+{\normalsize\bfseries DOCENTE DE PRÁCTICAS:}\\[0.2cm]
+{\normalsize Samuel Quispe Mamani}\\[0.5cm]
+
+{\normalsize\bfseries PERÍODO:}\\[0.2cm]
+{\normalsize 13 de marzo de 2026 al 13 de julio de 2026}\\
+\end{flushleft}
+
+\vfill
+
+{\normalsize Juliaca, julio de 2026}
+
+\end{center}
+\end{titlepage}
+\setcounter{page}{1}
+```
+
+```{=latex}
+\clearpage
+\begin{center}
+{\large\bfseries DEDICATORIA}
+\end{center}
+\vspace{1cm}
+
+A mis padres, por su apoyo incondicional y sacrificio durante toda mi formación universitaria. A mis docentes de la Escuela Profesional de Ingeniería de Software y Sistemas de la UNAJ, por los conocimientos impartidos que hicieron posible el desarrollo de este trabajo.
+
+\clearpage
+```
+
+```{=latex}
+\clearpage
+\begin{center}
+{\large\bfseries AGRADECIMIENTO}
+\end{center}
+\vspace{1cm}
+
+A la Universidad Nacional de Juliaca, por brindarme la formación académica y los recursos necesarios para mi desarrollo profesional.
+
+A la empresa NELL MODAL S.A.C., en la persona de su Gerente General, Nélida Jocabeth Mamani Mamani, por haberme otorgado la oportunidad de realizar mis prácticas preprofesionales en sus instalaciones.
+
+Al señor Merlin Emerson Nina Mamani, jefe inmediato durante el desarrollo de las prácticas, por su orientación, apoyo y confianza depositada en mi persona.
+
+Al docente de prácticas Samuel Quispe Mamani, por su constante asesoramiento académico y orientación durante el desarrollo de las actividades.
+
+\clearpage
+```
+
+```{=latex}
+\clearpage
+\tableofcontents
+\clearpage
+```
+
+# RESUMEN
+
+El presente informe describe las actividades desarrolladas durante las prácticas preprofesionales realizadas en la empresa NELL MODAL S.A.C., en el Área de Desarrollo Frontend y Tecnologías de la Información, durante el período comprendido entre el 13 de marzo y el 13 de julio de 2026, acumulando un total de 480 horas de práctica. Las actividades principales consistieron en el levantamiento de requerimientos, el diseño de prototipos de interfaz de usuario mediante la herramienta Figma, el desarrollo del frontend del sistema de gestión empresarial con el framework Angular, la integración con APIs REST validadas con Swagger e Insomnia, y el diseño e implementación de un módulo de control de asistencia mediante tecnología RFID con llaveros, utilizando una placa ESP32 y una placa PCB diseñada en EasyEDA y construida artesanalmente mediante el proceso de transferencia con ácido férrico. Como resultado principal, se obtuvo un frontend responsivo con todos los módulos de interfaz requeridos por la empresa, así como un módulo de asistencia RFID funcional e integrado con el sistema. La experiencia permitió aplicar y consolidar conocimientos adquiridos durante la formación universitaria, contribuyendo al proceso de digitalización de NELL MODAL S.A.C.
+
+**Palabras clave:** Angular, frontend, RFID, ESP32, PCB, EasyEDA, Figma, API REST, prácticas preprofesionales.
+
+# I. INTRODUCCIÓN
+
+Las prácticas preprofesionales constituyen un componente fundamental en la formación del futuro profesional, pues permiten la aplicación de los conocimientos teóricos adquiridos durante la formación universitaria en contextos laborales reales. En el caso de la carrera de Ingeniería de Software y Sistemas de la Universidad Nacional de Juliaca, estas prácticas son un requisito indispensable para la obtención del Grado Académico de Bachiller, tal como establece el Reglamento de Práctica Preprofesional vigente.
+
+La empresa NELL MODAL S.A.C., dedicada a la producción y comercialización de prendas de vestir mediante procesos de tejido tecnificado con software especializado, identificó la necesidad de implementar un sistema de gestión informático que permita optimizar sus procesos administrativos y operativos. Esta necesidad representó una oportunidad de desarrollo profesional significativa, ya que implicó el diseño y desarrollo de un sistema desde cero, enfrentando los retos propios de los proyectos de software reales: levantamiento de requerimientos, selección de tecnologías, diseño de interfaces e integración de componentes de hardware y software.
+
+La elección de esta institución como centro de prácticas se fundamentó en la posibilidad de trabajar con tecnologías modernas de desarrollo web (Angular) y electrónica (ESP32, RFID), abarcando tanto el desarrollo de software como la implementación de hardware, lo que enriquece la formación integral del futuro ingeniero. Asimismo, la posibilidad de contribuir al proceso de digitalización de una empresa local generó un incentivo adicional para el desarrollo de un trabajo de calidad.
+
+El presente informe está estructurado según lo establecido en el Reglamento de Práctica Preprofesional de la Universidad Nacional de Juliaca (Anexo 5), describiendo los aspectos generales de la práctica, los antecedentes de la institución, el marco teórico que sustenta las actividades desarrolladas, los objetivos planteados, el plan y cronograma de actividades, los resultados obtenidos, y finalmente las conclusiones y recomendaciones derivadas de la experiencia práctica.
+
+# II. ASPECTOS GENERALES
+
+## 2.1. Denominación de las prácticas
+
+Prácticas Preprofesionales en el Área de Desarrollo Frontend y Tecnologías de la Información.
+
+## 2.2. Practicante
+
+| | |
+|---|---|
+| **Nombres y Apellidos** | Elias Ronald Ticona Callata |
+| **DNI** | 74373657 |
+| **Código Universitario** | 2022207032 |
+| **Escuela Profesional** | Ingeniería de Software y Sistemas |
+| **Semestre Académico Concluido** | VII semestre |
+| **Teléfono / Celular** | 913205062 |
+| **Correo Electrónico** | 2022207032.est@unaj.edu.pe |
+
+## 2.3. Jefe de la Institución
+
+Nélida Jocabeth Mamani Mamani — Gerente General, NELL MODAL S.A.C.
+
+## 2.4. Jefe de la Coordinación
+
+Nélida Jocabeth Mamani Mamani
+
+## 2.5. Ubicación del Centro de Prácticas
+
+Jr. Suches Mza. F12 Lote 15, Distrito de Juliaca, Provincia de San Román, Departamento de Puno.
+
+## 2.6. Teléfono / Página Web
+
+nellmodal.com
+
+## 2.7. Fecha de Inicio y Fin
+
+Inicio: 13 de marzo de 2026 — Fin: 13 de julio de 2026.
+
+## 2.8. Duración de la Práctica en Horas Acumuladas
+
+480 horas.
+
+## 2.9. Horario de las Prácticas
+
+7:00 a.m. a 12:00 p.m., de lunes a viernes.
+
+## 2.10. Docente de Prácticas
+
+Samuel Quispe Mamani — Docente de Prácticas Preprofesionales, Escuela Profesional de Ingeniería de Software y Sistemas, Universidad Nacional de Juliaca.
+
+# III. ANTECEDENTES DE LA INSTITUCIÓN
+
+## 3.1. Institución
+
+NELL MODAL Sociedad Anónima Cerrada (S.A.C.) es una empresa privada con RUC N° 20607859184, domiciliada en Jr. Suches Mza. F12 Lote 15, Juliaca, Puno, Perú. Fue constituida con el objetivo de ofrecer productos textiles de calidad, especializándose en el diseño y producción de prendas de vestir de tejido, principalmente chompas y prendas afines, dirigidas al mercado local, regional y nacional.
+
+La empresa lleva el nombre de su fundadora y Gerente General, Nélida Jocabeth Mamani Mamani, y ha crecido incorporando maquinaria especializada y software de diseño textil para garantizar la calidad y variedad de sus productos.
+
+## 3.2. Objetivos de la Institución (Visión y Misión)
+
+**Misión:**
+Producir y comercializar prendas de vestir de tejido de alta calidad, combinando tecnología textil moderna con la riqueza de los diseños andinos, satisfaciendo las necesidades de nuestros clientes con productos innovadores, durables y a precios competitivos, contribuyendo al desarrollo económico de la región de Puno.
+
+**Visión:**
+Ser una empresa textil líder en la región de Puno para el año 2030, reconocida por la excelencia de sus productos, la integración de tecnología en sus procesos productivos y administrativos, y la valorización de los diseños culturales andinos en el mercado nacional e internacional.
+
+## 3.3. Actividad Principal de la Institución
+
+La actividad principal de NELL MODAL S.A.C. es el diseño y producción de prendas de vestir mediante procesos de tejido tecnificado. Para ello, la empresa utiliza software especializado en diseño textil, entre ellos HQPD (High Quality Pattern Design) y Rayen, herramientas que permiten la creación, visualización y parametrización de patrones y diseños de tejido que luego son ejecutados por maquinaria tejedora especializada.
+
+El proceso productivo comprende las siguientes etapas:
+
+1. **Diseño del patrón:** Creación del diseño de la prenda mediante software especializado (HQPD y Rayen).
+2. **Configuración de la maquinaria:** Transferencia del diseño a las máquinas tejedoras.
+3. **Producción:** Ejecución del tejido mediante maquinaria industrial.
+4. **Acabado y control de calidad:** Revisión, costura y acabado final de la prenda.
+5. **Comercialización:** Distribución y venta de los productos terminados.
+
+## 3.4. Recursos con que Cuenta la Institución
+
+NELL MODAL S.A.C. cuenta con los siguientes recursos para el desarrollo de sus actividades:
+
+**Recursos Humanos:** Personal especializado en diseño textil, operadores de maquinaria y personal administrativo.
+
+**Recursos Tecnológicos:** Maquinaria tejedora industrial, computadoras con software especializado (HQPD, Rayen), y equipos de cómputo para la gestión administrativa.
+
+**Recursos Financieros:** La empresa cuenta con capital propio y acceso a financiamiento bancario para el mantenimiento y ampliación de su capacidad productiva.
+
+**Recursos de Infraestructura:** Instalaciones propias ubicadas en Jr. Suches Mza. F12 Lote 15, Juliaca, que albergan las áreas de producción, diseño y administración.
+
+## 3.5. Estructura Orgánica
+
+La empresa NELL MODAL S.A.C. está organizada de la siguiente manera:
+
+```{=latex}
+\begin{center}
+\begin{tabular}{|c|}
+\hline
+\textbf{Gerencia General} \\
+Nélida Jocabeth Mamani Mamani \\
+\hline
+\end{tabular}
+
+\vspace{0.5cm}
+$\downarrow$
+\vspace{0.5cm}
+
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Área de Producción y Diseño} & \textbf{Área de TI y Desarrollo} \\
+Merlin Emerson Nina Mamani (Jefe) & (Área en formación) \\
+\hline
+\end{tabular}
+\end{center}
+```
+
+# IV. MARCO TEÓRICO Y CONCEPTUAL
+
+## 4.1. Marco Teórico del Centro de Prácticas
+
+El contexto tecnológico de NELL MODAL S.A.C. se enmarca en la tendencia de digitalización del sector textil. Las empresas textiles modernas han adoptado tecnologías de la información para optimizar sus procesos productivos y administrativos. Los Sistemas de Planificación de Recursos Empresariales (ERP) aplicados al sector textil permiten integrar la gestión de inventarios, producción, ventas y personal en una sola plataforma, reduciendo tiempos y costos operativos (Laudon & Laudon, 2020).
+
+En el caso particular de NELL MODAL S.A.C., la empresa utilizaba previamente herramientas de diseño textil (HQPD y Rayen) de manera aislada, sin un sistema centralizado que gestionara sus operaciones administrativas. La implementación de un sistema de gestión frontend representó el primer paso hacia la digitalización integral de la empresa.
+
+La arquitectura de sistemas web modernos sigue el patrón cliente-servidor, donde el frontend (interfaz de usuario) se comunica con el backend (lógica de negocio y base de datos) mediante APIs REST. Este enfoque permite desarrollar interfaces de usuario ricas e interactivas, independientes del servidor, lo que facilita el mantenimiento y la escalabilidad del sistema (Fielding, 2000).
+
+## 4.2. Marco Conceptual
+
+**Angular:** Framework de desarrollo web frontend de código abierto mantenido por Google, basado en TypeScript. Permite la creación de aplicaciones web de página única (SPA — Single Page Application) con una arquitectura de componentes reutilizables. Angular sigue el patrón MVC (Modelo-Vista-Controlador) y ofrece un conjunto completo de herramientas para el desarrollo, incluyendo enrutamiento, manejo de formularios e inyección de dependencias (Google, 2024).
+
+**Figma:** Herramienta de diseño de interfaz de usuario (UI) y experiencia de usuario (UX) basada en la nube, que facilita la creación de prototipos interactivos y el diseño colaborativo. Permite diseñar maquetas de alta fidelidad que sirven como guía visual para el desarrollo del sistema (Figma Inc., 2024).
+
+**API REST (Representational State Transfer):** Arquitectura de software que define un conjunto de restricciones y principios para la creación de servicios web. Las APIs REST utilizan el protocolo HTTP y permiten la comunicación entre el frontend y el backend mediante operaciones estándar (GET, POST, PUT, DELETE) sobre recursos representados generalmente en formato JSON (Fielding, 2000).
+
+**Swagger / OpenAPI:** Conjunto de especificaciones y herramientas para documentar y probar APIs REST. Permite visualizar y probar los endpoints de una API de forma interactiva mediante una interfaz web generada automáticamente a partir de las anotaciones del código (SmartBear Software, 2024).
+
+**Insomnia:** Cliente REST de escritorio que permite realizar peticiones HTTP para probar, depurar y documentar APIs durante el proceso de desarrollo de software (Kong Inc., 2024).
+
+**RFID (Radio Frequency Identification):** Tecnología de identificación automática que utiliza ondas de radiofrecuencia para identificar objetos, personas o animales mediante tags o etiquetas RFID. Un sistema RFID consta de tres componentes principales: el lector, la antena y los tags (etiquetas o llaveros). Cuando un tag se acerca al campo electromagnético del lector, transmite su identificador único (UID) de forma inalámbrica (Finkenzeller, 2010).
+
+**ESP32:** Microcontrolador de doble núcleo con conectividad WiFi y Bluetooth integrada, desarrollado por Espressif Systems. Es ampliamente utilizado en proyectos de IoT (Internet of Things) y sistemas embebidos por su bajo costo, alta capacidad de procesamiento y facilidad de programación mediante el entorno Arduino (Espressif Systems, 2024).
+
+**EasyEDA:** Plataforma de diseño de circuitos electrónicos en línea que permite crear esquemáticos y diseños de placas de circuito impreso (PCB) de forma colaborativa, sin necesidad de instalar software adicional. Ofrece una biblioteca extensa de componentes electrónicos (LCEDA, 2024).
+
+**PCB (Printed Circuit Board — Placa de Circuito Impreso):** Soporte físico que permite la conexión mecánica y eléctrica de componentes electrónicos mediante pistas conductoras grabadas sobre un sustrato aislante. En el presente trabajo, la PCB fue fabricada artesanalmente mediante el proceso de transferencia térmica y ataque químico con ácido férrico (FeCl₃) sobre una placa virgen de fibra de vidrio.
+
+**TypeScript:** Lenguaje de programación de código abierto desarrollado por Microsoft que extiende JavaScript añadiendo tipos estáticos opcionales. Es el lenguaje base del framework Angular y mejora la mantenibilidad y robustez del código al detectar errores en tiempo de compilación.
+
+# V. OBJETIVOS
+
+## 5.1. Objetivo General
+
+Aplicar los conocimientos teórico-prácticos adquiridos en la Escuela Profesional de Ingeniería de Software y Sistemas de la Universidad Nacional de Juliaca, mediante el diseño y desarrollo de un sistema de gestión con frontend en Angular y la implementación de un módulo de control de asistencia con tecnología RFID, contribuyendo al proceso de digitalización de la empresa NELL MODAL S.A.C.
+
+## 5.2. Objetivos Específicos
+
+1. Diseñar prototipos de interfaz de usuario (UI/UX) del sistema de gestión empresarial para NELL MODAL S.A.C. utilizando la herramienta Figma, cubriendo todos los módulos requeridos por la empresa.
+
+2. Desarrollar el frontend del sistema de gestión con el framework Angular, implementando los módulos de interfaz de forma responsiva y funcional.
+
+3. Integrar el frontend desarrollado con las APIs del sistema backend mediante herramientas de prueba como Swagger e Insomnia, validando la comunicación entre los componentes del sistema.
+
+4. Diseñar, construir e implementar un módulo de control de asistencia mediante tecnología RFID con llaveros, integrando una placa ESP32, un lector RFID y una pantalla LCD, con su respectiva placa PCB diseñada en EasyEDA.
+
+# VI. PLAN Y CRONOGRAMA DE ACTIVIDADES
+
+## 6.1. Plan de Actividades
+
+Las actividades desarrolladas durante las prácticas preprofesionales en NELL MODAL S.A.C. fueron las siguientes:
+
+1. **Levantamiento de requerimientos del sistema:** Identificación y documentación de las necesidades de la empresa en cuanto al sistema de gestión, con énfasis en el área de frontend.
+
+2. **Diseño de UI/UX y prototipo en Figma:** Diseño de las maquetas de interfaz de usuario para todos los módulos del sistema, incluyendo la definición de flujos de navegación y experiencia de usuario.
+
+3. **Desarrollo del frontend con Angular:** Implementación de los componentes de interfaz definidos en el prototipo, utilizando el framework Angular con TypeScript.
+
+4. **Integración de APIs REST:** Conexión del frontend con los servicios del backend mediante peticiones HTTP, utilizando Swagger para revisar la documentación de los endpoints e Insomnia para su prueba.
+
+5. **Diseño del prototipo de placa PCB en EasyEDA:** Elaboración del esquemático y diseño del layout de la placa de circuito impreso para el módulo de asistencia RFID.
+
+6. **Construcción de la placa PCB:** Fabricación artesanal de la placa mediante el proceso de transferencia térmica del diseño sobre una placa virgen y posterior ataque con ácido férrico.
+
+7. **Implementación del módulo RFID con ESP32:** Programación del microcontrolador ESP32 para la lectura de llaveros RFID, visualización de información en pantalla LCD y comunicación con el sistema central.
+
+8. **Despliegue del sistema:** Configuración del entorno de producción e implementación del frontend desarrollado.
+
+9. **Capacitación al personal:** Instrucción al personal de la empresa en el uso del sistema *(actividad no concluida por agotamiento del período de práctica)*.
+
+## 6.2. Cronograma de Actividades
+
+```{=latex}
+\begin{center}
+\begin{longtable}{|p{5.5cm}|c|c|c|c|c|}
+\hline
+\textbf{Actividad} & \textbf{Mar.} & \textbf{Abr.} & \textbf{May.} & \textbf{Jun.} & \textbf{Jul.} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Actividad} & \textbf{Mar.} & \textbf{Abr.} & \textbf{May.} & \textbf{Jun.} & \textbf{Jul.} \\
+\hline
+\endhead
+Levantamiento de requerimientos & X & & & & \\
+\hline
+Diseño UI/UX en Figma & X & & & & \\
+\hline
+Desarrollo Frontend (Angular) & X & X & X & X & X \\
+\hline
+Integración de APIs (Swagger/Insomnia) & & X & X & X & X \\
+\hline
+Diseño PCB en EasyEDA & & & X & X & \\
+\hline
+Construcción de placa PCB & & & & X & \\
+\hline
+Implementación módulo RFID (ESP32) & & & & X & X \\
+\hline
+Despliegue del sistema & & & & & X \\
+\hline
+Capacitación al personal & & & & & (No concluida) \\
+\hline
+\end{longtable}
+\end{center}
+```
+
+# VII. RESULTADOS DE LA PRÁCTICA PREPROFESIONAL
+
+## 7.1. Logros Formativos Obtenidos en el Proceso
+
+Durante el desarrollo de las prácticas preprofesionales se alcanzaron los siguientes logros:
+
+- Se diseñaron los prototipos completos de interfaz de usuario en Figma, cubriendo todos los módulos del sistema de gestión requeridos por la empresa NELL MODAL S.A.C.
+- Se desarrolló un frontend responsivo en Angular que implementa visualmente todos los módulos de la interfaz definidos en el prototipo.
+- Se logró la integración funcional completa del módulo de asistencia RFID con el sistema, siendo este el módulo con mayor grado de integración backend-frontend.
+- Se adquirieron competencias prácticas en diseño de placas de circuito impreso (PCB) utilizando EasyEDA y en el proceso de fabricación artesanal mediante transferencia térmica y ácido férrico.
+- Se desarrollaron habilidades en la programación de microcontroladores ESP32 para sistemas embebidos con lector RFID y pantalla LCD.
+- Se afianzaron conocimientos en el uso de herramientas de prueba de APIs como Swagger e Insomnia para el desarrollo de sistemas web.
+
+## 7.2. Limitaciones Encontradas y Medidas Adoptadas para Resolverlas
+
+| Limitación | Medida adoptada |
+|---|---|
+| La empresa no contaba con ningún sistema previo, por lo que fue necesario partir desde cero en el análisis y diseño del sistema. | Se buscaron referencias de sistemas similares (ERP textiles y sistemas de gestión) para orientar el levantamiento de requerimientos y la definición de módulos. |
+| La integración completa del backend con todos los módulos del frontend no pudo concluirse dentro del período de práctica. | Se priorizó el módulo de asistencia RFID para garantizar al menos una integración funcional completa y demostrable. |
+| La capacitación al personal de la empresa no pudo realizarse por agotamiento del tiempo disponible. | Se dejó documentación básica del sistema para facilitar su uso futuro por parte del personal. |
+
+## 7.3. Participación de los Grupos de Interés para Resolverlas
+
+- La **Gerencia de NELL MODAL S.A.C.**, representada por la Gerente General Nélida Jocabeth Mamani Mamani, aprobó y validó los prototipos diseñados en Figma y orientó la definición de los requerimientos del sistema según las necesidades reales de la empresa.
+- El **jefe inmediato Merlin Emerson Nina Mamani** orientó y refrendó el Plan de Trabajo de prácticas, supervisó el avance de las actividades y coordinó el acceso a los recursos tecnológicos necesarios.
+- El **docente de prácticas Samuel Quispe Mamani** brindó asesoramiento académico durante el desarrollo de las actividades, orientando las decisiones técnicas desde la perspectiva del aprendizaje formativo.
+
+## 7.4. Aspectos Positivos y Aspectos a Mejorar en las Prácticas Preprofesionales
+
+**Aspectos positivos:**
+
+- El entorno de trabajo en la empresa fue colaborativo y se contó con el apoyo de los responsables en cada etapa del desarrollo.
+- La libertad para proponer soluciones técnicas permitió aplicar creatividad e iniciativa en la definición de la arquitectura del sistema.
+- La experiencia en diseño y fabricación de PCB amplió las competencias del practicante más allá del desarrollo de software, brindando una visión integral de los sistemas electrónicos.
+- La variedad de tecnologías involucradas (Angular, Figma, ESP32, RFID, EasyEDA) enriqueció significativamente la formación práctica.
+
+**Aspectos a mejorar:**
+
+- La planificación del tiempo requiere mayor precisión para garantizar que todos los módulos del sistema alcancen un nivel de integración completo.
+- La empresa debería formalizar sus requerimientos con mayor anticipación y detalle antes del inicio del desarrollo, para reducir cambios durante el proceso.
+- La supervisión docente podría intensificarse en las etapas de integración de hardware y software, dado que estas actividades presentan desafíos técnicos específicos que requieren orientación especializada.
+
+## 7.5. Lecciones Aprendidas
+
+- La experiencia evidenció que es preferible evaluar cuidadosamente las tecnologías a utilizar antes de iniciar un proyecto de largo plazo. Los frameworks y librerías tienen ciclos de vida definidos; cuando una librería pierde soporte, el sistema basado en ella puede degradarse con el tiempo. En este sentido, el uso de tecnologías base más estables como HTML, CSS y JavaScript nativo puede ser preferible en contextos donde no se garantice el mantenimiento continuo del stack tecnológico.
+
+- El desarrollo de un sistema desde cero exige un proceso riguroso de levantamiento de requerimientos y análisis previo. Esta etapa es tan determinante para el éxito del proyecto como el desarrollo mismo, y no debe subestimarse en la planificación del tiempo.
+
+- La integración de hardware (ESP32, RFID, PCB) y software (Angular, APIs) en un mismo proyecto amplía la comprensión del sistema en su conjunto y permite proponer soluciones más integrales y eficientes.
+
+- El trabajo en un contexto empresarial real implica adaptarse a condiciones cambiantes y priorizar las actividades según el impacto que generan en el funcionamiento de la organización.
+
+## 7.6. Aportes del Estudiante en el Desarrollo de las Prácticas Preprofesionales
+
+El principal aporte durante las prácticas preprofesionales fue el avance concreto y documentado en el sistema de gestión de NELL MODAL S.A.C., el cual inexistía al inicio del período. Se entregó a la empresa:
+
+1. **Conjunto de prototipos UI/UX en Figma:** Maquetas de alta fidelidad para todos los módulos del sistema, que sirven como guía visual para el desarrollo presente y futuro.
+
+2. **Frontend desarrollado en Angular:** Aplicación web responsiva con todos los módulos de interfaz implementados, incluyendo componentes de navegación, formularios y vistas principales.
+
+3. **Módulo de asistencia RFID funcional:** Sistema integrado que incluye:
+   - Placa PCB diseñada en EasyEDA y construida físicamente mediante el método de transferencia térmica y ácido férrico.
+   - Microcontrolador ESP32 programado para la lectura de llaveros RFID, visualización de información en pantalla LCD y envío de datos al sistema central.
+   - Integración con el backend del sistema de gestión.
+
+4. **Código fuente documentado:** El código del frontend en Angular y el firmware del ESP32 fueron entregados de forma organizada para facilitar la continuación del proyecto.
+
+# VIII. CONCLUSIONES
+
+1. Las prácticas preprofesionales en NELL MODAL S.A.C. permitieron la aplicación efectiva de los conocimientos adquiridos en la Escuela Profesional de Ingeniería de Software y Sistemas, contribuyendo al proceso de digitalización de la empresa mediante el desarrollo de un sistema de gestión basado en tecnologías web modernas.
+
+2. Se logró desarrollar un frontend responsivo en Angular que cubre visualmente todos los módulos requeridos por la empresa; sin embargo, la integración completa con el backend quedó pendiente en la mayoría de los módulos, siendo el módulo de asistencia RFID el que alcanzó el mayor grado de integración funcional.
+
+3. La implementación del módulo de control de asistencia mediante tecnología RFID y ESP32 demostró que la integración de hardware y software es una competencia valiosa para el ingeniero de software, que amplía el alcance de las soluciones tecnológicas que puede proponer e implementar.
+
+4. El proceso de diseño y fabricación artesanal de placas PCB mediante EasyEDA y el método de transferencia con ácido férrico permitió adquirir conocimientos prácticos de electrónica aplicada, complementando la formación en software con habilidades de carácter más integral.
+
+5. La experiencia práctica confirmó que el proceso de desarrollo de software requiere una planificación rigurosa, especialmente cuando se parte desde cero sin sistemas previos de referencia, y que los tiempos de integración y pruebas tienden a ser subestimados en la planificación inicial.
+
+# IX. RECOMENDACIONES
+
+1. Se recomienda a **NELL MODAL S.A.C.** continuar con el desarrollo e integración completa del sistema, priorizando los módulos que aún no han sido conectados al backend y asignando los recursos necesarios para completar el proceso de digitalización iniciado durante las prácticas.
+
+2. Para futuros desarrollos, se recomienda **evaluar cuidadosamente el ciclo de vida de las tecnologías a utilizar**. Frameworks y librerías con actualizaciones frecuentes o que dependen de proveedores únicos pueden representar un riesgo de mantenimiento a largo plazo. El uso de tecnologías base más estables (HTML, CSS, JavaScript nativo) puede ser preferible cuando no se garantiza el mantenimiento continuo.
+
+3. Se recomienda a la empresa **formalizar sus requerimientos funcionales antes del inicio del desarrollo**, elaborando un documento de especificaciones que sirva de base tanto para el practicante como para cualquier desarrollador que continúe el proyecto, reduciendo así cambios durante el proceso de construcción.
+
+4. Se recomienda a la **Escuela Profesional de Ingeniería de Software y Sistemas** de la UNAJ promover convenios con empresas que tengan necesidades tecnológicas reales y concretas, ya que estas situaciones generan experiencias de aprendizaje más significativas que las prácticas en entornos con sistemas ya maduros.
+
+5. Se recomienda a **futuros practicantes** utilizar sistemas de control de versiones (Git/GitHub) desde el primer día del proyecto, documentar el código de forma progresiva y establecer un cronograma realista que contemple tiempos de integración y pruebas como etapas independientes del desarrollo.
+
+# X. BIBLIOGRAFÍA CITADA
+
+Espressif Systems. (2024). *ESP32 Technical Reference Manual* (Version 5.2). Espressif Systems Ltd. https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf
+
+Fielding, R. T. (2000). *Architectural Styles and the Design of Network-based Software Architectures* [Doctoral dissertation, University of California, Irvine]. https://ics.uci.edu/~fielding/pubs/dissertation/top.htm
+
+Figma Inc. (2024). *Figma: The collaborative interface design tool*. https://www.figma.com/
+
+Finkenzeller, K. (2010). *RFID Handbook: Fundamentals and Applications in Contactless Smart Cards, Radio Frequency Identification and Near-Field Communication* (3.ª ed.). Wiley.
+
+Google. (2024). *Angular - The modern web developer's platform* (v17). https://angular.io/
+
+Kong Inc. (2024). *Insomnia: The API design platform*. https://insomnia.rest/
+
+Laudon, K. C., & Laudon, J. P. (2020). *Management Information Systems: Managing the Digital Firm* (16.ª ed.). Pearson Education.
+
+LCEDA. (2024). *EasyEDA — Online PCB design and circuit simulator*. https://easyeda.com/
+
+SmartBear Software. (2024). *Swagger: API documentation and design tools*. https://swagger.io/
+
+Universidad Nacional de Juliaca. (2025). *Reglamento de Práctica Preprofesional de la Universidad Nacional de Juliaca* (Resolución N° 930-2025-CCO-UNAJ). UNAJ.
+
+# XI. ANEXOS
+
+**Anexo 1:** Copia de la Carta de Presentación (Formato Anexo 6 del Reglamento).
+
+**Anexo 2:** Copia de la Ficha de Evaluación del Practicante Preprofesional por la Empresa/Institución (Formato Anexo 4 del Reglamento).
+
+**Anexo 3:** Constancia o Certificado de Prácticas Preprofesionales emitido por NELL MODAL S.A.C.
+
+**Anexo 4:** Evidencias fotográficas de las actividades realizadas:
+
+- Capturas de pantalla del prototipo en Figma.
+- Capturas de pantalla del frontend desarrollado en Angular.
+- Fotografías del proceso de diseño de la PCB en EasyEDA.
+- Fotografías del proceso de fabricación de la placa PCB (planchado y ácido férrico).
+- Fotografías del módulo RFID con ESP32 ensamblado y en funcionamiento.
+- Capturas de la integración del sistema con la ESP32.

@@ -1,0 +1,415 @@
+---
+title: "Práctica 5.3"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: "top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm"
+    fontsize: 12pt
+    linestretch: 1.5
+    number-sections: true
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    colorlinks: true
+    linkcolor: "blue"
+    keep-tex: false
+    include-in-header:
+      text: |
+        \renewcommand{\maketitle}{}
+        \usepackage{float}
+        \let\origfigure\figure
+        \let\endorigfigure\endfigure
+        \renewenvironment{figure}[1][H]{\origfigure[H]}{\endorigfigure}
+    include-before-body:
+      text: |
+        \begin{titlepage}
+        \centering
+        \vspace*{0.5cm}
+        \begin{minipage}{0.35\textwidth}
+          \centering
+          \includegraphics[width=0.85\textwidth]{UNAJ.png}
+        \end{minipage}
+        \hfill
+        \begin{minipage}{0.35\textwidth}
+          \centering
+          \includegraphics[width=0.75\textwidth]{EPISS.png}
+        \end{minipage}
+        \vspace{0.8cm}
+        \rule{\linewidth}{0.4pt}
+        \vspace{0.3cm}
+        {\large\bfseries UNIVERSIDAD NACIONAL DE JULIACA}\\[0.3cm]
+        {\normalsize ESCUELA PROFESIONAL DE INGENIERÍA DE SOFTWARE Y SISTEMAS}\\[0.2cm]
+        \rule{\linewidth}{0.4pt}
+        \vspace{1.5cm}
+        \vspace{1.5cm}
+        {\LARGE\bfseries PRÁCTICA 5.3}
+        \vspace{2cm}
+
+        \begin{tabular}{ll}
+          \textbf{Asignatura:}  & Simulación de Sistemas \\[0.4cm]
+          \textbf{Docente:}     & MsC. Samuel Quispe Mamani \\[0.4cm]
+          \textbf{Estudiante:}  & Elias Ronald Ticona Callata \\[0.4cm]
+          \textbf{Fecha:}       & \today \\
+        \end{tabular}
+        \vfill
+        {\small Juliaca -- Puno -- Perú}
+        \end{titlepage}
+        \newpage
+  docx:
+    toc: true
+    toc-title: "Tabla de Contenidos"
+    toc-depth: 3
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+
+# Introducción
+
+El presente informe desarrolla de manera detallada y paso a paso los ejemplos 5.3, 5.4 y 5.5 de simulación utilizando el software **ProModel**. ProModel es una herramienta de simulación de eventos discretos ampliamente utilizada en ingeniería de sistemas para modelar, analizar y optimizar procesos productivos y de servicio.
+
+---
+
+# Ejemplo 5.3: Sistema de Manufactura con Dos Tipos de Piezas
+
+## Descripción del Problema
+
+Dos tipos de piezas entran a un sistema de manufactura:
+
+- **Pieza 1 (Engrane):** Llega a una estación de rectificado con tiempo de proceso $U(3,1)$ min. Las llegadas siguen distribución Normal $N(13,2)$ min.
+- **Pieza 2 (Placa):** Llega a una prensa con distribución Exponencial $E(12)$ min. La prensa procesa cada pieza en $E(3)$ min.
+
+Después del proceso inicial ambas piezas pasan a: **Lavado** (constante 10 min, 2 piezas simultáneas) y luego **Empaque** (2 operadores: engrane $U(5,1)$ min, placa $U(7,2)$ min). Transporte entre estaciones: $E(3)$ min. Capacidad de cola: 30 piezas antes de cada máquina. Simulación: **40 días** de 8 horas.
+
+## Paso 1: Esquematización Inicial del Modelo
+
+Antes de construir el modelo se elabora el diagrama de flujo del sistema identificando entidades, localizaciones y distribuciones de probabilidad asociadas.
+
+![Diagrama de flujo del sistema — Ejemplo 5.3](img_practica/image1.png){width=95%}
+
+El diagrama muestra las dos líneas de producción (Engrane vía Rectificado y Placa vía Prensa) que convergen en la Lavadora y finalmente pasan al Empaque. Se especifican las distribuciones de llegada y proceso en cada estación.
+
+## Paso 2: Definición de Localizaciones
+
+En ProModel las **localizaciones** representan los lugares físicos donde las entidades son procesadas o esperan. Se accede desde el menú **Construir → Locaciones**.
+
+![Ventana de Locaciones — configuración de Linea\_rectificadora, Rectificadora, Prensa, Lavadora y Empaque](img_practica/image2.png){width=95%}
+
+La tabla muestra las locaciones definidas con su capacidad, número de unidades, tipo de estadísticas y regla de selección. La `Linea_rectificadora` y `Linea_prensa` tienen capacidad 30 (filas de espera); la `Rectificadora` y `Prensa` tienen capacidad 1; la `Lavadora` tiene capacidad 2; el `Empaque` tiene 2 unidades con regla **Primera Disponible**.
+
+![Layout con las locaciones colocadas gráficamente en ProModel](img_practica/image3.png){width=95%}
+
+El layout muestra la disposición visual de las máquinas: Rectificadora (superior izquierda), Prensa (inferior izquierda), Lavadora (centro) y los dos puestos de Empaque (derecha).
+
+## Paso 3: Definición de Características de la Fila/Cola
+
+Las filas o colas controlan cuántas entidades pueden esperar antes de ser atendidas. Se configuran como **Correa Transportadora / Fila** dentro del layout.
+
+![Configuración de la fila — tipo Línea con longitud 20 pies](img_practica/image4.png){width=70%}
+
+El cuadro de diálogo permite elegir entre Cola o Transportador; aquí se selecciona **Cola** con estilo **Línea** y longitud de 20 pies, representando el espacio físico de espera antes de cada máquina.
+
+## Paso 4: Definición de Entidades
+
+Las **entidades** son los objetos que fluyen por el sistema. Se accede desde **Construir → Entidades**.
+
+![Ventana de Entidades — Engrane y Placa con velocidad 150 Ppm](img_practica/image5.png){width=85%}
+
+Se definen dos entidades: `Engrane` (con ícono de engranaje) y `Placa` (con ícono de caja), ambas con velocidad de movimiento de 150 unidades por minuto y estadísticas de series de tiempo activadas.
+
+## Paso 5: Definición de Arribos
+
+Los **arribos** definen cuándo y cómo entran las entidades al sistema. Se accede desde **Construir → Arribos**.
+
+![Ventana de Arribos — Engrane con frecuencia N(13,2) y Placa con E(12)](img_practica/image6.png){width=95%}
+
+La tabla configura: `Engrane` llega a `Linea_rectificadora` con frecuencia $N(13,2)$ minutos (distribución Normal); `Placa` llega a `Linea_prensa` con frecuencia $E(12)$ minutos (distribución Exponencial). Ambas con ocurrencias infinitas.
+
+Para definir los procesos se usa el panel de **Herramientas** que permite seleccionar la entidad activa:
+
+![Panel Herramientas — selección de entidad Engrane para definir su proceso](img_practica/image7.png){width=50%}
+
+## Paso 6: Definición de Procesos
+
+Los **procesos** definen las operaciones en cada localización y el enrutamiento hacia el siguiente destino. Se accede desde **Construir → Procesos**.
+
+**Sub-paso 6.1 — Engrane en Linea\_rectificadora → Rectificadora**
+
+![Proceso [1]: Engrane sale de Linea\_rectificadora hacia Rectificadora (FIRST 1)](img_practica/image8.png){width=95%}
+
+El primer proceso define que el Engrane al llegar a la fila es enrutado a la Rectificadora con regla FIRST 1 (primer disponible).
+
+**Sub-paso 6.2 — Engrane en Rectificadora → Lavadora**
+
+![Proceso [2]: Engrane en Rectificadora con operación Wait U(3,1) — sale hacia Lavadora con Move For E(3)](img_practica/image9.png){width=95%}
+
+El engrane es procesado en la Rectificadora durante $U(3,1)$ minutos y luego se transporta a la Lavadora en tiempo $E(3)$ minutos.
+
+**Sub-paso 6.3 — Engrane en Lavadora → Empaque**
+
+![Proceso [3]: Engrane en Lavadora con operación Wait 10 — sale hacia Empaque con Move For E(3)](img_practica/image10.png){width=95%}
+
+El engrane espera en la Lavadora durante 10 minutos (constante) y se transporta al Empaque.
+
+**Sub-paso 6.4 — Engrane en Empaque → EXIT**
+
+![Proceso [4]: Engrane en Empaque con operación Wait U(5,1) — sale al EXIT](img_practica/image11.png){width=95%}
+
+El operador empaca el engrane en $U(5,1)$ minutos y la pieza sale del sistema.
+
+**Sub-paso 6.5 — Placa en Linea\_prensa → Prensa**
+
+![Proceso [5]: Placa sale de Linea\_prensa hacia Prensa (FIRST 1)](img_practica/image12.png){width=95%}
+
+Análogamente, la Placa al llegar a la fila de la prensa es enrutada a la Prensa con regla FIRST 1.
+
+**Sub-paso 6.6 — Placa en Prensa → Lavadora**
+
+![Proceso [6]: Placa en Prensa con operación Wait E(3) — sale hacia Lavadora con Move For E(3)](img_practica/image13.png){width=95%}
+
+La placa es procesada en la Prensa durante $E(3)$ minutos y se transporta a la Lavadora.
+
+**Sub-paso 6.7 — Placa en Lavadora → Empaque**
+
+![Proceso [7]: Placa en Lavadora con operación Wait 15 — sale hacia Empaque con Move For E(3)](img_practica/image14.png){width=95%}
+
+La placa espera en la Lavadora y se transporta al Empaque.
+
+**Sub-paso 6.8 — Placa en Empaque → EXIT**
+
+![Proceso [8]: Placa en Empaque con operación Wait U(7,2) — sale al EXIT](img_practica/image15.png){width=95%}
+
+El operador empaca la placa en $U(7,2)$ minutos y la pieza sale del sistema. La tabla de procesos completa muestra las 8 rutas definidas para ambas entidades.
+
+**Layout final con enrutamiento completo:**
+
+![Layout con flechas de enrutamiento entre todas las locaciones](img_practica/image16.png){width=95%}
+
+Las flechas negras muestran el flujo completo: Rectificadora → Lavadora ← Prensa, y Lavadora → Empaque.1 / Empaque.2.
+
+## Paso 7: Opciones de Simulación
+
+Se configuran los parámetros de ejecución desde **Simulación → Opciones**.
+
+![Opciones de Simulación — Tiempo de corrida 320 horas, 1 réplica](img_practica/image17.png){width=75%}
+
+Se establece **320 horas** de simulación (8 h/día × 40 días), unidad de tiempo en **Horas**, reporte estándar y 1 réplica. El botón **Correr** inicia la simulación.
+
+## Paso 8: Simulación en ProModel
+
+![Animación de la simulación corriendo — engranes y placas fluyendo por el sistema](img_practica/image18.png){width=95%}
+
+Durante la ejecución se observa el flujo de engranes (íconos de engranaje) por la línea superior y las placas (íconos de caja) por la línea inferior, convergiendo en la Lavadora y distribuyéndose entre los dos puestos de Empaque.
+
+## Paso 9: Reporte de la Simulación en ProModel
+
+Al finalizar la simulación, ProModel genera el reporte automáticamente en **Output → View Reports**.
+
+![Reporte de simulación — Engrane: 1,289 salidas (7.01 h en sistema); Placa: 1,177 salidas (7.79 h)](img_practica/image19.png){width=95%}
+
+El reporte muestra:
+
+- **Cuadro de indicadores:** Engrane: 1,289 piezas producidas con tiempo promedio en sistema de 7.01 h; Placa: 1,177 piezas con 7.79 h.
+- **Entidad Estados:** La mayor parte del tiempo las piezas están esperando en cola (barra amarilla), evidenciando cuellos de botella.
+- **Capacidad Individual Location:** La Rectificadora y la Prensa muestran alta utilización (~20-25% en operación), con tiempo de espera significativo.
+- **Multiple Capacity:** La Lavadora opera con alta ocupación (~65% parte ocupada).
+
+---
+
+# Ejemplo 5.4: Modificación de Colores y Fondo en ProModel
+
+## Descripción del Problema
+
+Tomando como base el **Ejemplo 5.1**, se realizan las siguientes modificaciones visuales sin alterar la lógica del sistema:
+
+1. Agregar un **código de colores** a la Prensa (activa/ociosa).
+2. Cambiar el **color de fondo** del layout.
+3. Cambiar el fondo a una **imagen**.
+4. Simular durante **40 días**.
+
+## Paso 1: Modelo Base — Ejemplo 5.1
+
+Se abre el modelo base del Ejemplo 5.1 que contiene una Fila y una Prensa.
+
+![Modelo base Ejemplo 5.1 — locaciones FILA y PRENSA con el estado inicial](img_practica/image20.png){width=75%}
+
+El layout inicial muestra la Fila (pallet de madera) y la Prensa con su indicador de estado (círculo azul = estado).
+
+## Paso 2: Colocar el Estado (Código de Colores a la Prensa)
+
+El estado visual permite identificar en tiempo real si la Prensa está activa u ociosa mediante un indicador de color.
+
+![Layout con indicador de estado colocado en la Prensa — círculo azul visible](img_practica/image21.png){width=85%}
+
+Se añade un indicador circular debajo de la Prensa. Durante la simulación este círculo cambia de color según el estado: **verde** cuando está procesando, **rojo** cuando está ociosa, **azul** cuando está bloqueada.
+
+## Paso 3: Cambiar el Color de Fondo del Layout
+
+Para cambiar el color de fondo se accede al menú **Ver → Configurar Layout → Color de Fondo**.
+
+![Menú Ver → Configurar Layout → Color de Fondo](img_practica/image22.png){width=65%}
+
+El menú desplegable muestra las opciones de configuración del layout. Se selecciona **Color de Fondo** para abrir el selector de color.
+
+![Layout con nuevo color de fondo gris aplicado](img_practica/image23.png){width=85%}
+
+El fondo cambia del color blanco original a gris, manteniendo visibles las locaciones FILA y PRENSA con el indicador de estado.
+
+## Paso 4: Cambiar a Imagen el Fondo del Layout
+
+Para usar una imagen como fondo se accede a **Construir → Gráficas de Fondo → Detrás de Cuadrícula**.
+
+![Menú Construir → Gráficas de Fondo → Detrás de Cuadrícula](img_practica/image24.png){width=65%}
+
+Desde el submenú de Gráficas de Fondo se selecciona **Detrás de Cuadrícula** para insertar la imagen por debajo de la cuadrícula del layout.
+
+![Menú Editar → Importar Gráfica — para seleccionar el archivo de imagen](img_practica/image25.png){width=50%}
+
+Se usa **Editar → Importar Gráfica** para buscar y cargar el archivo de imagen (BMP, JPG o PNG) desde el disco.
+
+![Layout con imagen de fondo importada — foto de ambiente de trabajo](img_practica/image26.png){width=95%}
+
+La imagen queda como fondo del layout. Las locaciones (FILA y PRENSA) permanecen visibles sobre la imagen, simulando un ambiente de trabajo real.
+
+## Paso 5: Opciones de Simulación
+
+![Opciones de Simulación — Tiempo de corrida 40 días, unidad Día](img_practica/image27.png){width=75%}
+
+Se configura el tiempo de simulación en **40 días** con unidad de tiempo en **Día** y 1 réplica.
+
+## Paso 6: Simulación en ProModel
+
+![Simulación corriendo con imagen de fondo — Prensa procesando piezas](img_practica/image28.png){width=95%}
+
+Durante la ejecución se observa el layout con la imagen de fondo y los indicadores de color de la Prensa cambiando en tiempo real según su estado operativo.
+
+## Paso 7: Reporte de la Simulación
+
+![Reporte Ejemplo 5.4 — PIEZA: 11,606 salidas; Prensa ~80% operación](img_practica/image29.png){width=95%}
+
+El reporte muestra 11,606 piezas procesadas en 40 días. La **Prensa** presenta aproximadamente 80% de tiempo en operación (barra verde) y 20% inactiva (barra azul). La **Fila** muestra ocupación parcial (~35% llena). El código de colores confirma visualmente estos periodos durante la animación.
+
+---
+
+# Ejemplo 5.5: Sistema de Atención en Clínica
+
+## Descripción del Problema
+
+A una clínica llegan pacientes con las siguientes características:
+
+- **Llegadas:** 70 pacientes/día con distribución **Poisson** — $P(70)$.
+- **Patrón horario real de llegadas:**
+
+![Tabla de patrón de llegadas históricas por horario](img_practica/image30.png){width=70%}
+
+El patrón muestra mayor afluencia entre las 6:00-7:00 (30%) y las 15:00-19:00 (35%), con menor flujo en horas intermedias.
+
+- **Tiempo de consulta:** Uniforme $U(30,5)$ min (entre 25 y 35 min).
+- **Médicos:** 3 doctores disponibles.
+- **Objetivo:** Simular **30 días** y determinar el tiempo promedio de espera.
+
+## Paso 1: Definición de Locaciones
+
+Se crean las locaciones desde **Construir → Locaciones**.
+
+![Ventana de Locaciones — Fila\_de\_pacientes (INFINITA) y Doctor con 3 unidades](img_practica/image31.png){width=95%}
+
+Se definen: `Fila_de_pacientes` con capacidad **INFINITA** (sala de espera sin límite) y regla FIFO; `Doctor` con capacidad 1 y **3 unidades** (representando los 3 médicos), con regla **Primera Disponible** para distribuir la carga equitativamente. ProModel genera automáticamente `Doctor.1`, `Doctor.2` y `Doctor.3`.
+
+![Layout de la clínica — Fila de pacientes a la izquierda, tres consultorios a la derecha](img_practica/image32.png){width=95%}
+
+El layout muestra el edificio de la clínica con la fila de pacientes (barra azul) y los tres consultorios médicos (Doctor.1, Doctor.2, Doctor.3) con sus respectivos indicadores de estado.
+
+## Paso 2: Definición de Entidades
+
+Se define la entidad desde **Construir → Entidades**.
+
+![Ventana de Entidades — Paciente con velocidad 150 Ppm](img_practica/image33.png){width=85%}
+
+Se crea una única entidad `Paciente` con velocidad de movimiento de 150 unidades por minuto.
+
+Para asignar el ícono gráfico se usa el panel de Gráficas:
+
+![Panel de Gráficas — selección de ícono de figura humana para la entidad Paciente](img_practica/image34.png){width=55%}
+
+Se selecciona un ícono de figura humana para representar visualmente al paciente durante la animación.
+
+## Paso 3: Definición de Arribos
+
+Se configuran los arribos desde **Construir → Arribos**.
+
+![Ventana de Arribos — Paciente llega a Fila\_de\_pacientes con P(70), 30 ocurrencias, frecuencia 24 hr](img_practica/image35.png){width=95%}
+
+La configuración establece: entidad `Paciente`, localización `Fila_de_pacientes`, cantidad por arribo `P(70)` (Poisson con media 70 pacientes), primera vez en 0, **30 ocurrencias** (un lote por día durante 30 días), frecuencia **24 hr** (un lote de llegadas por día).
+
+## Paso 4: Definición de Procesos
+
+Se definen los procesos desde **Construir → Procesos**.
+
+**Sub-paso 4.1 — Paciente en Fila → Doctor**
+
+![Proceso [1]: Paciente en Fila\_de\_pacientes — enrutado a Doctor (FIRST 1)](img_practica/image36.png){width=95%}
+
+El primer proceso define que el Paciente al llegar a la fila es enrutado al primer Doctor disponible (FIRST 1).
+
+**Sub-paso 4.2 — Paciente en Doctor → EXIT**
+
+![Proceso [2]: Paciente en Doctor con Wait U(30,5) min — sale al EXIT](img_practica/image37.png){width=95%}
+
+El segundo proceso define la consulta médica: el paciente espera `Wait U(30,5)` minutos (entre 25 y 35 min) y luego sale del sistema (EXIT).
+
+## Paso 5: Opciones de Simulación
+
+Se configura la simulación para 30 días desde **Simulación → Opciones**:
+
+- **Tiempo de corrida:** 30 días (unidad: Día)
+- **Período de estabilización:** 0
+- **Réplicas:** 1
+
+## Paso 6: Simulación en ProModel
+
+![Animación de la simulación — pacientes en cola y los 3 doctores atendiendo simultáneamente](img_practica/image38.png){width=95%}
+
+Durante la simulación se observa la cola de pacientes (fila azul con contador "10") y los tres consultorios con pacientes siendo atendidos simultáneamente (los tres doctores ocupados con indicadores verdes).
+
+## Paso 7: Reporte de la Simulación
+
+![Reporte Ejemplo 5.5 — Paciente: 2,185 salidas, tiempo promedio en sistema 77.69 min](img_practica/image39.png){width=95%}
+
+El reporte revela los resultados clave:
+
+- **Total de pacientes atendidos:** 2,185 en 30 días (~72.8 pacientes/día).
+- **Tiempo promedio en sistema:** **77.69 minutos** (incluyendo espera + consulta).
+- **Tiempo promedio de espera:** $77.69 - 30 \approx$ **47.69 minutos** (descontando los ~30 min de consulta).
+- **Utilización de doctores:** ~50% en operación (barra verde), ~50% inactivos (barra azul) — distribución equitativa entre los tres.
+- **Fila de pacientes:** ~60% del tiempo con pacientes en espera (parte ocupada).
+
+**Conclusión del reporte:** Con 3 doctores y una demanda de 70 pacientes/día, el tiempo de espera promedio es aproximadamente **47 minutos**, lo cual puede considerarse alto en horas pico. El modelo confirma que la distribución Poisson genera picos de llegadas que saturan temporalmente el sistema.
+
+---
+
+# Conclusiones
+
+## Ejemplo 5.3
+El sistema de manufactura de dos líneas evidencia que la **Lavadora** es el recurso compartido más crítico. Con capacidad de 2 piezas simultáneas y alimentada por dos líneas de producción independientes, actúa como cuello de botella. El reporte muestra 1,289 engranes y 1,177 placas producidas en 40 días con tiempos en sistema de ~7 horas cada tipo.
+
+## Ejemplo 5.4
+La implementación de **códigos de colores** y fondos personalizados en ProModel no altera la lógica del modelo pero mejora significativamente la comunicación visual de los resultados. El ícono de estado de la Prensa permite identificar de forma inmediata sus periodos de actividad (~80%) e inactividad (~20%) sin revisar el reporte estadístico.
+
+## Ejemplo 5.5
+La clínica con 3 doctores logra atender los 70 pacientes diarios pero genera un tiempo de espera promedio de **~47 minutos**. El patrón de llegadas no uniforme (con picos en la mañana y la tarde) agrava las colas en esos periodos. Se recomienda un sistema de citas o turnos escalonados para distribuir la demanda uniformemente a lo largo del día.
+
+## Reflexión General
+Los tres ejemplos demuestran la versatilidad de ProModel para modelar sistemas tanto de manufactura como de servicios. La simulación permite evaluar el comportamiento del sistema bajo distintas condiciones sin intervenir en la operación real, constituyendo una herramienta fundamental para la toma de decisiones en ingeniería de sistemas.
+
+---
+
+# Referencias
+
+- Banks, J., Carson II, J. S., Nelson, B. L., & Nicol, D. M. (2010). *Discrete-Event System Simulation* (5th ed.). Prentice Hall.
+- García Dunna, E., García Reyes, H., & Cárdenas Barrón, L. E. (2013). *Simulación y Análisis de Sistemas con ProModel* (2.ª ed.). Pearson Educación.
+- Harrell, C., Ghosh, B. K., & Bowden, R. O. (2004). *Simulation Using ProModel* (2nd ed.). McGraw-Hill.
+- Law, A. M. (2015). *Simulation Modeling and Analysis* (5th ed.). McGraw-Hill Education.
